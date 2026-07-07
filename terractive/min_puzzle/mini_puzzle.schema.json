@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.internal/mini_puzzle.schema.json",
+  "title": "Mini puzzle (sequence ordering) configuration",
+  "description": "Contract for PUZZLE_CONFIG. The learner arranges items into the correct order; each item declares its correct 1-based position. See USE_MINI_PUZZLE.md.",
+  "type": "object",
+  "required": ["title", "items"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string" },
+    "instruction": {
+      "type": "string",
+      "description": "Shown above the list, e.g. 'Arrange the steps from first to last.'"
+    },
+    "settings": { "$ref": "#/$defs/settings" },
+    "theme": { "$ref": "#/$defs/theme" },
+    "items": {
+      "type": "array",
+      "minItems": 2,
+      "description": "Every item's 'position' must be unique and cover 1..N with no gaps.",
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "properties": {
+        "passingScore": { "type": "number", "minimum": 0, "maximum": 1, "default": 1.0,
+          "description": "Fraction of items that must be in their correct position to pass." },
+        "allowRetry": { "type": "boolean", "default": true },
+        "shuffle": { "type": "boolean", "default": true,
+          "description": "Present items in random order (avoiding the already-correct order)." }
+      },
+      "unevaluatedProperties": false
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "bg": { "type": "string" }, "surface": { "type": "string" }, "ink": { "type": "string" },
+        "muted": { "type": "string" }, "line": { "type": "string" }, "accent": { "type": "string" },
+        "correct": { "type": "string" }, "incorrect": { "type": "string" },
+        "radius": { "type": "string" }, "font": { "type": "string" }, "mono": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "text", "position"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 },
+        "position": { "type": "integer", "minimum": 1,
+          "description": "Correct 1-based rank of this item in the final order." }
+      },
+      "unevaluatedProperties": false
+    }
+  },
+  "examples": [
+    {
+      "title": "Invoice-to-Pay Sequence",
+      "instruction": "Arrange the steps from first to last.",
+      "settings": { "passingScore": 1.0 },
+      "items": [
+        { "id": "s1", "text": "Supplier submits an invoice", "position": 1 },
+        { "id": "s2", "text": "System captures and reads the invoice", "position": 2 },
+        { "id": "s3", "text": "Three-way match runs", "position": 3 }
+      ]
+    }
+  ]
+}

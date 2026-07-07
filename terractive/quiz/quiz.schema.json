@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.internal/quiz.schema.json",
+  "title": "Quiz configuration",
+  "description": "The contract an agent fills in when generating a quiz under a skill. Validate every generated QUIZ_CONFIG against this before writing the output file. The engine (quiz-engine.html) is frozen and trusts any config that passes.",
+  "type": "object",
+  "required": ["title", "questions"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Shown in the header and on the results screen."
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "Optional one-line context under the title."
+    },
+    "settings": { "$ref": "#/$defs/settings" },
+    "theme": { "$ref": "#/$defs/theme" },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Ordered list. 4-6 items is the recommended range for a lesson knowledge check.",
+      "items": { "$ref": "#/$defs/question" }
+    }
+  },
+  "unevaluatedProperties": false,
+
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "description": "Behavior toggles. All optional; engine defaults apply when omitted.",
+      "properties": {
+        "feedback": {
+          "enum": ["after-each", "at-end"],
+          "default": "at-end",
+          "description": "'after-each' grades and explains on Check; 'at-end' defers all feedback to the results screen."
+        },
+        "shuffleQuestions": { "type": "boolean", "default": false },
+        "shuffleOptions": { "type": "boolean", "default": false },
+        "passingScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.7,
+          "description": "Fraction of total points required to pass. 0.7 = 70%."
+        },
+        "allowRetry": { "type": "boolean", "default": true },
+        "showExplanations": { "type": "boolean", "default": true }
+      },
+      "unevaluatedProperties": false
+    },
+
+    "theme": {
+      "type": "object",
+      "description": "Overrides for the engine's CSS custom properties. Each key maps to a --token. Values are raw CSS (hex, length, or font stack). Omit to use engine defaults.",
+      "properties": {
+        "bg": { "type": "string" },
+        "surface": { "type": "string" },
+        "ink": { "type": "string" },
+        "muted": { "type": "string" },
+        "line": { "type": "string" },
+        "accent": { "type": "string" },
+        "correct": { "type": "string" },
+        "incorrect": { "type": "string" },
+        "radius": { "type": "string" },
+        "font": { "type": "string" },
+        "mono": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "option": {
+      "type": "object",
+      "description": "A selectable answer for single / multiple / boolean questions.",
+      "required": ["id", "text"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique within the question."
+        },
+        "text": { "type": "string", "minLength": 1 },
+        "correct": {
+          "type": "boolean",
+          "default": false,
+          "description": "Mark correct answers. Omitting is equivalent to false."
+        }
+      },
+      "unevaluatedProperties": false
+    },
+
+    "correctOption": {
+      "type": "object",
+      "required": ["correct"],
+      "properties": { "correct": { "const": true } }
+    },
+
+    "question": {
+      "type": "object",
+      "required": ["id", "type", "prompt"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable identifier, unique across the quiz."
+        },
+        "type": {
+          "enum": ["single", "multiple", "boolean", "text"],
+          "description": "single: one correct option. multiple: exact set of correct options. boolean: true/false (two options). text: free input matched against 'accepted'."
+        },
+        "prompt": { "type": "string", "minLength": 1 },
+        "explanation": {
+          "type": "string",
+          "description": "Shown in feedback and the results review. Recommended on every question."
+        },
+        "points": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "const": "single" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "items": { "$ref": "#/$defs/option" },
+                "contains": { "$ref": "#/$defs/correctOption" },
+                "minContains": 1,
+                "maxContains": 1,
+                "description": "Exactly one option must be correct."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "boolean" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": { "$ref": "#/$defs/option" },
+                "contains": { "$ref": "#/$defs/correctOption" },
+                "minContains": 1,
+                "maxContains": 1,
+                "description": "Exactly two options (e.g. True / False), one marked correct."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "multiple" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "items": { "$ref": "#/$defs/option" },
+                "contains": { "$ref": "#/$defs/correctOption" },
+                "minContains": 1,
+                "description": "At least one option must be correct. The learner must select the exact correct set."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "text" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["accepted"],
+            "properties": {
+              "accepted": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 },
+                "description": "Accepted answers, matched case-insensitively after trimming whitespace."
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+
+  "examples": [
+    {
+      "title": "AP Automation Fundamentals",
+      "subtitle": "Check your understanding before moving on.",
+      "settings": { "feedback": "after-each", "passingScore": 0.7 },
+      "theme": { "accent": "#3D3BD4" },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does 'three-way matching' compare?",
+          "options": [
+            { "id": "a", "text": "Invoice, purchase order, and goods receipt", "correct": true },
+            { "id": "b", "text": "Invoice, contract, and payment date" },
+            { "id": "c", "text": "Vendor, buyer, and approver" }
+          ],
+          "explanation": "It validates an invoice against its PO and the goods-receipt note before approval.",
+          "points": 1
+        },
+        {
+          "id": "q2",
+          "type": "text",
+          "prompt": "What three-letter acronym refers to money a business owes its suppliers?",
+          "accepted": ["AP", "A/P", "accounts payable"],
+          "explanation": "Accounts Payable (AP) is the short-term liability owed to suppliers."
+        }
+      ]
+    }
+  ]
+}
