@@ -1,7 +1,7 @@
 import Fastify from "fastify";
 import { z } from "zod";
 import type { AppConfig } from "./config.js";
-import type { LlmClient } from "./llm.js";
+import { isExplicitlyOutOfScope, OUT_OF_SCOPE_RESPONSE, type AiResponse, type LlmClient } from "./llm.js";
 import { DiscussionRepository } from "./repository.js";
 
 const userId = z.string().min(1).max(128);
@@ -26,7 +26,7 @@ export function createApp(config: AppConfig, repository = new DiscussionReposito
 
     const discussion = await repository.createDiscussion(input.data.user_id, input.data.message);
     const learnerMessage = await repository.addMessage(discussion.id, "user", input.data.message);
-    const ai = await llm.respond([{ role: "user", content: learnerMessage.content }]);
+    const ai = await respondToLearner(llm, learnerMessage.content, [{ role: "user", content: learnerMessage.content }]);
     const assistantMessage = await repository.addMessage(discussion.id, "assistant", ai.message, ai.options, config.LLM_PROVIDER, config.LLM_MODEL);
 
     return reply.code(201).send({ discussion, ai_response: toAiResponse(assistantMessage) });
@@ -42,7 +42,7 @@ export function createApp(config: AppConfig, repository = new DiscussionReposito
 
     await repository.addMessage(discussion.id, "user", input.data.message);
     const history = await repository.getHistory(discussion.id);
-    const ai = await llm.respond(history.map(({ role, content }) => ({ role, content })));
+    const ai = await respondToLearner(llm, input.data.message, history.map(({ role, content }) => ({ role, content })));
     const assistantMessage = await repository.addMessage(discussion.id, "assistant", ai.message, ai.options, config.LLM_PROVIDER, config.LLM_MODEL);
     return { discussion_id: discussion.id, ai_response: toAiResponse(assistantMessage) };
   });
@@ -64,4 +64,9 @@ export function createApp(config: AppConfig, repository = new DiscussionReposito
 
 function toAiResponse(message: { id: string; content: string; options: unknown; createdAt: string }) {
   return { message_id: message.id, message: message.content, options: message.options, created_at: message.createdAt };
+}
+
+async function respondToLearner(llm: LlmClient, latestMessage: string, history: Array<{ role: "user" | "assistant"; content: string }>): Promise<AiResponse> {
+  if (isExplicitlyOutOfScope(latestMessage)) return { message: OUT_OF_SCOPE_RESPONSE, options: [] };
+  return llm.respond(history);
 }

@@ -16,6 +16,12 @@ export const aiResponseSchema = z.object({
 
 export type AiResponse = z.infer<typeof aiResponseSchema>;
 
+export const OUT_OF_SCOPE_RESPONSE = "This out of my scope, let's focus on learning stuff.";
+
+export function isExplicitlyOutOfScope(message: string) {
+  return /\b(?:what(?:'s| is)?\s+(?:the\s+)?weather|weather\s+(?:like|today|tomorrow)|forecast|temperature\s+(?:today|outside)|is it\s+(?:raining|sunny))\b/i.test(message);
+}
+
 const systemPrompt = `You are Edufinity's learning-path guide. Your scope is exclusively learning: skills, education, study plans, career development through learning, and learning projects.
 
 If a request is outside that scope (weather, politics, general chat, shopping, etc.), reply exactly: "This is outside my scope—let's focus on learning stuff." and return no options.
@@ -38,6 +44,9 @@ export function createLlmClient(config: AppConfig): LlmClient {
       case "google":
         if (!config.GOOGLE_GENERATIVE_AI_API_KEY) throw new Error("GOOGLE_GENERATIVE_AI_API_KEY is required when LLM_PROVIDER=google");
         return createGoogleGenerativeAI({ apiKey: config.GOOGLE_GENERATIVE_AI_API_KEY })(config.LLM_MODEL);
+      case "openai-compatible":
+        if (!config.LLM_API_KEY) throw new Error("LLM_API_KEY is required when LLM_PROVIDER=openai-compatible");
+        return createOpenAI({ apiKey: config.LLM_API_KEY, baseURL: config.LLM_BASE_URL })(config.LLM_MODEL);
     }
   })();
 
@@ -47,7 +56,7 @@ export function createLlmClient(config: AppConfig): LlmClient {
       const result = await generateObject({
         model,
         schema: aiResponseSchema,
-        system: systemPrompt,
+        system: `${systemPrompt}\n\nFor any non-learning request, return exactly "${OUT_OF_SCOPE_RESPONSE}" with no options.`,
         prompt: `Discussion so far:\n${transcript}\n\nReturn the next guide response.`,
       });
       return result.object;

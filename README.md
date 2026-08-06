@@ -12,7 +12,7 @@ Learning-only discussion API backed by Neon Postgres. It exposes:
 2. Run `db/migrations/0001_discussions.sql` against the Neon branch.
 3. Run `npm run dev`.
 
-`LLM_PROVIDER` can be `openai`, `anthropic`, or `google`. The provider adapter is isolated in `src/llm.ts`; adding another provider does not affect routes or persistence.
+`LLM_PROVIDER` can be `openai`, `anthropic`, `google`, or `openai-compatible`. The compatible option accepts `LLM_API_KEY` and an optional `LLM_BASE_URL`, which makes the API usable with OpenAI-compatible gateways and providers without changing routes or persistence.
 
 ## Example
 
@@ -22,7 +22,7 @@ curl -X POST http://localhost:3000/v1/discussions/start_discussion \
   -d '{"user_id":"user_123","message":"I want to learn Python"}'
 ```
 
-The response contains an `ai_response.options` array when a guided choice is useful. The client may send either an option's `value` or any custom text to the reply endpoint.
+The response contains an `ai_response.options` array when a guided choice is useful. The client may send either an option's `value` or any custom text to the reply endpoint. Explicit weather requests return `This out of my scope, let's focus on learning stuff.` without calling the model.
 
 ```json
 {

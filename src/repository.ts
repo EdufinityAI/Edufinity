@@ -48,8 +48,14 @@ export class DiscussionRepository {
     return mapMessage(rows[0]);
   }
 
-  async getHistory(discussionId: string): Promise<Message[]> {
-    const rows = await this.sql`SELECT id, role, content, selectable_options, created_at FROM discussion_messages WHERE discussion_id = ${discussionId} ORDER BY sequence_number ASC`;
+  async getHistory(discussionId: string, limit = 40): Promise<Message[]> {
+    const rows = await this.sql`SELECT id, role, content, selectable_options, created_at FROM (
+      SELECT id, role, content, selectable_options, created_at, sequence_number
+      FROM discussion_messages
+      WHERE discussion_id = ${discussionId}
+      ORDER BY sequence_number DESC
+      LIMIT ${limit}
+    ) recent_messages ORDER BY sequence_number ASC`;
     return rows.map(mapMessage);
   }
 }
