@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrow Matching</title>
+<style>
+  :root {
+    --bg:#EEF0F4; --surface:#FFFFFF; --ink:#171826; --muted:#6B7080;
+    --line:#E2E5EC; --accent:#3D3BD4; --correct:#10876B; --incorrect:#C6413B;
+    --radius:14px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font);
+         line-height:1.5; -webkit-font-smoothing:antialiased; display:flex;
+         justify-content:center; padding:32px 16px; }
+  .card { width:100%; max-width:640px; background:var(--surface);
+          border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .head { padding:28px 32px 20px; border-bottom:1px solid var(--line); }
+  .head h1 { font-size:1.35rem; margin:0 0 4px; letter-spacing:-.01em; }
+  .head p { margin:0; color:var(--muted); font-size:.92rem; }
+  .body { padding:28px 32px; }
+  .instruction { font-size:.82rem; font-family:var(--mono); letter-spacing:.06em;
+                 text-transform:uppercase; color:var(--muted); margin-bottom:18px; }
+  .board { position:relative; display:flex; justify-content:space-between; gap:64px; }
+  .board svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+  .col { position:relative; z-index:2; display:flex; flex-direction:column; gap:12px; flex:1; }
+  .node { padding:13px 15px; border:1.5px solid var(--line); border-radius:10px;
+          background:var(--surface); font-size:.95rem; cursor:pointer; user-select:none;
+          transition:border-color .15s, background .15s; }
+  .node:hover { border-color:#C3C8D4; }
+  .node.armed { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 7%,transparent); }
+  .node.linked { border-color:var(--accent); }
+  .node.right-ok { border-color:var(--correct); background:color-mix(in srgb,var(--correct) 8%,transparent); }
+  .node.right-no { border-color:var(--incorrect); background:color-mix(in srgb,var(--incorrect) 8%,transparent); }
+  .node.locked { cursor:default; }
+  .foot { display:flex; justify-content:space-between; align-items:center;
+          padding:20px 32px; border-top:1px solid var(--line); }
+  .status { font-size:.9rem; color:var(--muted); }
+  .status.pass { color:var(--correct); font-weight:600; }
+  .status.fail { color:var(--incorrect); font-weight:600; }
+  button.btn { font-family:inherit; font-size:.92rem; font-weight:600; padding:11px 22px;
+               border-radius:9px; border:none; cursor:pointer; background:var(--accent);
+               color:#fff; transition:opacity .15s; }
+  button.btn:hover { opacity:.9; }
+  button.btn:disabled { opacity:.4; cursor:not-allowed; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="card" id="app" aria-live="polite"></div>
+
+<script>
+/* ================================================================
+   INPUT CONTRACT - the only thing an agent produces. Validated by
+   arrow_matching.schema.json. See USE_ARROW_MATCHING.md.
+   ================================================================ */
+const MATCHING_CONFIG = {
+  title: "Match the Term to Its Meaning",
+  subtitle: "Connect each term on the left to its definition.",
+  instruction: "Tap a term, then tap its match.",
+  settings: { passingScore: 1.0, allowRetry: true, shuffleRight: true },
+  theme: { accent: "#3D3BD4" },
+  left: [
+    { id: "l1", text: "PO" },
+    { id: "l2", text: "GRN" },
+    { id: "l3", text: "AP" }
+  ],
+  right: [
+    { id: "r1", text: "Record that goods were received" },
+    { id: "r2", text: "Money owed to suppliers" },
+    { id: "r3", text: "Buyer's order sent to a supplier" }
+  ],
+  pairs: [
+    { left: "l1", right: "r3" },
+    { left: "l2", right: "r1" },
+    { left: "l3", right: "r2" }
+  ]
+};
+
+/* ================================================================
+   ENGINE - frozen. Reused by every skill; never edited per use.
+   ================================================================ */
+(function () {
+  const cfg = normalize(MATCHING_CONFIG);
+  const app = document.getElementById("app");
+  let armed = null;                 // id of an armed left node
+  let conns = new Map();            // leftId -> rightId
+  let graded = false;
+
+  applyTheme(cfg.theme);
+  render();
+  window.addEventListener("resize", drawLines);
+
+  function normalize(c) {
+    const s = Object.assign({ passingScore: 1.0, allowRetry: true, shuffleRight: true }, c.settings || {});
+    let right = c.right.map(r => ({ ...r }));
+    if (s.shuffleRight) right = shuffle(right);
+    return { title: c.title || "Match", subtitle: c.subtitle || "",
+             instruction: c.instruction || "Tap an item, then tap its match.",
+             theme: c.theme || {}, settings: s,
+             left: c.left.map(l => ({ ...l })), right,
+             pairs: c.pairs.map(p => ({ ...p })) };
+  }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function applyTheme(t) { for (const k in t) document.documentElement.style.setProperty("--" + k, t[k]); }
+  function correctRightFor(leftId) { const p = cfg.pairs.find(p => p.left === leftId); return p ? p.right : null; }
+
+  function clickLeft(id) {
+    if (graded) return;
+    if (conns.has(id)) { conns.delete(id); armed = null; return update(); }   // unlink
+    armed = (armed === id) ? null : id;
+    update();
+  }
+  function clickRight(id) {
+    if (graded) return;
+    if (armed != null) {
+      for (const [l, r] of conns) if (r === id) conns.delete(l);             // right taken -> free it
+      conns.set(armed, id);
+      armed = null;
+    } else {
+      for (const [l, r] of conns) if (r === id) { conns.delete(l); break; }  // tap linked right to unlink
+    }
+    update();
+  }
+
+  function grade() {
+    let earned = 0;
+    for (const [l, r] of conns) if (correctRightFor(l) === r) earned++;
+    const possible = cfg.pairs.length;
+    const fraction = possible ? earned / possible : 0;
+    return { earned, possible, fraction, passed: fraction >= cfg.settings.passingScore };
+  }
+  function emitResult(score) {
+    const connections = [...conns].map(([l, r]) => ({ left: l, right: r, correct: correctRightFor(l) === r }));
+    const payload = { component: "arrow_matching", completed: true, score, connections };
+    try { window.parent.postMessage({ type: "arrow_matching:result", payload }, "*"); } catch (e) {}
+    if (typeof window.onResult === "function") window.onResult(payload);
+  }
+
+  function render() {
+    const score = graded ? grade() : null;
+    const linkedRights = new Set([...conns.values()]);
+    app.innerHTML = `
+      <div class="head">
+        <h1>${esc(cfg.title)}</h1>
+        ${cfg.subtitle ? `<p>${esc(cfg.subtitle)}</p>` : ""}
+      </div>
+      <div class="body">
+        <div class="instruction">${esc(cfg.instruction)}</div>
+        <div class="board" id="board">
+          <svg id="wires" preserveAspectRatio="none"></svg>
+          <div class="col" id="colL">
+            ${cfg.left.map(l => {
+              let cls = conns.has(l.id) ? "linked" : "";
+              if (l.id === armed) cls = "armed";
+              if (graded && conns.has(l.id)) cls = correctRightFor(l.id) === conns.get(l.id) ? "right-ok" : "right-no";
+              if (graded) cls += " locked";
+              return `<div class="node ${cls}" data-side="L" data-id="${l.id}" role="button" tabindex="0">${esc(l.text)}</div>`;
+            }).join("")}
+          </div>
+          <div class="col" id="colR">
+            ${cfg.right.map(r => {
+              let cls = linkedRights.has(r.id) ? "linked" : "";
+              if (graded) cls += " locked";
+              return `<div class="node ${cls}" data-side="R" data-id="${r.id}" role="button" tabindex="0">${esc(r.text)}</div>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="status ${score ? (score.passed ? "pass" : "fail") : ""}">
+          ${score ? `${score.earned} of ${score.possible} matched - ${score.passed ? "All correct" : "Not yet"}` : ""}
+        </span>
+        ${graded
+          ? (cfg.settings.allowRetry ? `<button class="btn" data-act="retry">Try again</button>` : `<span></span>`)
+          : `<button class="btn" data-act="check" ${conns.size ? "" : "disabled"}>Check matches</button>`}
+      </div>`;
+
+    app.querySelectorAll("[data-side]").forEach(n => {
+      const handler = () => (n.dataset.side === "L" ? clickLeft : clickRight)(n.dataset.id);
+      n.addEventListener("click", handler);
+      n.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handler(); } });
+    });
+    const check = app.querySelector('[data-act="check"]');
+    if (check) check.addEventListener("click", () => { graded = true; emitResult(grade()); render(); });
+    const retry = app.querySelector('[data-act="retry"]');
+    if (retry) retry.addEventListener("click", () => { graded = false; armed = null; conns = new Map(); render(); });
+
+    requestAnimationFrame(drawLines);
+  }
+
+  // re-draw connection lines without a full re-render (used on interaction + resize)
+  function update() {
+    const linkedRights = new Set([...conns.values()]);
+    app.querySelectorAll('#colL [data-id]').forEach(n =>
+      n.className = "node" + (n.dataset.id === armed ? " armed" : (conns.has(n.dataset.id) ? " linked" : "")));
+    app.querySelectorAll('#colR [data-id]').forEach(n =>
+      n.className = "node" + (linkedRights.has(n.dataset.id) ? " linked" : ""));
+    const check = app.querySelector('[data-act="check"]');
+    if (check) check.disabled = conns.size === 0;
+    drawLines();
+  }
+
+  function anchor(el, side, boardRect) {
+    const b = el.getBoundingClientRect();
+    return { x: (side === "L" ? b.right : b.left) - boardRect.left, y: b.top + b.height / 2 - boardRect.top };
+  }
+  function drawLines() {
+    const board = document.getElementById("board");
+    const svg = document.getElementById("wires");
+    if (!board || !svg) return;
+    const rect = board.getBoundingClientRect();
+    svg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
+    let out = "";
+    for (const [l, r] of conns) {
+      const le = app.querySelector(`#colL [data-id="${l}"]`);
+      const re = app.querySelector(`#colR [data-id="${r}"]`);
+      if (!le || !re) continue;
+      const a = anchor(le, "L", rect), b = anchor(re, "R", rect);
+      const mx = (a.x + b.x) / 2;
+      let stroke = "var(--accent)";
+      if (graded) stroke = correctRightFor(l) === r ? "var(--correct)" : "var(--incorrect)";
+      out += `<path d="M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}"
+                fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="${a.x}" cy="${a.y}" r="3.5" fill="${stroke}"/>
+              <circle cx="${b.x}" cy="${b.y}" r="3.5" fill="${stroke}"/>`;
+    }
+    svg.innerHTML = out;
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+})();
+</script>
+</body>
+</html>

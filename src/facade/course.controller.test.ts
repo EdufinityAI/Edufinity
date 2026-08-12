@@ -1,0 +1,153 @@
+import type { z } from "zod";
+import { describe, expect, it, vi } from "vitest";
+import { createApp } from "../app.js";
+import type { AppConfig } from "../config.js";
+import type { StructuredLlmClient } from "../llm.js";
+
+const config: AppConfig = {
+  DATABASE_URL: "https://example.com",
+  LLM_PROVIDER: "openai",
+  LLM_MODEL: "test",
+  GENIE_MAX_QUESTIONS: 4,
+  PORT: 3000,
+};
+
+const coursePlan = {
+  title: "Python Loops in Practice",
+  mission: "Use loops to automate a repetitive school task.",
+  summary: "Learn one loop pattern, apply it, and check your understanding.",
+  audience_level: "beginner",
+  estimated_minutes: 15,
+  learning_objectives: ["Use a for loop to process every item in a list."],
+  lessons: [{
+    id: "loop-basics",
+    title: "Process Every Item",
+    objective: "Write a for loop that visits every item once.",
+    explanation: "A for loop binds each list item to a name and runs the indented block.",
+    key_points: ["The loop visits items in order.", "Indentation defines the repeated block."],
+    example: "for subject in subjects: print(subject)",
+    activity: {
+      type: "quiz",
+      learning_goal: "Recognize how a Python for loop processes a list.",
+      instruction: "Answer both questions and review the feedback.",
+    },
+  }],
+  follow_up_courses: [
+    { title: "Python While Loops", level: "beginner", outcome: "Repeat work until a condition changes.", learning_request: "Teach me Python while loops with safe stopping conditions." },
+    { title: "Python List Comprehensions", level: "intermediate", outcome: "Transform lists with concise expressions.", learning_request: "Teach me practical Python list comprehensions." },
+    { title: "File Automation with Python", level: "intermediate", outcome: "Automate a small file-processing workflow.", learning_request: "Teach me to automate file processing with Python." },
+  ],
+  resources: [],
+};
+
+const activity = {
+    lesson_id: "loop-basics",
+    type: "quiz",
+    config: {
+      title: "Loop Check",
+      settings: {
+        feedback: "after-each",
+        passingScore: 0.7,
+        allowRetry: true,
+        showExplanations: true,
+      },
+      questions: [
+        {
+          id: "q1",
+          type: "single",
+          prompt: "What does a for loop process?",
+          options: [
+            { id: "a", text: "Each list item", correct: true },
+            { id: "b", text: "Only one item", correct: false },
+          ],
+          explanation: "The loop visits every item in the iterable.",
+          points: 1,
+        },
+        {
+          id: "q2",
+          type: "text",
+          prompt: "Which keyword starts this loop?",
+          accepted: ["for"],
+          explanation: "Python for loops start with the for keyword.",
+          points: 1,
+        },
+      ],
+    },
+};
+
+describe("course facade API", () => {
+  it("creates, persists, and downloads a self-contained interactive course", async () => {
+    let generation = 0;
+    const outputBudgets: Array<number | undefined> = [];
+    const generate: StructuredLlmClient["generate"] = async <T>(
+      schema: z.ZodType<T>,
+      input: { system: string; prompt: string; maxOutputTokens?: number },
+    ) => {
+      outputBudgets.push(input.maxOutputTokens);
+      const output = generation++ === 0 ? coursePlan : activity;
+      if (generation === 1) {
+        expect(() => schema.parse({
+          ...coursePlan,
+          lessons: [...coursePlan.lessons, { ...coursePlan.lessons[0], id: "extra-lesson" }],
+        })).toThrow();
+      }
+      return schema.parse(output);
+    };
+    let storedCourse: Record<string, unknown> | undefined;
+    const courseRepository = {
+      createCourse: vi.fn(async (input) => {
+        storedCourse = {
+          id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+          ...input,
+          status: "ready",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        };
+        return storedCourse;
+      }),
+      getCourse: vi.fn(async (_id: string, userId: string) => storedCourse?.userId === userId ? storedCourse : null),
+    };
+    const discussionRepository = {};
+    const app = createApp(
+      config,
+      discussionRepository as never,
+      { respond: async () => ({ message: "unused", options: [] }), generate },
+      courseRepository as never,
+    );
+
+    const created = await app.inject({
+      method: "POST",
+      url: "/v1/courses",
+      payload: {
+        user_id: "learner",
+        learning_request: "I want to use Python loops for school tasks",
+        lesson_count: 1,
+      },
+    });
+
+    expect(created.statusCode).toBe(201);
+    expect(created.json()).toMatchObject({
+      course: {
+        title: "Python Loops in Practice",
+        document: { schemaVersion: 1, activities: [{ type: "quiz" }] },
+      },
+      file: { name: "python-loops-in-practice.html", mime_type: "text/html" },
+    });
+
+    const downloaded = await app.inject({
+      method: "GET",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/file?user_id=learner",
+    });
+    expect(downloaded.statusCode).toBe(200);
+    expect(downloaded.headers["content-type"]).toContain("text/html");
+    expect(downloaded.headers["content-disposition"]).toContain("inline");
+    expect(downloaded.body).toContain("Python Loops in Practice");
+    expect(downloaded.body).toContain("srcdoc=");
+    expect(downloaded.body).toContain("QUIZ_CONFIG");
+    expect(downloaded.body).toContain("Continue learning");
+    expect(downloaded.body).toContain("Python While Loops");
+    expect(downloaded.body).not.toContain("activityDocuments");
+    expect(outputBudgets).toEqual([950, 800]);
+    await app.close();
+  });
+});

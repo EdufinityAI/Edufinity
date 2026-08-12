@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Match</title>
+<style>
+  :root {
+    --bg:#EEF0F4; --surface:#FFFFFF; --ink:#171826; --muted:#6B7080;
+    --line:#E2E5EC; --accent:#3D3BD4; --correct:#10876B; --incorrect:#C6413B;
+    --radius:14px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font);
+         line-height:1.5; -webkit-font-smoothing:antialiased; display:flex;
+         justify-content:center; padding:32px 16px; }
+  .card { width:100%; max-width:720px; background:var(--surface);
+          border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .head { padding:28px 32px 20px; border-bottom:1px solid var(--line); }
+  .head h1 { font-size:1.35rem; margin:0 0 4px; letter-spacing:-.01em; }
+  .head p { margin:0; color:var(--muted); font-size:.92rem; }
+  .body { padding:28px 32px; }
+  .instruction { font-size:.82rem; font-family:var(--mono); letter-spacing:.06em;
+                 text-transform:uppercase; color:var(--muted); margin-bottom:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; }
+  .tile { min-height:88px; border:1.5px solid var(--line); border-radius:10px;
+          background:var(--bg); color:var(--ink); font:inherit; cursor:pointer;
+          display:grid; place-items:center; text-align:center; padding:12px;
+          transition:border-color .15s, background .15s, transform .12s; }
+  .tile:hover:not(:disabled) { border-color:#C3C8D4; }
+  .tile.open { background:var(--surface); border-color:var(--accent); }
+  .tile.matched { background:color-mix(in srgb,var(--correct) 8%,transparent); border-color:var(--correct); cursor:default; }
+  .tile .face { font-weight:650; line-height:1.25; overflow-wrap:anywhere; }
+  .tile .back { font-family:var(--mono); color:var(--muted); font-size:.82rem; letter-spacing:.08em; }
+  .foot { display:flex; justify-content:space-between; align-items:center;
+          padding:20px 32px; border-top:1px solid var(--line); gap:12px; }
+  .status { font-size:.9rem; color:var(--muted); }
+  .status.pass { color:var(--correct); font-weight:600; }
+  button.btn { font-family:inherit; font-size:.92rem; font-weight:600; padding:11px 22px;
+               border-radius:9px; border:none; cursor:pointer; background:var(--accent);
+               color:#fff; transition:opacity .15s; }
+  button.btn:hover { opacity:.9; }
+  @media (max-width:560px) { .head,.body,.foot { padding-left:20px; padding-right:20px; } .grid { grid-template-columns:repeat(2,1fr); } }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="card" id="app" aria-live="polite"></div>
+
+<script>
+/* ================================================================
+   INPUT CONTRACT - the only thing an agent produces. Validated by
+   memory_match.schema.json. See USE_MEMORY_MATCH.md.
+   ================================================================ */
+const MEMORY_MATCH_CONFIG = {
+  title: "AP Term Memory Match",
+  subtitle: "Find each term and its matching meaning.",
+  instruction: "Flip two cards. Matched pairs stay open.",
+  settings: { allowRetry: true, shuffleCards: true },
+  theme: { accent: "#3D3BD4" },
+  pairs: [
+    { id: "p1", a: "PO", b: "Purchase order" },
+    { id: "p2", a: "GRN", b: "Goods receipt note" },
+    { id: "p3", a: "AP", b: "Accounts payable" },
+    { id: "p4", a: "Exception", b: "Needs review" }
+  ]
+};
+
+/* ================================================================
+   ENGINE - frozen. Reused by every skill; never edited per use.
+   ================================================================ */
+(function () {
+  const cfg = normalize(MEMORY_MATCH_CONFIG);
+  const app = document.getElementById("app");
+  let cards = makeCards();
+  let open = [];
+  let matched = new Set();
+  let moves = 0;
+  let locked = false;
+  let emitted = false;
+
+  applyTheme(cfg.theme);
+  render();
+
+  function normalize(c) {
+    const s = Object.assign({ allowRetry: true, shuffleCards: true }, c.settings || {});
+    return { title:c.title || "Memory Match", subtitle:c.subtitle || "",
+      instruction:c.instruction || "Flip two cards. Matched pairs stay open.",
+      theme:c.theme || {}, settings:s, pairs:c.pairs.map(p => ({ ...p })) };
+  }
+  function applyTheme(t) { for (const k in t) document.documentElement.style.setProperty("--" + k, t[k]); }
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function makeCards() {
+    let out = [];
+    cfg.pairs.forEach(p => {
+      out.push({ id:p.id + "_a", pair:p.id, text:p.a });
+      out.push({ id:p.id + "_b", pair:p.id, text:p.b });
+    });
+    return cfg.settings.shuffleCards ? shuffle(out) : out;
+  }
+  function score() {
+    const earned = matched.size;
+    const possible = cfg.pairs.length;
+    const fraction = possible ? earned / possible : 0;
+    return { earned, possible, fraction, passed: earned === possible };
+  }
+  function emitResult() {
+    if (emitted) return;
+    emitted = true;
+    const payload = { component: "memory_match", completed: true, score: score(), moves };
+    try { window.parent.postMessage({ type: "memory_match:result", payload }, "*"); } catch (e) {}
+    if (typeof window.onResult === "function") window.onResult(payload);
+  }
+  function flip(id) {
+    if (locked || matched.has(card(id).pair) || open.includes(id)) return;
+    open.push(id);
+    if (open.length === 2) {
+      moves++;
+      const same = card(open[0]).pair === card(open[1]).pair;
+      if (same) {
+        matched.add(card(open[0]).pair);
+        open = [];
+        if (matched.size === cfg.pairs.length) emitResult();
+      } else {
+        locked = true;
+        setTimeout(() => { open = []; locked = false; render(); }, 700);
+      }
+    }
+    render();
+  }
+  function card(id) { return cards.find(c => c.id === id); }
+  function reset() { cards = makeCards(); open = []; matched = new Set(); moves = 0; locked = false; emitted = false; render(); }
+  function render() {
+    const done = matched.size === cfg.pairs.length;
+    app.innerHTML = `
+      <div class="head">
+        <h1>${esc(cfg.title)}</h1>
+        ${cfg.subtitle ? `<p>${esc(cfg.subtitle)}</p>` : ""}
+      </div>
+      <div class="body">
+        <div class="instruction">${esc(cfg.instruction)}</div>
+        <div class="grid">
+          ${cards.map((c, i) => {
+            const isOpen = open.includes(c.id) || matched.has(c.pair);
+            const cls = matched.has(c.pair) ? " matched" : (isOpen ? " open" : "");
+            return `<button class="tile${cls}" data-card="${c.id}" ${matched.has(c.pair) ? "disabled" : ""}>
+              ${isOpen ? `<span class="face">${esc(c.text)}</span>` : `<span class="back">CARD ${i + 1}</span>`}
+            </button>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="foot">
+        <span class="status ${done ? "pass" : ""}">${done ? `Complete in ${moves} moves` : `${matched.size} of ${cfg.pairs.length} pairs found`}</span>
+        ${cfg.settings.allowRetry ? `<button class="btn" data-act="retry">${done ? "Play again" : "Restart"}</button>` : `<span></span>`}
+      </div>`;
+    app.querySelectorAll("[data-card]").forEach(b => b.addEventListener("click", () => flip(b.dataset.card)));
+    const retry = app.querySelector('[data-act="retry"]');
+    if (retry) retry.addEventListener("click", reset);
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+$kind: http-example
+name: Download course HTML
+request:
+  url: "{{base_url}}{{course_file_url}}"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    content-type: text/html; charset=utf-8
+    content-disposition: inline; filename="python-loops-for-automating-repetitive-tasks.html"
+    content-length: "27224"
+    date: Tue, 11 Aug 2026 10:10:01 GMT
+    connection: keep-alive
+    keep-alive: timeout=72
+  body:
+    type: html
+    content: |-
+      <!doctype html>
+      <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Python Loops for Automating Repetitive Tasks</title>
+        <style>
+          :root{--ink:#172033;--muted:#596579;--paper:#fff;--wash:#f1f5f9;--accent:#4f46e5;--line:#dbe3ec;font:16px/1.65 Inter,ui-sans-serif,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink)}main{width:min(900px,calc(100% - 32px));margin:40px auto}.hero,.lesson,section{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,5vw,48px);margin:20px 0;box-shadow:0 12px 30px #1720330d}h1,h2,h3{line-height:1.18}h1{font-size:clamp(2rem,6vw,4rem);margin:.2em 0}.eyebrow{color:var(--accent);font-weight:750;text-transform:uppercase;letter-spacing:.08em}.mission,.objective{font-size:1.08rem}.example{border-left:4px solid var(--accent);background:#eef2ff;padding:12px 18px;margin:24px 0}iframe{display:block;width:100%;min-height:680px;border:0;border-radius:14px;background:var(--wash);margin-top:16px}.result{color:var(--muted);font-weight:650}a{color:var(--accent)}@media(max-width:600px){main{width:min(100% - 16px,900px);margin:8px auto}.hero,.lesson,section{padding:20px;border-radius:12px}iframe{min-height:760px}}
+        </style>
+      </head>
+      <body>
+        <main>
+          <header class="hero">
+            <p class="eyebrow">Edufinity interactive course</p>
+            <h1>Python Loops for Automating Repetitive Tasks</h1>
+            <p class="mission">Master Python loops to write code that automatically repeats actions, eliminating manual repetition and saving time.</p>
+            <p>This course teaches you the fundamentals of Python loops, focusing on how they automate repetitive tasks. You&#039;ll learn when and how to use for loops and while loops, understand loop control with break and continue, and practice writing loops that solve real problems. By the end, you&#039;ll confidently write loops to process data, iterate through lists, and automate workflows.</p>
+            <p><strong>beginner</strong> · approximately 45 minutes</p>
+          </header>
+          <section><h2>Learning objectives</h2><ul><li>Understand what loops are and why they eliminate code repetition</li><li>Write for loops to iterate through lists and ranges</li><li>Write while loops for condition-based repetition</li><li>Use break and continue to control loop behavior</li><li>Apply loops to automate practical tasks like data processing</li></ul></section>
+
+            <article class="lesson" id="loops_fundamentals">
+              <p class="eyebrow">Lesson 1</p>
+              <h2>Python Loops: Automating Repetition</h2>
+              <p class="objective"><strong>Your win:</strong> Learn why loops exist, how for and while loops work, and how to use them to automate repetitive code patterns.</p>
+              <p>Loops are programming constructs that repeat a block of code multiple times without rewriting it. Python has two main loop types: for loops and while loops. A for loop iterates through a sequence (like a list or range) a set number of times. A while loop continues repeating as long as a condition remains true. For example, instead of printing 1, 2, 3 five times manually, you write a loop once and it runs automatically. Loops save time, reduce errors, and make code cleaner. When you use a for loop with range(5), it automatically executes the indented block 5 times. When you use a while loop with a condition like count &lt; 10, it keeps repeating until count reaches 10. You can also use break to exit a loop early and continue to skip to the next iteration. Understanding loops is essential for processing lists, automating calculations, and building scalable code.</p>
+              <ul><li>For loops iterate through sequences like lists or ranges a predetermined number of times</li><li>While loops repeat as long as a condition is true</li><li>Break exits a loop immediately; continue skips to the next iteration</li><li>Loops eliminate repetitive code and reduce the chance of errors</li><li>Indentation is critical in Python—the indented block is what repeats</li></ul>
+              <div class="example"><strong>Example</strong><p>For loop example: for i in range(5): print(i) outputs 0, 1, 2, 3, 4 without writing five separate print statements. While loop example: count = 0; while count &lt; 3: print(count); count += 1 outputs 0, 1, 2 by repeating until count reaches 3. Real task: for item in [&#039;apple&#039;, &#039;banana&#039;, &#039;cherry&#039;]: print(item) automatically prints each fruit in a list without manual repetition. Using break: for num in range(10): if num == 5: break; print(num) stops printing when num equals 5. Using continue: for num in range(5): if num == 2: continue; print(num) skips printing 2 and continues with 3, 4.</p></div>
+              <h3>Practice</h3>
+              <p>Answer the following questions to check your understanding: (1) Which loop type is best for iterating through a list of known items? (2) What does a while loop do if its condition is always true? (3) What is the difference between break and continue? (4) Write a for loop that prints numbers 1 through 5. (5) When would you use a loop instead of writing code five times manually?</p>
+              <iframe data-activity-index="0" title="Verify you understand when to use loops, how for and while loops differ, and how break and continue work." sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;
+      &lt;html lang=&quot;en&quot;&gt;
+      &lt;head&gt;
+      &lt;meta charset=&quot;UTF-8&quot;&gt;
+      &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+      &lt;title&gt;Quiz&lt;/title&gt;
+      &lt;style&gt;
+        /* ============================================================
+           THEME TOKENS - every visual decision is a variable.
+           The agent can override any of these via QUIZ_CONFIG.theme
+           without touching engine code.
+           ============================================================ */
+        :root {
+          --bg:        #EEF0F4;
+          --surface:   #FFFFFF;
+          --ink:       #171826;
+          --muted:     #6B7080;
+          --line:      #E2E5EC;
+          --accent:    #3D3BD4;
+          --correct:   #10876B;
+          --incorrect: #C6413B;
+          --radius:    14px;
+          --font:      -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;
+          --mono:      &quot;SF Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, Consolas, monospace;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--ink);
+          font-family: var(--font);
+          line-height: 1.5;
+          -webkit-font-smoothing: antialiased;
+          display: flex;
+          justify-content: center;
+          padding: 32px 16px;
+        }
+        .quiz {
+          width: 100%;
+          max-width: 620px;
+          background: var(--surface);
+          border: 1px solid var(--line);
+          border-radius: var(--radius);
+          overflow: hidden;
+        }
+
+        /* Header */
+        .head { padding: 28px 32px 20px; border-bottom: 1px solid var(--line); }
+        .head h1 { font-size: 1.35rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+        .head p  { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+        /* Progress: a real sequence, so numbering carries meaning */
+        .track { display: flex; gap: 5px; margin-top: 18px; }
+        .tick  { height: 4px; flex: 1; border-radius: 2px; background: var(--line); transition: background .25s; }
+        .tick.done { background: var(--accent); }
+
+        /* Body */
+        .body { padding: 32px; min-height: 220px; }
+        .qmeta { font-family: var(--mono); font-size: 0.75rem; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+        .qprompt { font-size: 1.15rem; font-weight: 600; margin: 8px 0 22px; letter-spacing: -0.01em; }
+
+        .opts { display: flex; flex-direction: column; gap: 10px; }
+        .opt {
+          display: flex; align-items: center; gap: 12px;
+          padding: 14px 16px;
+          border: 1.5px solid var(--line);
+          border-radius: 10px;
+          cursor: pointer;
+          transition: border-color .15s, background .15s;
+          user-select: none;
+        }
+        .opt:hover { border-color: #C3C8D4; }
+        .opt.sel  { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+        .opt .mark {
+          width: 20px; height: 20px; flex: none; border-radius: 50%;
+          border: 2px solid #C3C8D4; display: grid; place-items: center;
+        }
+        .opt.multi .mark { border-radius: 5px; }
+        .opt.sel .mark { border-color: var(--accent); }
+        .opt.sel .mark::after { content: &quot;&quot;; width: 9px; height: 9px; border-radius: inherit; background: var(--accent); }
+        .opt .txt { font-size: 0.98rem; }
+
+        /* Graded states (after-each feedback) */
+        .opt.right { border-color: var(--correct); background: color-mix(in srgb, var(--correct) 8%, transparent); }
+        .opt.wrong { border-color: var(--incorrect); background: color-mix(in srgb, var(--incorrect) 8%, transparent); }
+        .opt.right .mark { border-color: var(--correct); }  .opt.right .mark::after { background: var(--correct); }
+        .opt.wrong .mark { border-color: var(--incorrect); } .opt.wrong .mark::after { background: var(--incorrect); }
+        .opt.locked { cursor: default; }
+        .opt.locked:hover { border-color: var(--line); }
+        .opt.locked.sel:hover { }
+
+        input.text {
+          width: 100%; padding: 14px 16px; font-size: 0.98rem; font-family: inherit;
+          border: 1.5px solid var(--line); border-radius: 10px; color: var(--ink);
+        }
+        input.text:focus { outline: none; border-color: var(--accent); }
+
+        .explain {
+          margin-top: 18px; padding: 14px 16px; border-radius: 10px;
+          background: var(--bg); font-size: 0.9rem; color: var(--ink);
+          border-left: 3px solid var(--accent);
+        }
+        .explain b { display: block; font-size: 0.74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+        /* Footer / nav */
+        .foot { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; border-top: 1px solid var(--line); }
+        button.btn {
+          font-family: inherit; font-size: 0.92rem; font-weight: 600;
+          padding: 11px 22px; border-radius: 9px; border: none; cursor: pointer;
+          background: var(--accent); color: #fff; transition: opacity .15s;
+        }
+        button.btn:hover { opacity: .9; }
+        button.btn:disabled { opacity: .4; cursor: not-allowed; }
+        button.ghost { background: transparent; color: var(--muted); }
+        button.ghost:hover { color: var(--ink); }
+
+        /* Results */
+        .results { padding: 40px 32px; text-align: center; }
+        .ring { width: 132px; height: 132px; margin: 0 auto 20px; }
+        .score-num { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+        .verdict { font-size: 1.05rem; font-weight: 600; margin: 4px 0 2px; }
+        .verdict.pass { color: var(--correct); } .verdict.fail { color: var(--incorrect); }
+        .review { text-align: left; margin: 28px 0 8px; display: flex; flex-direction: column; gap: 12px; }
+        .rev-item { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.92rem; }
+        .rev-item .rq { font-weight: 600; margin-bottom: 4px; }
+        .rev-item .status { font-family: var(--mono); font-size: 0.72rem; letter-spacing: .06em; text-transform: uppercase; }
+        .rev-item .status.ok  { color: var(--correct); }
+        .rev-item .status.no  { color: var(--incorrect); }
+        .rev-item .exp { color: var(--muted); margin-top: 6px; }
+
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+      &lt;/style&gt;
+      &lt;/head&gt;
+      &lt;body&gt;
+      &lt;div class=&quot;quiz&quot; id=&quot;quiz&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+
+      &lt;script&gt;
+      /* ================================================================
+         1. THE CONTRACT  -  this is the ONLY thing an agent produces.
+         ----------------------------------------------------------------
+         Under a skill, the agent&#039;s job is to emit a valid QUIZ_CONFIG
+         object. It writes NO logic, NO rendering, NO grading. The schema
+         below is the interface between &quot;what the skill knows&quot; (content)
+         and &quot;what the component does&quot; (behaviour). Swap this block and
+         you have a different quiz - everything under section 2 is frozen.
+         ================================================================ */
+      const QUIZ_CONFIG = {
+        &quot;title&quot;: &quot;Python Loops: Automating Repetition&quot;,
+        &quot;settings&quot;: {
+          &quot;feedback&quot;: &quot;after-each&quot;,
+          &quot;allowRetry&quot;: true,
+          &quot;passingScore&quot;: 0.7,
+          &quot;showExplanations&quot;: true
+        },
+        &quot;subtitle&quot;: &quot;Master for, while, break, and continue&quot;,
+        &quot;questions&quot;: [
+          {
+            &quot;id&quot;: &quot;q1&quot;,
+            &quot;type&quot;: &quot;single&quot;,
+            &quot;points&quot;: 1,
+            &quot;prompt&quot;: &quot;Which loop type iterates through a list of known items?&quot;,
+            &quot;options&quot;: [
+              {
+                &quot;id&quot;: &quot;opt1&quot;,
+                &quot;text&quot;: &quot;for loop&quot;,
+                &quot;correct&quot;: true
+              },
+              {
+                &quot;id&quot;: &quot;opt2&quot;,
+                &quot;text&quot;: &quot;while loop&quot;,
+                &quot;correct&quot;: false
+              },
+              {
+                &quot;id&quot;: &quot;opt3&quot;,
+                &quot;text&quot;: &quot;Both equally&quot;,
+                &quot;correct&quot;: false
+              }
+            ],
+            &quot;explanation&quot;: &quot;For loops are designed to iterate through sequences like lists with a known number of items. While loops are better for unknown repetition counts.&quot;
+          },
+          {
+            &quot;id&quot;: &quot;q2&quot;,
+            &quot;type&quot;: &quot;single&quot;,
+            &quot;points&quot;: 1,
+            &quot;prompt&quot;: &quot;What does break do in a loop?&quot;,
+            &quot;options&quot;: [
+              {
+                &quot;id&quot;: &quot;opt1&quot;,
+                &quot;text&quot;: &quot;Exits the loop immediately&quot;,
+                &quot;correct&quot;: true
+              },
+              {
+                &quot;id&quot;: &quot;opt2&quot;,
+                &quot;text&quot;: &quot;Skips to the next iteration&quot;,
+                &quot;correct&quot;: false
+              },
+              {
+                &quot;id&quot;: &quot;opt3&quot;,
+                &quot;text&quot;: &quot;Restarts the loop&quot;,
+                &quot;correct&quot;: false
+              }
+            ],
+            &quot;explanation&quot;: &quot;Break exits a loop entirely when encountered. Continue skips to the next iteration. Break is useful when a condition is met early.&quot;
+          },
+          {
+            &quot;id&quot;: &quot;q3&quot;,
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;points&quot;: 1,
+            &quot;prompt&quot;: &quot;Write a for loop that prints numbers 1 through 5 (write code only)&quot;,
+            &quot;accepted&quot;: [
+              &quot;for i in range(1,6): print(i)&quot;,
+              &quot;for i in range(1, 6): print(i)&quot;,
+              &quot;for i in range(1,6):\\nprint(i)&quot;
+            ],
+            &quot;explanation&quot;: &quot;Use range(1,6) to generate 1 through 5. The colon and indented print statement repeat for each value in the range.&quot;
+          }
+        ]
+      };
+
+      /* ================================================================
+         2. THE ENGINE  -  stable, tested once, reused by every skill.
+         ----------------------------------------------------------------
+         Handles: theming, shuffling, rendering per question type,
+         grading, feedback timing, scoring, review, retry, a11y.
+         An agent should never need to edit anything below this line.
+         ================================================================ */
+      (function () {
+        const cfg = normalize(QUIZ_CONFIG);
+        const root = document.getElementById(&quot;quiz&quot;);
+        const state = { i: 0, answers: {}, graded: {}, finished: false };
+
+        // OUTPUT CONTRACT - emitted once the learner reaches the results screen.
+        function emitResult(payload) {
+          const msg = { type: &quot;quiz:result&quot;, payload };
+          try { window.parent.postMessage(msg, &quot;*&quot;); } catch (e) {}
+          if (typeof window.onResult === &quot;function&quot;) window.onResult(payload);
+        }
+
+        applyTheme(cfg.theme);
+        render();
+
+        /* ---------- setup helpers ---------- */
+        function normalize(c) {
+          const s = Object.assign(
+            { feedback: &quot;at-end&quot;, shuffleQuestions: false, shuffleOptions: false,
+              passingScore: 0.7, allowRetry: true, showExplanations: true },
+            c.settings || {}
+          );
+          let qs = c.questions.map(q =&gt; ({ ...q }));
+          if (s.shuffleQuestions) qs = shuffle(qs);
+          if (s.shuffleOptions) qs.forEach(q =&gt; { if (q.options) q.options = shuffle([...q.options]); });
+          return { title: c.title || &quot;Quiz&quot;, subtitle: c.subtitle || &quot;&quot;, theme: c.theme || {}, settings: s, questions: qs };
+        }
+        function shuffle(a) { for (let i = a.length - 1; i &gt; 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        function applyTheme(t) { for (const k in t) document.documentElement.style.setProperty(&quot;--&quot; + k, t[k]); }
+
+        /* ---------- grading (pure functions per type) ---------- */
+        function isCorrect(q, ans) {
+          if (ans == null) return false;
+          switch (q.type) {
+            case &quot;single&quot;:
+            case &quot;boolean&quot;:
+              return ans === (q.options.find(o =&gt; o.correct) || {}).id;
+            case &quot;multiple&quot;: {
+              const want = q.options.filter(o =&gt; o.correct).map(o =&gt; o.id).sort();
+              const got = [...ans].sort();
+              return want.length === got.length &amp;&amp; want.every((v, k) =&gt; v === got[k]);
+            }
+            case &quot;text&quot;: {
+              const norm = s =&gt; String(s).trim().toLowerCase();
+              return (q.accepted || []).map(norm).includes(norm(ans));
+            }
+          }
+          return false;
+        }
+
+        /* ---------- render ---------- */
+        function render() {
+          if (state.finished) return renderResults();
+          const q = cfg.questions[state.i];
+          const total = cfg.questions.length;
+          const graded = state.graded[q.id];
+
+          root.innerHTML = `
+            &lt;div class=&quot;head&quot;&gt;
+              &lt;h1&gt;${esc(cfg.title)}&lt;/h1&gt;
+              ${cfg.subtitle ? `&lt;p&gt;${esc(cfg.subtitle)}&lt;/p&gt;` : &quot;&quot;}
+              &lt;div class=&quot;track&quot;&gt;${cfg.questions.map((_, k) =&gt;
+                `&lt;div class=&quot;tick ${k &lt; state.i || (k === state.i &amp;&amp; graded) ? &quot;done&quot; : &quot;&quot;}&quot;&gt;&lt;/div&gt;`).join(&quot;&quot;)}&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;body&quot;&gt;
+              &lt;div class=&quot;qmeta&quot;&gt;Question ${state.i + 1} / ${total}&lt;/div&gt;
+              &lt;div class=&quot;qprompt&quot;&gt;${esc(q.prompt)}&lt;/div&gt;
+              ${renderInput(q, graded)}
+              ${graded &amp;&amp; cfg.settings.showExplanations &amp;&amp; q.explanation
+                ? `&lt;div class=&quot;explain&quot;&gt;&lt;b&gt;Explanation&lt;/b&gt;${esc(q.explanation)}&lt;/div&gt;` : &quot;&quot;}
+            &lt;/div&gt;
+            &lt;div class=&quot;foot&quot;&gt;
+              &lt;button class=&quot;btn ghost&quot; ${state.i === 0 ? &quot;disabled&quot; : &quot;&quot;} data-act=&quot;back&quot;&gt;Back&lt;/button&gt;
+              ${renderPrimary(q, graded)}
+            &lt;/div&gt;`;
+
+          wire(q, graded);
+        }
+
+        function renderInput(q, graded) {
+          if (q.type === &quot;text&quot;) {
+            const val = state.answers[q.id] || &quot;&quot;;
+            const cls = graded ? (isCorrect(q, val) ? &quot;right&quot; : &quot;wrong&quot;) : &quot;&quot;;
+            return `&lt;input class=&quot;text ${cls}&quot; data-input value=&quot;${esc(val)}&quot; ${graded ? &quot;disabled&quot; : &quot;&quot;}
+                      placeholder=&quot;Type your answer...&quot; autocomplete=&quot;off&quot;&gt;`;
+          }
+          const multi = q.type === &quot;multiple&quot;;
+          const sel = state.answers[q.id] || (multi ? [] : null);
+          return `&lt;div class=&quot;opts&quot;&gt;${q.options.map(o =&gt; {
+            const chosen = multi ? sel.includes(o.id) : sel === o.id;
+            let extra = chosen ? &quot;sel&quot; : &quot;&quot;;
+            if (graded) {
+              extra += &quot; locked&quot;;
+              if (o.correct) extra += &quot; right&quot;;
+              else if (chosen) extra += &quot; wrong&quot;;
+            }
+            return `&lt;div class=&quot;opt ${multi ? &quot;multi&quot; : &quot;&quot;} ${extra}&quot; data-opt=&quot;${o.id}&quot; role=&quot;button&quot; tabindex=&quot;0&quot;&gt;
+                      &lt;span class=&quot;mark&quot;&gt;&lt;/span&gt;&lt;span class=&quot;txt&quot;&gt;${esc(o.text)}&lt;/span&gt;
+                    &lt;/div&gt;`;
+          }).join(&quot;&quot;)}&lt;/div&gt;`;
+        }
+
+        function renderPrimary(q, graded) {
+          const last = state.i === cfg.questions.length - 1;
+          if (cfg.settings.feedback === &quot;after-each&quot; &amp;&amp; !graded) {
+            return `&lt;button class=&quot;btn&quot; data-act=&quot;check&quot; ${hasAnswer(q) ? &quot;&quot; : &quot;disabled&quot;}&gt;Check&lt;/button&gt;`;
+          }
+          return `&lt;button class=&quot;btn&quot; data-act=&quot;next&quot; ${hasAnswer(q) ? &quot;&quot; : &quot;disabled&quot;}&gt;${last ? &quot;See results&quot; : &quot;Next&quot;}&lt;/button&gt;`;
+        }
+
+        function hasAnswer(q) {
+          const a = state.answers[q.id];
+          if (q.type === &quot;multiple&quot;) return Array.isArray(a) &amp;&amp; a.length &gt; 0;
+          if (q.type === &quot;text&quot;) return a &amp;&amp; a.trim().length &gt; 0;
+          return a != null;
+        }
+
+        /* ---------- interaction ---------- */
+        function wire(q, graded) {
+          root.querySelectorAll(&quot;[data-opt]&quot;).forEach(el =&gt; {
+            if (graded) return;
+            const pick = () =&gt; { choose(q, el.dataset.opt); };
+            el.addEventListener(&quot;click&quot;, pick);
+            el.addEventListener(&quot;keydown&quot;, e =&gt; { if (e.key === &quot;Enter&quot; || e.key === &quot; &quot;) { e.preventDefault(); pick(); } });
+          });
+          const input = root.querySelector(&quot;[data-input]&quot;);
+          if (input &amp;&amp; !graded) input.addEventListener(&quot;input&quot;, e =&gt; {
+            state.answers[q.id] = e.target.value;
+            refreshPrimary(q);
+          });
+          root.querySelectorAll(&quot;[data-act]&quot;).forEach(b =&gt;
+            b.addEventListener(&quot;click&quot;, () =&gt; act(b.dataset.act, q)));
+        }
+
+        function refreshPrimary(q) {
+          const foot = root.querySelector(&quot;.foot&quot;);
+          const back = foot.querySelector(&#039;[data-act=&quot;back&quot;]&#039;).outerHTML;
+          foot.innerHTML = back + renderPrimary(q, state.graded[q.id]);
+          foot.querySelectorAll(&quot;[data-act]&quot;).forEach(b =&gt; b.addEventListener(&quot;click&quot;, () =&gt; act(b.dataset.act, q)));
+        }
+
+        function choose(q, id) {
+          if (q.type === &quot;multiple&quot;) {
+            const set = new Set(state.answers[q.id] || []);
+            set.has(id) ? set.delete(id) : set.add(id);
+            state.answers[q.id] = [...set];
+          } else {
+            state.answers[q.id] = id;
+          }
+          render();
+        }
+
+        function act(a, q) {
+          if (a === &quot;back&quot;) { state.i = Math.max(0, state.i - 1); render(); }
+          else if (a === &quot;check&quot;) { state.graded[q.id] = true; render(); }
+          else if (a === &quot;next&quot;) {
+            if (cfg.settings.feedback === &quot;at-end&quot;) state.graded[q.id] = true;
+            if (state.i === cfg.questions.length - 1) { state.finished = true; render(); }
+            else { state.i++; render(); }
+          }
+        }
+
+        /* ---------- results ---------- */
+        function renderResults() {
+          let earned = 0, possible = 0;
+          const rows = cfg.questions.map(q =&gt; {
+            const pts = q.points || 1; possible += pts;
+            const ok = isCorrect(q, state.answers[q.id]);
+            if (ok) earned += pts;
+            return { q, ok };
+          });
+          const frac = possible ? earned / possible : 0;
+          const pct = Math.round(frac * 100);
+          const pass = frac &gt;= cfg.settings.passingScore;
+          const circ = 2 * Math.PI * 58;
+
+          emitResult({
+            component: &quot;quiz&quot;,
+            completed: true,
+            score: { earned, possible, fraction: frac, passed: pass },
+            answers: rows.map(r =&gt; ({ id: r.q.id, correct: r.ok }))
+          });
+
+          root.innerHTML = `
+            &lt;div class=&quot;head&quot;&gt;&lt;h1&gt;${esc(cfg.title)}&lt;/h1&gt;&lt;p&gt;Results&lt;/p&gt;&lt;/div&gt;
+            &lt;div class=&quot;results&quot;&gt;
+              &lt;svg class=&quot;ring&quot; viewBox=&quot;0 0 132 132&quot;&gt;
+                &lt;circle cx=&quot;66&quot; cy=&quot;66&quot; r=&quot;58&quot; fill=&quot;none&quot; stroke=&quot;var(--line)&quot; stroke-width=&quot;10&quot;/&gt;
+                &lt;circle cx=&quot;66&quot; cy=&quot;66&quot; r=&quot;58&quot; fill=&quot;none&quot; stroke=&quot;${pass ? &quot;var(--correct)&quot; : &quot;var(--incorrect)&quot;}&quot;
+                  stroke-width=&quot;10&quot; stroke-linecap=&quot;round&quot; stroke-dasharray=&quot;${circ}&quot;
+                  stroke-dashoffset=&quot;${circ * (1 - frac)}&quot; transform=&quot;rotate(-90 66 66)&quot;/&gt;
+                &lt;text x=&quot;66&quot; y=&quot;72&quot; text-anchor=&quot;middle&quot; class=&quot;score-num&quot; fill=&quot;var(--ink)&quot;&gt;${pct}%&lt;/text&gt;
+              &lt;/svg&gt;
+              &lt;div class=&quot;verdict ${pass ? &quot;pass&quot; : &quot;fail&quot;}&quot;&gt;${pass ? &quot;Passed&quot; : &quot;Not yet&quot;}&lt;/div&gt;
+              &lt;div style=&quot;color:var(--muted);font-size:.9rem&quot;&gt;${earned} of ${possible} points&lt;/div&gt;
+              &lt;div class=&quot;review&quot;&gt;${rows.map((r, k) =&gt; `
+                &lt;div class=&quot;rev-item&quot;&gt;
+                  &lt;div class=&quot;rq&quot;&gt;${k + 1}. ${esc(r.q.prompt)}&lt;/div&gt;
+                  &lt;span class=&quot;status ${r.ok ? &quot;ok&quot; : &quot;no&quot;}&quot;&gt;${r.ok ? &quot;Correct&quot; : &quot;Incorrect&quot;}&lt;/span&gt;
+                  ${cfg.settings.showExplanations &amp;&amp; r.q.explanation ? `&lt;div class=&quot;exp&quot;&gt;${esc(r.q.explanation)}&lt;/div&gt;` : &quot;&quot;}
+                &lt;/div&gt;`).join(&quot;&quot;)}&lt;/div&gt;
+              ${cfg.settings.allowRetry ? `&lt;button class=&quot;btn&quot; data-act=&quot;retry&quot; style=&quot;margin-top:8px&quot;&gt;Try again&lt;/button&gt;` : &quot;&quot;}
+            &lt;/div&gt;`;
+
+          const retry = root.querySelector(&#039;[data-act=&quot;retry&quot;]&#039;);
+          if (retry) retry.addEventListener(&quot;click&quot;, () =&gt; {
+            state.i = 0; state.answers = {}; state.graded = {}; state.finished = false; render();
+          });
+        }
+
+        function esc(s) { return String(s).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &quot;&amp;&quot;: &quot;&amp;amp;&quot;, &quot;&lt;&quot;: &quot;&amp;lt;&quot;, &quot;&gt;&quot;: &quot;&amp;gt;&quot;, &#039;&quot;&#039;: &quot;&amp;quot;&quot; }[c])); }
+      })();
+      &lt;/script&gt;
+      &lt;/body&gt;
+      &lt;/html&gt;
+      "></iframe>
+              <p class="result" id="result-0" aria-live="polite">Complete the activity to record your result.</p>
+            </article>
+          
+          <section><h2>Need help?</h2><p>Ask your Edufinity Genie a follow-up question whenever something is unclear.</p></section>
+        </main>
+        <script>
+          window.addEventListener('message', event => {
+            const payload = event.data && event.data.payload;
+            if (!payload || !payload.component || !payload.score) return;
+            const frame = [...document.querySelectorAll('[data-activity-index]')].find(candidate => candidate.contentWindow === event.source);
+            if (!frame) return;
+            const result = document.getElementById('result-' + frame.dataset.activityIndex);
+            const percent = Math.round(payload.score.fraction * 100);
+            result.textContent = payload.score.passed ? 'Passed · ' + percent + '%' : 'Keep practising · ' + percent + '%';
+          });
+        </script>
+      </body>
+      </html>
+order: 61976409796162

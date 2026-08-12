@@ -1,0 +1,27 @@
+$kind: http-request
+description: Creates an interactive course directly through Teacher and Terractive.
+url: "{{base_url}}/v1/courses"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "user_id": "{{user_id}}",
+      "learning_request": "Teach me Python loops for automating repetitive tasks",
+      "source_type": "learning_request",
+      "audience_level": "beginner",
+      "lesson_count": 1,
+      "resources": []
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 201', () => pm.response.to.have.status(201));
+      const body = pm.response.json();
+      pm.test('course was generated', () => pm.expect(body.course.id).to.be.a('string'));
+      pm.collectionVariables.set('course_id', body.course.id);
+      pm.collectionVariables.set('course_file_url', body.file.url);
+    language: text/javascript
+order: 1000

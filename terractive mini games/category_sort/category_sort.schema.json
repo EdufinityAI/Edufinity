@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.internal/category_sort.schema.json",
+  "title": "Category sort configuration",
+  "description": "Contract for CATEGORY_SORT_CONFIG. The learner assigns each item to one category. JSON Schema checks shape only; a post-validation step should confirm every item.category references an existing category id.",
+  "type": "object",
+  "required": ["title", "categories", "items"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string" },
+    "instruction": { "type": "string" },
+    "settings": { "$ref": "#/$defs/settings" },
+    "theme": { "$ref": "#/$defs/theme" },
+    "categories": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/category" }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "properties": {
+        "passingScore": { "type": "number", "minimum": 0, "maximum": 1, "default": 1.0 },
+        "allowRetry": { "type": "boolean", "default": true },
+        "shuffleItems": { "type": "boolean", "default": true }
+      },
+      "unevaluatedProperties": false
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "bg": { "type": "string" }, "surface": { "type": "string" }, "ink": { "type": "string" },
+        "muted": { "type": "string" }, "line": { "type": "string" }, "accent": { "type": "string" },
+        "correct": { "type": "string" }, "incorrect": { "type": "string" },
+        "radius": { "type": "string" }, "font": { "type": "string" }, "mono": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "category": {
+      "type": "object",
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 }
+      },
+      "unevaluatedProperties": false
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "text", "category"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1 }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

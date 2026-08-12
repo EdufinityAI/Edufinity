@@ -2,6 +2,10 @@
 workspace:
   id: db3b47ee-d630-4a80-83c3-8e5c5c122e5f
 
+cloudResources:
+  collections:
+    ../postman/collections/Edufinity API - Complete: a606418c-7006-4be7-84fd-8341c8649f15
+
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
 #localResources:

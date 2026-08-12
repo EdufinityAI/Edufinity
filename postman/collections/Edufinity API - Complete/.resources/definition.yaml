@@ -1,0 +1,9 @@
+$kind: collection
+name: Edufinity API - Complete
+description: Complete Edufinity API collection. Run requests from top to bottom. Generated discussion and course identifiers are saved automatically as collection variables.
+variables:
+  base_url: http://localhost:3000
+  user_id: postman-user
+  discussion_id: ""
+  course_id: ""
+  course_file_url: ""

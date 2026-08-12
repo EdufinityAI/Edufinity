@@ -1,0 +1,56 @@
+import { bigint, index, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import type { CourseDocument } from "../facade/course.schema.js";
+import type { AiResponse } from "../llm.js";
+
+export type MessageRole = "user" | "assistant";
+
+export const discussions = pgTable("discussions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull(),
+  title: text("title"),
+  status: text("status").notNull().default("active"),
+  learningGoal: text("learning_goal"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  index("discussions_user_updated_idx").on(table.userId, table.updatedAt),
+]);
+
+export const discussionMessages = pgTable("discussion_messages", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  discussionId: uuid("discussion_id").notNull().references(() => discussions.id, { onDelete: "cascade" }),
+  sequenceNumber: bigint("sequence_number", { mode: "number" }).notNull(),
+  role: text("role").$type<MessageRole>().notNull(),
+  content: text("content").notNull(),
+  selectableOptions: jsonb("selectable_options").$type<AiResponse["options"]>().notNull().default([]),
+  selectedOptionId: text("selected_option_id"),
+  provider: text("provider"),
+  model: text("model"),
+  promptTokens: bigint("prompt_tokens", { mode: "number" }),
+  completionTokens: bigint("completion_tokens", { mode: "number" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  unique("discussion_messages_discussion_id_sequence_number_key").on(table.discussionId, table.sequenceNumber),
+  index("discussion_messages_discussion_sequence_idx").on(table.discussionId, table.sequenceNumber),
+  index("discussion_messages_selected_option_idx").on(table.selectedOptionId),
+]);
+
+export const courses = pgTable("courses", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull(),
+  sourceType: text("source_type").$type<"learning_request" | "learning_path" | "learning_program">().notNull(),
+  learningRequest: text("learning_request").notNull(),
+  title: text("title").notNull(),
+  status: text("status").$type<"ready">().notNull().default("ready"),
+  document: jsonb("document").$type<CourseDocument>().notNull(),
+  htmlContent: text("html_content").notNull(),
+  fileName: text("file_name").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  index("courses_user_created_idx").on(table.userId, table.createdAt),
+]);
+
+export type DiscussionRow = typeof discussions.$inferSelect;
+export type MessageRow = typeof discussionMessages.$inferSelect;
+export type CourseRow = typeof courses.$inferSelect;

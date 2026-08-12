@@ -1,0 +1,73 @@
+import { and, eq } from "drizzle-orm";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import type { Pool } from "pg";
+import { createPostgresPool } from "../db/connection.js";
+import * as schema from "../db/schema.js";
+import { courses, type CourseRow } from "../db/schema.js";
+import type { CourseDocument } from "../facade/course.schema.js";
+
+export type Course = {
+  id: string;
+  userId: string;
+  sourceType: "learning_request" | "learning_path" | "learning_program";
+  learningRequest: string;
+  title: string;
+  status: "ready";
+  document: CourseDocument;
+  htmlContent: string;
+  fileName: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreateCourseInput = Pick<
+  Course,
+  "userId" | "sourceType" | "learningRequest" | "title" | "document" | "htmlContent" | "fileName"
+>;
+
+export class CourseRepository {
+  private readonly pool: Pool;
+  private readonly db: NodePgDatabase<typeof schema>;
+
+  constructor(databaseUrl: string) {
+    this.pool = createPostgresPool(databaseUrl);
+    this.db = drizzle({ client: this.pool, schema });
+  }
+
+  async createCourse(input: CreateCourseInput): Promise<Course> {
+    const [row] = await this.db.insert(courses).values(input).returning();
+    return mapCourse(row);
+  }
+
+  async getCourse(id: string, userId: string): Promise<Course | null> {
+    const rows = await this.db.select().from(courses).where(and(
+      eq(courses.id, id),
+      eq(courses.userId, userId),
+    )).limit(1);
+    return rows[0] ? mapCourse(rows[0]) : null;
+  }
+
+  async deleteCoursesForUser(userId: string): Promise<void> {
+    await this.db.delete(courses).where(eq(courses.userId, userId));
+  }
+
+  async close(): Promise<void> {
+    await this.pool.end();
+  }
+}
+
+function mapCourse(row: CourseRow): Course {
+  return {
+    id: row.id,
+    userId: row.userId,
+    sourceType: row.sourceType,
+    learningRequest: row.learningRequest,
+    title: row.title,
+    status: row.status,
+    document: row.document,
+    htmlContent: row.htmlContent,
+    fileName: row.fileName,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}

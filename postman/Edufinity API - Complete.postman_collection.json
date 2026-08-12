@@ -1,0 +1,253 @@
+{
+  "info": {
+    "_postman_id": "a62ec0d9-963b-4f58-8512-ed0f1a170001",
+    "name": "Edufinity API - Complete",
+    "description": "Complete Edufinity API collection. Run requests from top to bottom. Generated discussion and course identifiers are saved automatically as collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health",
+            "description": "Checks whether the Edufinity API server is running."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('API is healthy', () => pm.expect(pm.response.json()).to.eql({ status: 'ok' }));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Genie discussions",
+      "item": [
+        {
+          "name": "Start discussion",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"message\": \"I want to learn Python for automating repetitive tasks\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/v1/discussions/start_discussion",
+            "description": "Starts a Genie learning discussion and stores discussion_id for subsequent requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('discussion was created', () => pm.expect(body.discussion.id).to.be.a('string'));",
+                  "pm.collectionVariables.set('discussion_id', body.discussion.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reply with custom message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"message\": \"I am a beginner and can study thirty minutes per day\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/v1/discussions/{{discussion_id}}/reply",
+            "description": "Replies with custom learner text. After GENIE_MAX_QUESTIONS, this request automatically returns a generated course."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.course?.id) pm.collectionVariables.set('course_id', body.course.id);",
+                  "if (body.file?.url) pm.collectionVariables.set('course_file_url', body.file.url);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create course from discussion",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"option_id\": \"create_course\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/v1/discussions/{{discussion_id}}/reply",
+            "description": "Hands the full Genie discussion to Teacher and Terractive, then saves course_id and course_file_url."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('course was generated', () => pm.expect(body.course.id).to.be.a('string'));",
+                  "pm.collectionVariables.set('course_id', body.course.id);",
+                  "pm.collectionVariables.set('course_file_url', body.file.url);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "List discussions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/discussions?user_id={{user_id}}&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "discussions"],
+              "query": [
+                { "key": "user_id", "value": "{{user_id}}" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Lists the current user's active discussions using cursor-ready pagination."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns a discussion array', () => pm.expect(pm.response.json().discussions).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teacher courses",
+      "item": [
+        {
+          "name": "Create course directly",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"learning_request\": \"Teach me Python loops for automating repetitive tasks\",\n  \"source_type\": \"learning_request\",\n  \"audience_level\": \"beginner\",\n  \"lesson_count\": 1,\n  \"resources\": [\n    {\n      \"title\": \"Python tutorial: More Control Flow Tools\",\n      \"url\": \"https://docs.python.org/3/tutorial/controlflow.html\"\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/v1/courses",
+            "description": "Creates an interactive course directly through Teacher and Terractive."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('course was generated', () => pm.expect(body.course.id).to.be.a('string'));",
+                  "pm.collectionVariables.set('course_id', body.course.id);",
+                  "pm.collectionVariables.set('course_file_url', body.file.url);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/courses/{{course_id}}?user_id={{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "courses", "{{course_id}}"],
+              "query": [
+                { "key": "user_id", "value": "{{user_id}}" }
+              ]
+            },
+            "description": "Gets the structured course document stored in Neon."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns the selected course', () => pm.expect(pm.response.json().course.id).to.eql(pm.collectionVariables.get('course_id')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download course HTML",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{course_file_url}}",
+            "description": "Downloads the generated self-contained interactive HTML course. Use Save Response to save it as a file."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns HTML', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000", "type": "string" },
+    { "key": "user_id", "value": "postman-user", "type": "string" },
+    { "key": "discussion_id", "value": "", "type": "string" },
+    { "key": "course_id", "value": "", "type": "string" },
+    { "key": "course_file_url", "value": "", "type": "string" }
+  ]
+}

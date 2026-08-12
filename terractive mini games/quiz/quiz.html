@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz</title>
+<style>
+  /* ============================================================
+     THEME TOKENS - every visual decision is a variable.
+     The agent can override any of these via QUIZ_CONFIG.theme
+     without touching engine code.
+     ============================================================ */
+  :root {
+    --bg:        #EEF0F4;
+    --surface:   #FFFFFF;
+    --ink:       #171826;
+    --muted:     #6B7080;
+    --line:      #E2E5EC;
+    --accent:    #3D3BD4;
+    --correct:   #10876B;
+    --incorrect: #C6413B;
+    --radius:    14px;
+    --font:      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono:      "SF Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+  .quiz {
+    width: 100%;
+    max-width: 620px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  /* Header */
+  .head { padding: 28px 32px 20px; border-bottom: 1px solid var(--line); }
+  .head h1 { font-size: 1.35rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .head p  { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+  /* Progress: a real sequence, so numbering carries meaning */
+  .track { display: flex; gap: 5px; margin-top: 18px; }
+  .tick  { height: 4px; flex: 1; border-radius: 2px; background: var(--line); transition: background .25s; }
+  .tick.done { background: var(--accent); }
+
+  /* Body */
+  .body { padding: 32px; min-height: 220px; }
+  .qmeta { font-family: var(--mono); font-size: 0.75rem; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+  .qprompt { font-size: 1.15rem; font-weight: 600; margin: 8px 0 22px; letter-spacing: -0.01em; }
+
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    user-select: none;
+  }
+  .opt:hover { border-color: #C3C8D4; }
+  .opt.sel  { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .opt .mark {
+    width: 20px; height: 20px; flex: none; border-radius: 50%;
+    border: 2px solid #C3C8D4; display: grid; place-items: center;
+  }
+  .opt.multi .mark { border-radius: 5px; }
+  .opt.sel .mark { border-color: var(--accent); }
+  .opt.sel .mark::after { content: ""; width: 9px; height: 9px; border-radius: inherit; background: var(--accent); }
+  .opt .txt { font-size: 0.98rem; }
+
+  /* Graded states (after-each feedback) */
+  .opt.right { border-color: var(--correct); background: color-mix(in srgb, var(--correct) 8%, transparent); }
+  .opt.wrong { border-color: var(--incorrect); background: color-mix(in srgb, var(--incorrect) 8%, transparent); }
+  .opt.right .mark { border-color: var(--correct); }  .opt.right .mark::after { background: var(--correct); }
+  .opt.wrong .mark { border-color: var(--incorrect); } .opt.wrong .mark::after { background: var(--incorrect); }
+  .opt.locked { cursor: default; }
+  .opt.locked:hover { border-color: var(--line); }
+  .opt.locked.sel:hover { }
+
+  input.text {
+    width: 100%; padding: 14px 16px; font-size: 0.98rem; font-family: inherit;
+    border: 1.5px solid var(--line); border-radius: 10px; color: var(--ink);
+  }
+  input.text:focus { outline: none; border-color: var(--accent); }
+
+  .explain {
+    margin-top: 18px; padding: 14px 16px; border-radius: 10px;
+    background: var(--bg); font-size: 0.9rem; color: var(--ink);
+    border-left: 3px solid var(--accent);
+  }
+  .explain b { display: block; font-size: 0.74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+  /* Footer / nav */
+  .foot { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; border-top: 1px solid var(--line); }
+  button.btn {
+    font-family: inherit; font-size: 0.92rem; font-weight: 600;
+    padding: 11px 22px; border-radius: 9px; border: none; cursor: pointer;
+    background: var(--accent); color: #fff; transition: opacity .15s;
+  }
+  button.btn:hover { opacity: .9; }
+  button.btn:disabled { opacity: .4; cursor: not-allowed; }
+  button.ghost { background: transparent; color: var(--muted); }
+  button.ghost:hover { color: var(--ink); }
+
+  /* Results */
+  .results { padding: 40px 32px; text-align: center; }
+  .ring { width: 132px; height: 132px; margin: 0 auto 20px; }
+  .score-num { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+  .verdict { font-size: 1.05rem; font-weight: 600; margin: 4px 0 2px; }
+  .verdict.pass { color: var(--correct); } .verdict.fail { color: var(--incorrect); }
+  .review { text-align: left; margin: 28px 0 8px; display: flex; flex-direction: column; gap: 12px; }
+  .rev-item { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.92rem; }
+  .rev-item .rq { font-weight: 600; margin-bottom: 4px; }
+  .rev-item .status { font-family: var(--mono); font-size: 0.72rem; letter-spacing: .06em; text-transform: uppercase; }
+  .rev-item .status.ok  { color: var(--correct); }
+  .rev-item .status.no  { color: var(--incorrect); }
+  .rev-item .exp { color: var(--muted); margin-top: 6px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="quiz" id="quiz" aria-live="polite"></div>
+
+<script>
+/* ================================================================
+   1. THE CONTRACT  -  this is the ONLY thing an agent produces.
+   ----------------------------------------------------------------
+   Under a skill, the agent's job is to emit a valid QUIZ_CONFIG
+   object. It writes NO logic, NO rendering, NO grading. The schema
+   below is the interface between "what the skill knows" (content)
+   and "what the component does" (behaviour). Swap this block and
+   you have a different quiz - everything under section 2 is frozen.
+   ================================================================ */
+const QUIZ_CONFIG = {
+  title: "AP Automation Fundamentals",
+  subtitle: "Check your understanding before moving on.",
+
+  settings: {
+    feedback: "after-each",   // "after-each" | "at-end"
+    shuffleQuestions: false,
+    shuffleOptions: false,
+    passingScore: 0.7,        // fraction of total points
+    allowRetry: true,
+    showExplanations: true
+  },
+
+  theme: {                    // optional - any :root token, omit to use defaults
+    accent: "#3D3BD4"
+  },
+
+  questions: [
+    {
+      id: "q1",
+      type: "single",         // one correct answer
+      prompt: "What does 'three-way matching' compare?",
+      options: [
+        { id: "a", text: "Invoice, purchase order, and goods receipt", correct: true },
+        { id: "b", text: "Invoice, contract, and payment date" },
+        { id: "c", text: "Vendor, buyer, and approver" },
+        { id: "d", text: "Tax, subtotal, and total" }
+      ],
+      explanation: "Three-way matching validates an invoice against its purchase order and the goods-receipt note before payment is approved.",
+      points: 1
+    },
+    {
+      id: "q2",
+      type: "multiple",       // one or more correct - must select the exact set
+      prompt: "Which of these are common causes of invoice exceptions? (Select all)",
+      options: [
+        { id: "a", text: "Price mismatch vs. PO", correct: true },
+        { id: "b", text: "Missing PO reference", correct: true },
+        { id: "c", text: "Quantity discrepancy", correct: true },
+        { id: "d", text: "Vendor logo is low resolution" }
+      ],
+      explanation: "Exceptions are triggered by data mismatches and missing references - not by cosmetic attributes of the document.",
+      points: 1
+    },
+    {
+      id: "q3",
+      type: "boolean",        // true / false
+      prompt: "Touchless processing means an invoice is paid with no human review at any point.",
+      options: [
+        { id: "t", text: "True" },
+        { id: "f", text: "False", correct: true }
+      ],
+      explanation: "Touchless means no manual intervention on the happy path; exceptions still route to a human for review.",
+      points: 1
+    },
+    {
+      id: "q4",
+      type: "text",           // free text, matched against accepted answers
+      prompt: "What three-letter acronym refers to money a business owes its suppliers?",
+      accepted: ["AP", "A/P", "accounts payable"],
+      explanation: "Accounts Payable (AP) is the short-term liability owed to suppliers for goods and services received.",
+      points: 1
+    }
+  ]
+};
+
+/* ================================================================
+   2. THE ENGINE  -  stable, tested once, reused by every skill.
+   ----------------------------------------------------------------
+   Handles: theming, shuffling, rendering per question type,
+   grading, feedback timing, scoring, review, retry, a11y.
+   An agent should never need to edit anything below this line.
+   ================================================================ */
+(function () {
+  const cfg = normalize(QUIZ_CONFIG);
+  const root = document.getElementById("quiz");
+  const state = { i: 0, answers: {}, graded: {}, finished: false };
+
+  // OUTPUT CONTRACT - emitted once the learner reaches the results screen.
+  function emitResult(payload) {
+    const msg = { type: "quiz:result", payload };
+    try { window.parent.postMessage(msg, "*"); } catch (e) {}
+    if (typeof window.onResult === "function") window.onResult(payload);
+  }
+
+  applyTheme(cfg.theme);
+  render();
+
+  /* ---------- setup helpers ---------- */
+  function normalize(c) {
+    const s = Object.assign(
+      { feedback: "at-end", shuffleQuestions: false, shuffleOptions: false,
+        passingScore: 0.7, allowRetry: true, showExplanations: true },
+      c.settings || {}
+    );
+    let qs = c.questions.map(q => ({ ...q }));
+    if (s.shuffleQuestions) qs = shuffle(qs);
+    if (s.shuffleOptions) qs.forEach(q => { if (q.options) q.options = shuffle([...q.options]); });
+    return { title: c.title || "Quiz", subtitle: c.subtitle || "", theme: c.theme || {}, settings: s, questions: qs };
+  }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function applyTheme(t) { for (const k in t) document.documentElement.style.setProperty("--" + k, t[k]); }
+
+  /* ---------- grading (pure functions per type) ---------- */
+  function isCorrect(q, ans) {
+    if (ans == null) return false;
+    switch (q.type) {
+      case "single":
+      case "boolean":
+        return ans === (q.options.find(o => o.correct) || {}).id;
+      case "multiple": {
+        const want = q.options.filter(o => o.correct).map(o => o.id).sort();
+        const got = [...ans].sort();
+        return want.length === got.length && want.every((v, k) => v === got[k]);
+      }
+      case "text": {
+        const norm = s => String(s).trim().toLowerCase();
+        return (q.accepted || []).map(norm).includes(norm(ans));
+      }
+    }
+    return false;
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    if (state.finished) return renderResults();
+    const q = cfg.questions[state.i];
+    const total = cfg.questions.length;
+    const graded = state.graded[q.id];
+
+    root.innerHTML = `
+      <div class="head">
+        <h1>${esc(cfg.title)}</h1>
+        ${cfg.subtitle ? `<p>${esc(cfg.subtitle)}</p>` : ""}
+        <div class="track">${cfg.questions.map((_, k) =>
+          `<div class="tick ${k < state.i || (k === state.i && graded) ? "done" : ""}"></div>`).join("")}</div>
+      </div>
+      <div class="body">
+        <div class="qmeta">Question ${state.i + 1} / ${total}</div>
+        <div class="qprompt">${esc(q.prompt)}</div>
+        ${renderInput(q, graded)}
+        ${graded && cfg.settings.showExplanations && q.explanation
+          ? `<div class="explain"><b>Explanation</b>${esc(q.explanation)}</div>` : ""}
+      </div>
+      <div class="foot">
+        <button class="btn ghost" ${state.i === 0 ? "disabled" : ""} data-act="back">Back</button>
+        ${renderPrimary(q, graded)}
+      </div>`;
+
+    wire(q, graded);
+  }
+
+  function renderInput(q, graded) {
+    if (q.type === "text") {
+      const val = state.answers[q.id] || "";
+      const cls = graded ? (isCorrect(q, val) ? "right" : "wrong") : "";
+      return `<input class="text ${cls}" data-input value="${esc(val)}" ${graded ? "disabled" : ""}
+                placeholder="Type your answer..." autocomplete="off">`;
+    }
+    const multi = q.type === "multiple";
+    const sel = state.answers[q.id] || (multi ? [] : null);
+    return `<div class="opts">${q.options.map(o => {
+      const chosen = multi ? sel.includes(o.id) : sel === o.id;
+      let extra = chosen ? "sel" : "";
+      if (graded) {
+        extra += " locked";
+        if (o.correct) extra += " right";
+        else if (chosen) extra += " wrong";
+      }
+      return `<div class="opt ${multi ? "multi" : ""} ${extra}" data-opt="${o.id}" role="button" tabindex="0">
+                <span class="mark"></span><span class="txt">${esc(o.text)}</span>
+              </div>`;
+    }).join("")}</div>`;
+  }
+
+  function renderPrimary(q, graded) {
+    const last = state.i === cfg.questions.length - 1;
+    if (cfg.settings.feedback === "after-each" && !graded) {
+      return `<button class="btn" data-act="check" ${hasAnswer(q) ? "" : "disabled"}>Check</button>`;
+    }
+    return `<button class="btn" data-act="next" ${hasAnswer(q) ? "" : "disabled"}>${last ? "See results" : "Next"}</button>`;
+  }
+
+  function hasAnswer(q) {
+    const a = state.answers[q.id];
+    if (q.type === "multiple") return Array.isArray(a) && a.length > 0;
+    if (q.type === "text") return a && a.trim().length > 0;
+    return a != null;
+  }
+
+  /* ---------- interaction ---------- */
+  function wire(q, graded) {
+    root.querySelectorAll("[data-opt]").forEach(el => {
+      if (graded) return;
+      const pick = () => { choose(q, el.dataset.opt); };
+      el.addEventListener("click", pick);
+      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+    const input = root.querySelector("[data-input]");
+    if (input && !graded) input.addEventListener("input", e => {
+      state.answers[q.id] = e.target.value;
+      refreshPrimary(q);
+    });
+    root.querySelectorAll("[data-act]").forEach(b =>
+      b.addEventListener("click", () => act(b.dataset.act, q)));
+  }
+
+  function refreshPrimary(q) {
+    const foot = root.querySelector(".foot");
+    const back = foot.querySelector('[data-act="back"]').outerHTML;
+    foot.innerHTML = back + renderPrimary(q, state.graded[q.id]);
+    foot.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => act(b.dataset.act, q)));
+  }
+
+  function choose(q, id) {
+    if (q.type === "multiple") {
+      const set = new Set(state.answers[q.id] || []);
+      set.has(id) ? set.delete(id) : set.add(id);
+      state.answers[q.id] = [...set];
+    } else {
+      state.answers[q.id] = id;
+    }
+    render();
+  }
+
+  function act(a, q) {
+    if (a === "back") { state.i = Math.max(0, state.i - 1); render(); }
+    else if (a === "check") { state.graded[q.id] = true; render(); }
+    else if (a === "next") {
+      if (cfg.settings.feedback === "at-end") state.graded[q.id] = true;
+      if (state.i === cfg.questions.length - 1) { state.finished = true; render(); }
+      else { state.i++; render(); }
+    }
+  }
+
+  /* ---------- results ---------- */
+  function renderResults() {
+    let earned = 0, possible = 0;
+    const rows = cfg.questions.map(q => {
+      const pts = q.points || 1; possible += pts;
+      const ok = isCorrect(q, state.answers[q.id]);
+      if (ok) earned += pts;
+      return { q, ok };
+    });
+    const frac = possible ? earned / possible : 0;
+    const pct = Math.round(frac * 100);
+    const pass = frac >= cfg.settings.passingScore;
+    const circ = 2 * Math.PI * 58;
+
+    emitResult({
+      component: "quiz",
+      completed: true,
+      score: { earned, possible, fraction: frac, passed: pass },
+      answers: rows.map(r => ({ id: r.q.id, correct: r.ok }))
+    });
+
+    root.innerHTML = `
+      <div class="head"><h1>${esc(cfg.title)}</h1><p>Results</p></div>
+      <div class="results">
+        <svg class="ring" viewBox="0 0 132 132">
+          <circle cx="66" cy="66" r="58" fill="none" stroke="var(--line)" stroke-width="10"/>
+          <circle cx="66" cy="66" r="58" fill="none" stroke="${pass ? "var(--correct)" : "var(--incorrect)"}"
+            stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ}"
+            stroke-dashoffset="${circ * (1 - frac)}" transform="rotate(-90 66 66)"/>
+          <text x="66" y="72" text-anchor="middle" class="score-num" fill="var(--ink)">${pct}%</text>
+        </svg>
+        <div class="verdict ${pass ? "pass" : "fail"}">${pass ? "Passed" : "Not yet"}</div>
+        <div style="color:var(--muted);font-size:.9rem">${earned} of ${possible} points</div>
+        <div class="review">${rows.map((r, k) => `
+          <div class="rev-item">
+            <div class="rq">${k + 1}. ${esc(r.q.prompt)}</div>
+            <span class="status ${r.ok ? "ok" : "no"}">${r.ok ? "Correct" : "Incorrect"}</span>
+            ${cfg.settings.showExplanations && r.q.explanation ? `<div class="exp">${esc(r.q.explanation)}</div>` : ""}
+          </div>`).join("")}</div>
+        ${cfg.settings.allowRetry ? `<button class="btn" data-act="retry" style="margin-top:8px">Try again</button>` : ""}
+      </div>`;
+
+    const retry = root.querySelector('[data-act="retry"]');
+    if (retry) retry.addEventListener("click", () => {
+      state.i = 0; state.answers = {}; state.graded = {}; state.finished = false; render();
+    });
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+})();
+</script>
+</body>
+</html>

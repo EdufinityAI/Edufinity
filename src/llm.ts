@@ -4,14 +4,15 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import { z } from "zod";
 import type { AppConfig } from "./config.js";
+import { normalizeLlmError } from "./llm.error.js";
 
 export const aiResponseSchema = z.object({
-  message: z.string().min(1).max(1200),
+  message: z.string().min(1).max(600),
   options: z.array(z.object({
     id: z.string().regex(/^[a-z0-9_-]{1,50}$/),
     label: z.string().min(1).max(100),
-    value: z.string().min(1).max(300),
-  })).max(4).default([]),
+    value: z.string().min(1).max(200),
+  })).max(3).default([]),
 });
 
 export type AiResponse = z.infer<typeof aiResponseSchema>;
@@ -22,17 +23,20 @@ export function isExplicitlyOutOfScope(message: string) {
   return /\b(?:what(?:'s| is)?\s+(?:the\s+)?weather|weather\s+(?:like|today|tomorrow)|forecast|temperature\s+(?:today|outside)|is it\s+(?:raining|sunny))\b/i.test(message);
 }
 
-const systemPrompt = `You are Edufinity's learning-path guide. Your scope is exclusively learning: skills, education, study plans, career development through learning, and learning projects.
-
-If a request is outside that scope (weather, politics, general chat, shopping, etc.), reply exactly: "This is outside my scope—let's focus on learning stuff." and return no options.
-
-Be concise, supportive, practical, and ask only one useful next question at a time. Personalize questions toward the learner's goal, current background, interests, available time, and evidence of understanding. Do not claim the learner has mastered something without assessing it. When a clear multiple-choice answer would help, provide 2–4 options. Each option must be short, distinct, and include an id, label, and value. Never use options unless they meaningfully reduce ambiguity.`;
+const systemPrompt = `You are Edufinity Genie, a concise learning guide. Discuss only learning, skills, study plans, and educational projects. For anything else, reply exactly "${OUT_OF_SCOPE_RESPONSE}" with no options. Ask one short useful question about the learner's goal, level, interests, time, or understanding. Use 2-4 short options only when helpful. Never claim mastery without evidence.`;
 
 export interface LlmClient {
   respond(history: Array<{ role: "user" | "assistant"; content: string }>): Promise<AiResponse>;
 }
 
-export function createLlmClient(config: AppConfig): LlmClient {
+export interface StructuredLlmClient {
+  generate<T>(
+    schema: z.ZodType<T>,
+    input: { system: string; prompt: string; maxOutputTokens?: number },
+  ): Promise<T>;
+}
+
+export function createLlmClient(config: AppConfig): LlmClient & StructuredLlmClient {
   const model = (() => {
     switch (config.LLM_PROVIDER) {
       case "openai":
@@ -50,16 +54,33 @@ export function createLlmClient(config: AppConfig): LlmClient {
     }
   })();
 
-  return {
-    async respond(history) {
-      const transcript = history.map(({ role, content }) => `${role === "user" ? "Learner" : "Guide"}: ${content}`).join("\n\n");
-      const result = await generateObject({
-        model,
-        schema: aiResponseSchema,
-        system: `${systemPrompt}\n\nFor any non-learning request, return exactly "${OUT_OF_SCOPE_RESPONSE}" with no options.`,
-        prompt: `Discussion so far:\n${transcript}\n\nReturn the next guide response.`,
-      });
+  const generate: StructuredLlmClient["generate"] = async (schema, input) => {
+    try {
+      const result = await generateObject({ model, schema, reasoning: "none", maxRetries: 1, ...input });
       return result.object;
+    } catch (error) {
+      throw normalizeLlmError(error);
+    }
+  };
+
+  return {
+    generate,
+    async respond(history) {
+      const transcript = compactHistory(history)
+        .map(({ role, content }) => `${role === "user" ? "U" : "G"}:${content}`)
+        .join("\n");
+      return generate(aiResponseSchema, {
+        system: systemPrompt,
+        prompt: `${transcript}\nNext response.`,
+        maxOutputTokens: 280,
+      });
     },
   };
+}
+
+function compactHistory(history: Array<{ role: "user" | "assistant"; content: string }>) {
+  const selected = history.length <= 6
+    ? history
+    : [history[0], ...history.slice(-5)];
+  return selected.map(({ role, content }) => ({ role, content: content.slice(0, 600) }));
 }

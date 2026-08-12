@@ -1,0 +1,11 @@
+import type { AppConfig } from "../../config.js";
+import type { CourseCreationBridge } from "../../facade/genie-teacher.bridge.js";
+import type { LlmClient } from "../../llm.js";
+import type { DiscussionRepository } from "../genie.repository.js";
+
+export type DiscussionControllerDependencies = {
+  config: AppConfig;
+  repository: DiscussionRepository;
+  llm: LlmClient;
+  courseCreator: CourseCreationBridge;
+};

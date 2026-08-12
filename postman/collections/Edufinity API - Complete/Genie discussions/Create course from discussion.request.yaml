@@ -1,0 +1,23 @@
+$kind: http-request
+description: Hands the full Genie discussion to Teacher and Terractive, then saves course_id and course_file_url.
+url: "{{base_url}}/v1/discussions/{{discussion_id}}/reply"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "user_id": "{{user_id}}",
+      "option_id": "create_course"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('course was generated', () => pm.expect(body.course.id).to.be.a('string'));
+      pm.collectionVariables.set('course_id', body.course.id);
+      pm.collectionVariables.set('course_file_url', body.file.url);
+    language: text/javascript
+order: 3000

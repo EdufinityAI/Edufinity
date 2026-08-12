@@ -1,18 +1,27 @@
 # Edufinity API
 
-Learning-only discussion API backed by Neon Postgres. It exposes:
+Learning platform API backed by Neon Postgres and Drizzle ORM. It exposes:
 
 - `POST /v1/discussions/start_discussion`
 - `POST /v1/discussions/:discussionId/reply`
 - `GET /v1/discussions?user_id=...`
+- `POST /v1/courses`
+- `GET /v1/courses/:courseId?user_id=...`
+- `GET /v1/courses/:courseId/file?user_id=...`
 
 ## Setup
 
 1. Copy `.env.example` to `.env` and fill in `DATABASE_URL` and one provider key.
-2. Run `db/migrations/0001_discussions.sql` against the Neon branch.
+2. Run `npm run db:push` to synchronize the Drizzle schema with the configured Neon branch.
 3. Run `npm run dev`.
 
+The complete Postman collection is available at `postman/Edufinity API - Complete.postman_collection.json`. Postman Local View registers files from this folder automatically; refresh Local View after pulling changes.
+
+Application persistence is defined with Drizzle in `src/db/schema.ts`; repository operations use typed ORM queries and transactions rather than handwritten SQL. Drizzle Kit compares that TypeScript schema with Neon and applies changes directly, so this project does not keep generated SQL migration files.
+
 `LLM_PROVIDER` can be `openai`, `anthropic`, `google`, or `openai-compatible`. The compatible option accepts `LLM_API_KEY` and an optional `LLM_BASE_URL`, which makes the API usable with OpenAI-compatible gateways and providers without changing routes or persistence.
+
+`GENIE_MAX_QUESTIONS` controls how many guided questions Genie asks before it automatically creates the interactive course. It defaults to `4`; set it to `3` for a shorter discovery flow.
 
 ## Example
 
@@ -41,10 +50,63 @@ The response contains an `ai_response.options` array when a guided choice is use
 
 `POST /v1/discussions/start_discussion` accepts `{ user_id, message }` and returns the new discussion plus an AI response.
 
-`POST /v1/discussions/:discussionId/reply` accepts `{ user_id, message }` and returns the AI response. A discussion is always read and written through its `user_id`; this is deliberately ready for authentication to replace the caller-provided ID later.
+`POST /v1/discussions/:discussionId/reply` accepts either `{ user_id, message }` for custom text or `{ user_id, option_id }` for a guided selection. An option ID is resolved against the latest assistant message and its value is sent to the model. Invalid or stale IDs return `400 invalid_option_id`. The selected ID is stored on the user message for analytics. A discussion is always read and written through its `user_id`; this is deliberately ready for authentication to replace the caller-provided ID later.
 
 `GET /v1/discussions?user_id=user_123&limit=20&cursor=<ISO-8601>` returns that learner's active discussions, newest first. Use `next_cursor` for cursor pagination.
 
+### Create an interactive course
+
+Teacher accepts a free-form learning request, learning path, or learning program. The facade asks Teacher for the lesson plan, asks Terractive for one validated activity per lesson, embeds the supplied game engines, and stores the structured course plus its self-contained HTML file.
+
+```bash
+curl -X POST http://localhost:3000/v1/courses \
+  -H "content-type: application/json" \
+  -d '{
+    "user_id": "user_123",
+    "learning_request": "Teach me Python loops for automating school tasks",
+    "source_type": "learning_request",
+    "audience_level": "beginner",
+    "lesson_count": 2,
+    "resources": [
+      {
+        "title": "Python tutorial: More Control Flow Tools",
+        "url": "https://docs.python.org/3/tutorial/controlflow.html"
+      }
+    ]
+  }'
+```
+
+The response includes the versioned course document and a `file.url`. Open that URL to view the interactive HTML course. Every course ends with three generated follow-up course recommendations. Pass trusted HTTP/HTTPS links in `resources` when available; Teacher preserves those links and never invents citations. `source_type` accepts `learning_request`, `learning_path`, or `learning_program`; `lesson_count` accepts 1–5.
+
+### Create a course from Genie
+
+Every in-scope Genie response includes a `create_course` option. Send that option to the normal reply endpoint when the learner is ready:
+
+```json
+{
+  "user_id": "user_123",
+  "option_id": "create_course"
+}
+```
+
+The facade passes the full discussion history to Teacher, Terractive generates the lesson activity, and the reply returns `ai_response`, `course`, and `file` together. Typing a request such as `Create the course now` triggers the same handoff.
+
+When the configured `GENIE_MAX_QUESTIONS` is reached, the learner's next reply triggers this handoff automatically, so Genie never asks another discovery question beyond the limit.
+
+## Architecture
+
+```text
+src/
+├── genie/       discussion guidance, replies, options, and history
+├── teacher/     course planning, persistence, and HTML course rendering
+├── terractive/  validated game contracts and frozen-engine rendering
+├── facade/      public course API and Teacher → Terractive orchestration
+├── db/          shared Neon/Drizzle infrastructure and schema
+└── llm.ts       provider-neutral structured LLM adapter
+```
+
+Teacher follows the mission, short-lesson, working-memory, retrieval-practice, and immediate-feedback principles from `../teach-skill/teach/SKILL.md`. Terractive supports quiz, sequence puzzle, arrow matching, category sorting, and memory matching using the contracts in `terractive mini games/`.
+
 ## Data model
 
-`discussions` is the stable parent record; `discussion_messages` is an append-only ordered history. Message records include selected-option payloads and LLM provider/model fields so later analytics, summaries, moderation, assessments, and new model providers can be added without redesigning conversation history.
+`discussions` is the stable Genie parent record; `discussion_messages` is an append-only ordered history. Message records include selected-option payloads and LLM provider/model fields. `courses` stores a versioned structured document and deterministic HTML artifact; later lesson progress and activity attempts can be added as separate append-only tables without changing the course contract.

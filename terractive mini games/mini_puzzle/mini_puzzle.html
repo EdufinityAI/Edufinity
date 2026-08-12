@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Puzzle</title>
+<style>
+  :root {
+    --bg:#EEF0F4; --surface:#FFFFFF; --ink:#171826; --muted:#6B7080;
+    --line:#E2E5EC; --accent:#3D3BD4; --correct:#10876B; --incorrect:#C6413B;
+    --radius:14px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font);
+         line-height:1.5; -webkit-font-smoothing:antialiased; display:flex;
+         justify-content:center; padding:32px 16px; }
+  .card { width:100%; max-width:620px; background:var(--surface);
+          border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .head { padding:28px 32px 20px; border-bottom:1px solid var(--line); }
+  .head h1 { font-size:1.35rem; margin:0 0 4px; letter-spacing:-.01em; }
+  .head p { margin:0; color:var(--muted); font-size:.92rem; }
+  .body { padding:28px 32px; }
+  .instruction { font-size:.82rem; font-family:var(--mono); letter-spacing:.06em;
+                 text-transform:uppercase; color:var(--muted); margin-bottom:16px; }
+  .list { display:flex; flex-direction:column; gap:10px; }
+  .item { display:flex; align-items:center; gap:14px; padding:14px 16px;
+          border:1.5px solid var(--line); border-radius:10px; background:var(--surface);
+          transition:border-color .15s, background .15s, transform .12s; }
+  .item .rank { font-family:var(--mono); font-size:.8rem; color:var(--muted);
+                width:22px; flex:none; text-align:center; }
+  .item .txt { flex:1; font-size:.98rem; }
+  .item .moves { display:flex; flex-direction:column; gap:4px; }
+  .item .moves button { width:28px; height:20px; border:1px solid var(--line);
+        background:var(--bg); border-radius:6px; cursor:pointer; color:var(--muted);
+        font-size:.7rem; line-height:1; display:grid; place-items:center; }
+  .item .moves button:hover:not(:disabled) { color:var(--ink); border-color:#C3C8D4; }
+  .item .moves button:disabled { opacity:.3; cursor:not-allowed; }
+  .item.right { border-color:var(--correct); background:color-mix(in srgb,var(--correct) 8%,transparent); }
+  .item.wrong { border-color:var(--incorrect); background:color-mix(in srgb,var(--incorrect) 8%,transparent); }
+  .item.locked .moves { display:none; }
+  .foot { display:flex; justify-content:space-between; align-items:center;
+          padding:20px 32px; border-top:1px solid var(--line); }
+  .status { font-size:.9rem; color:var(--muted); }
+  .status.pass { color:var(--correct); font-weight:600; }
+  .status.fail { color:var(--incorrect); font-weight:600; }
+  button.btn { font-family:inherit; font-size:.92rem; font-weight:600; padding:11px 22px;
+               border-radius:9px; border:none; cursor:pointer; background:var(--accent);
+               color:#fff; transition:opacity .15s; }
+  button.btn:hover { opacity:.9; }
+  button.ghost { background:transparent; color:var(--muted); }
+  button.ghost:hover { color:var(--ink); }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="card" id="app" aria-live="polite"></div>
+
+<script>
+/* ================================================================
+   INPUT CONTRACT - the only thing an agent produces. Validated by
+   mini_puzzle.schema.json. See USE_MINI_PUZZLE.md.
+   ================================================================ */
+const PUZZLE_CONFIG = {
+  title: "Invoice-to-Pay Sequence",
+  subtitle: "Put the steps in the order they happen.",
+  instruction: "Arrange the steps from first to last.",
+  settings: { passingScore: 1.0, allowRetry: true, shuffle: true },
+  theme: { accent: "#3D3BD4" },
+  items: [
+    { id: "s1", text: "Supplier submits an invoice", position: 1 },
+    { id: "s2", text: "System captures and reads the invoice", position: 2 },
+    { id: "s3", text: "Three-way match runs against PO and receipt", position: 3 },
+    { id: "s4", text: "Approver reviews any exceptions", position: 4 },
+    { id: "s5", text: "Payment is scheduled and released", position: 5 }
+  ]
+};
+
+/* ================================================================
+   ENGINE - frozen. Reused by every skill; never edited per use.
+   ================================================================ */
+(function () {
+  const cfg = normalize(PUZZLE_CONFIG);
+  const app = document.getElementById("app");
+  let order = cfg.items.map(it => it.id);
+  let graded = false;
+  if (cfg.settings.shuffle) order = shuffleDistinct(order, cfg.items);
+
+  applyTheme(cfg.theme);
+  render();
+
+  function normalize(c) {
+    const s = Object.assign({ passingScore: 1.0, allowRetry: true, shuffle: true }, c.settings || {});
+    return { title: c.title || "Puzzle", subtitle: c.subtitle || "",
+             instruction: c.instruction || "Arrange in the correct order.",
+             theme: c.theme || {}, settings: s, items: c.items.map(i => ({ ...i })) };
+  }
+  function byId(id) { return cfg.items.find(i => i.id === id); }
+  function applyTheme(t) { for (const k in t) document.documentElement.style.setProperty("--" + k, t[k]); }
+  function shuffleDistinct(ids, items) {
+    // shuffle but avoid handing back the already-correct order
+    const correct = [...items].sort((a, b) => a.position - b.position).map(i => i.id).join();
+    let a = ids.slice();
+    for (let tries = 0; tries < 20; tries++) {
+      for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+      if (a.join() !== correct || a.length < 2) break;
+    }
+    return a;
+  }
+
+  function move(idx, dir) {
+    const j = idx + dir;
+    if (j < 0 || j >= order.length) return;
+    [order[idx], order[j]] = [order[j], order[idx]];
+    render();
+  }
+
+  function grade() {
+    let earned = 0;
+    order.forEach((id, i) => { if (byId(id).position === i + 1) earned++; });
+    const possible = order.length;
+    const fraction = earned / possible;
+    const passed = fraction >= cfg.settings.passingScore;
+    return { earned, possible, fraction, passed };
+  }
+
+  function emitResult(score) {
+    const payload = { component: "mini_puzzle", completed: true, score, order: order.slice() };
+    try { window.parent.postMessage({ type: "mini_puzzle:result", payload }, "*"); } catch (e) {}
+    if (typeof window.onResult === "function") window.onResult(payload);
+  }
+
+  function render() {
+    const score = graded ? grade() : null;
+    app.innerHTML = `
+      <div class="head">
+        <h1>${esc(cfg.title)}</h1>
+        ${cfg.subtitle ? `<p>${esc(cfg.subtitle)}</p>` : ""}
+      </div>
+      <div class="body">
+        <div class="instruction">${esc(cfg.instruction)}</div>
+        <div class="list">
+          ${order.map((id, i) => {
+            const it = byId(id);
+            let cls = "";
+            if (graded) cls = it.position === i + 1 ? "right locked" : "wrong locked";
+            return `<div class="item ${cls}">
+              <span class="rank">${i + 1}</span>
+              <span class="txt">${esc(it.text)}</span>
+              <span class="moves">
+                <button data-mv="up" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move up">Up</button>
+                <button data-mv="down" data-i="${i}" ${i === order.length - 1 ? "disabled" : ""} aria-label="Move down">Dn</button>
+              </span>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="foot">
+        <span class="status ${score ? (score.passed ? "pass" : "fail") : ""}">
+          ${score ? `${score.earned} of ${score.possible} in place - ${score.passed ? "Correct order" : "Not yet"}` : ""}
+        </span>
+        ${graded
+          ? (cfg.settings.allowRetry ? `<button class="btn" data-act="retry">Try again</button>` : `<span></span>`)
+          : `<button class="btn" data-act="check">Check order</button>`}
+      </div>`;
+
+    app.querySelectorAll("[data-mv]").forEach(b =>
+      b.addEventListener("click", () => move(+b.dataset.i, b.dataset.mv === "up" ? -1 : 1)));
+    const check = app.querySelector('[data-act="check"]');
+    if (check) check.addEventListener("click", () => { graded = true; emitResult(grade()); render(); });
+    const retry = app.querySelector('[data-act="retry"]');
+    if (retry) retry.addEventListener("click", () => {
+      graded = false; order = shuffleDistinct(cfg.items.map(i => i.id), cfg.items); render();
+    });
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Category Sort</title>
+<style>
+  :root {
+    --bg:#EEF0F4; --surface:#FFFFFF; --ink:#171826; --muted:#6B7080;
+    --line:#E2E5EC; --accent:#3D3BD4; --correct:#10876B; --incorrect:#C6413B;
+    --radius:14px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+    font-family:var(--font); line-height:1.5; -webkit-font-smoothing:antialiased;
+    display:flex; justify-content:center; padding:32px 16px;
+  }
+  .card {
+    width:100%; max-width:880px; background:var(--surface);
+    border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+  }
+  .head { padding:28px 32px 20px; border-bottom:1px solid var(--line); }
+  .head h1 { font-size:1.35rem; margin:0 0 4px; letter-spacing:0; }
+  .head p { margin:0; color:var(--muted); font-size:.92rem; }
+  .body { padding:28px 32px 30px; }
+  .topline {
+    display:flex; justify-content:space-between; align-items:center; gap:16px;
+    margin-bottom:16px;
+  }
+  .instruction {
+    font-size:.8rem; font-family:var(--mono); letter-spacing:.06em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .meter { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:.88rem; white-space:nowrap; }
+  .bar { width:120px; height:7px; background:var(--line); border-radius:99px; overflow:hidden; }
+  .bar span { display:block; height:100%; width:0%; background:var(--accent); transition:width .18s ease; }
+  .workspace { display:grid; grid-template-columns:minmax(220px,.85fr) minmax(0,1.6fr); gap:16px; align-items:start; }
+  .tray, .zone {
+    border:1.5px solid var(--line); border-radius:12px; background:var(--bg);
+    min-height:156px; transition:border-color .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .tray.drag-over, .zone.drag-over {
+    border-color:var(--accent); background:color-mix(in srgb,var(--accent) 6%,var(--bg));
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 11%,transparent);
+  }
+  .tray-head, .zone-head {
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    min-height:48px; padding:12px 14px; background:var(--surface);
+    border-bottom:1px solid var(--line);
+  }
+  .tray-title, .zone-title { font-size:.9rem; font-weight:750; }
+  .count { font-family:var(--mono); font-size:.72rem; color:var(--muted); }
+  .drop-area { min-height:106px; padding:12px; display:flex; flex-wrap:wrap; gap:9px; align-content:flex-start; }
+  .zones { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+  .token {
+    appearance:none; border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:10px; padding:10px 12px; font:inherit; font-weight:620; text-align:left;
+    cursor:grab; box-shadow:0 1px 0 rgba(23,24,38,.04);
+    transition:transform .12s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease, opacity .15s ease;
+    touch-action:none; user-select:none; max-width:100%; overflow-wrap:anywhere;
+  }
+  .token:hover { border-color:#C3C8D4; transform:translateY(-1px); box-shadow:0 6px 16px rgba(23,24,38,.08); }
+  .token:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 26%,transparent); outline-offset:2px; }
+  .token.dragging { opacity:.42; cursor:grabbing; transform:scale(.98); }
+  .token.armed { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 7%,transparent); }
+  .token.right { border-color:var(--correct); background:color-mix(in srgb,var(--correct) 9%,transparent); }
+  .token.wrong { border-color:var(--incorrect); background:color-mix(in srgb,var(--incorrect) 9%,transparent); }
+  .token[disabled] { cursor:default; }
+  .empty {
+    width:100%; min-height:64px; display:grid; place-items:center;
+    border:1px dashed color-mix(in srgb,var(--muted) 36%,transparent);
+    border-radius:10px; color:var(--muted); font-size:.9rem; text-align:center; padding:12px;
+  }
+  .foot {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 32px; border-top:1px solid var(--line); gap:12px;
+  }
+  .status { font-size:.9rem; color:var(--muted); }
+  .status.pass { color:var(--correct); font-weight:650; }
+  .status.fail { color:var(--incorrect); font-weight:650; }
+  .actions { display:flex; gap:10px; align-items:center; }
+  button.btn {
+    font-family:inherit; font-size:.92rem; font-weight:650; padding:11px 20px;
+    border-radius:9px; border:none; cursor:pointer; background:var(--accent);
+    color:#fff; transition:opacity .15s ease, transform .12s ease;
+  }
+  button.btn:hover { opacity:.92; transform:translateY(-1px); }
+  button.btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+  button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+  button.ghost:hover { color:var(--ink); border-color:#C3C8D4; }
+  @media (max-width:720px) {
+    body { padding:18px 12px; }
+    .head,.body,.foot { padding-left:20px; padding-right:20px; }
+    .workspace { grid-template-columns:1fr; }
+    .topline, .foot { align-items:flex-start; flex-direction:column; }
+    .meter { width:100%; justify-content:space-between; }
+    .bar { flex:1; width:auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="card" id="app" aria-live="polite"></div>
+
+<script>
+/* ================================================================
+   INPUT CONTRACT - the only thing an agent produces. Validated by
+   category_sort.schema.json. See USE_CATEGORY_SORT.md.
+   ================================================================ */
+const CATEGORY_SORT_CONFIG = {
+  title: "Sort the AP Concepts",
+  subtitle: "Place each item into the right group.",
+  instruction: "Drag each item into the category it belongs in.",
+  settings: { passingScore: 1.0, allowRetry: true, shuffleItems: true },
+  theme: { accent: "#3D3BD4" },
+  categories: [
+    { id: "doc", text: "Documents" },
+    { id: "risk", text: "Risks" },
+    { id: "action", text: "Actions" }
+  ],
+  items: [
+    { id: "i1", text: "Purchase order", category: "doc" },
+    { id: "i2", text: "Goods receipt", category: "doc" },
+    { id: "i3", text: "Duplicate invoice", category: "risk" },
+    { id: "i4", text: "Price mismatch", category: "risk" },
+    { id: "i5", text: "Approve exception", category: "action" },
+    { id: "i6", text: "Schedule payment", category: "action" }
+  ]
+};
+
+/* ================================================================
+   ENGINE - frozen. Reused by every skill; never edited per use.
+   ================================================================ */
+(function () {
+  const cfg = normalize(CATEGORY_SORT_CONFIG);
+  const app = document.getElementById("app");
+  let selected = null;
+  let dragging = null;
+  let placed = new Map();
+  let graded = false;
+  let itemOrder = cfg.items.map(i => i.id);
+  if (cfg.settings.shuffleItems) itemOrder = shuffle(itemOrder);
+
+  applyTheme(cfg.theme);
+  render();
+
+  function normalize(c) {
+    const s = Object.assign({ passingScore: 1.0, allowRetry: true, shuffleItems: true }, c.settings || {});
+    return { title:c.title || "Category Sort", subtitle:c.subtitle || "",
+      instruction:c.instruction || "Drag each item into the correct category.",
+      theme:c.theme || {}, settings:s,
+      categories:c.categories.map(x => ({ ...x })), items:c.items.map(x => ({ ...x })) };
+  }
+  function byId(id) { return cfg.items.find(i => i.id === id); }
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function applyTheme(t) { for (const k in t) document.documentElement.style.setProperty("--" + k, t[k]); }
+
+  function grade() {
+    let earned = 0;
+    cfg.items.forEach(it => { if (placed.get(it.id) === it.category) earned++; });
+    const possible = cfg.items.length;
+    const fraction = possible ? earned / possible : 0;
+    return { earned, possible, fraction, passed: fraction >= cfg.settings.passingScore };
+  }
+  function emitResult(score) {
+    const placements = cfg.items.map(it => ({
+      id: it.id, category: placed.get(it.id) || null, correct: placed.get(it.id) === it.category
+    }));
+    const payload = { component: "category_sort", completed: true, score, placements };
+    try { window.parent.postMessage({ type: "category_sort:result", payload }, "*"); } catch (e) {}
+    if (typeof window.onResult === "function") window.onResult(payload);
+  }
+  function assign(id, category) {
+    if (graded) return;
+    if (category === "tray") placed.delete(id);
+    else placed.set(id, category);
+    selected = null;
+    render();
+  }
+  function chooseItem(id) {
+    if (graded) return;
+    selected = selected === id ? null : id;
+    render();
+  }
+  function chooseDrop(target) {
+    if (!selected || graded) return;
+    assign(selected, target);
+  }
+  function reset() {
+    selected = null;
+    dragging = null;
+    placed = new Map();
+    graded = false;
+    itemOrder = cfg.settings.shuffleItems ? shuffle(cfg.items.map(i => i.id)) : cfg.items.map(i => i.id);
+    render();
+  }
+  function itemClass(it) {
+    let out = "";
+    if (!graded && selected === it.id) out += " armed";
+    if (!graded && dragging === it.id) out += " dragging";
+    if (graded) out += placed.get(it.id) === it.category ? " right" : " wrong";
+    return out;
+  }
+  function renderToken(it) {
+    return `<button class="token${itemClass(it)}" draggable="${graded ? "false" : "true"}"
+      data-item="${it.id}" aria-pressed="${selected === it.id ? "true" : "false"}" ${graded ? "disabled" : ""}>
+      ${esc(it.text)}
+    </button>`;
+  }
+  function render() {
+    const score = graded ? grade() : null;
+    const sortedCount = placed.size;
+    const total = cfg.items.length;
+    const pct = total ? Math.round((sortedCount / total) * 100) : 0;
+    const unplaced = itemOrder.map(byId).filter(it => !placed.has(it.id));
+    app.innerHTML = `
+      <div class="head">
+        <h1>${esc(cfg.title)}</h1>
+        ${cfg.subtitle ? `<p>${esc(cfg.subtitle)}</p>` : ""}
+      </div>
+      <div class="body">
+        <div class="topline">
+          <div class="instruction">${esc(cfg.instruction)}</div>
+          <div class="meter"><span>${sortedCount} / ${total} placed</span><div class="bar"><span style="width:${pct}%"></span></div></div>
+        </div>
+        <div class="workspace">
+          <section class="tray" data-drop="tray" aria-label="Unsorted items">
+            <div class="tray-head">
+              <span class="tray-title">Unsorted</span>
+              <span class="count">${unplaced.length} left</span>
+            </div>
+            <div class="drop-area">
+              ${unplaced.length ? unplaced.map(renderToken).join("") : `<div class="empty">All items are placed.</div>`}
+            </div>
+          </section>
+          <div class="zones">
+            ${cfg.categories.map(cat => {
+              const inside = itemOrder.map(byId).filter(it => placed.get(it.id) === cat.id);
+              return `<section class="zone" data-drop="${cat.id}" aria-label="${esc(cat.text)} category">
+                <div class="zone-head">
+                  <span class="zone-title">${esc(cat.text)}</span>
+                  <span class="count">${inside.length}</span>
+                </div>
+                <div class="drop-area">
+                  ${inside.length ? inside.map(renderToken).join("") : `<div class="empty">Drop here</div>`}
+                </div>
+              </section>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="status ${score ? (score.passed ? "pass" : "fail") : ""}">
+          ${score ? `${score.earned} of ${score.possible} sorted - ${score.passed ? "All correct" : "Not yet"}` : (selected ? "Choose a category for the selected item." : "Drag items into categories, or select an item then a category.")}
+        </span>
+        <div class="actions">
+          ${!graded && placed.size ? `<button class="btn ghost" data-act="clear">Clear</button>` : ""}
+          ${graded
+            ? (cfg.settings.allowRetry ? `<button class="btn" data-act="retry">Try again</button>` : "")
+            : `<button class="btn" data-act="check" ${placed.size === cfg.items.length ? "" : "disabled"}>Check sort</button>`}
+        </div>
+      </div>`;
+
+    wire();
+  }
+
+  function wire() {
+    app.querySelectorAll("[data-item]").forEach(el => {
+      el.addEventListener("click", () => chooseItem(el.dataset.item));
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseItem(el.dataset.item); }
+        if (e.key === "Backspace" || e.key === "Delete") assign(el.dataset.item, "tray");
+      });
+      el.addEventListener("dragstart", e => {
+        if (graded) return e.preventDefault();
+        dragging = el.dataset.item;
+        selected = dragging;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", dragging);
+        requestAnimationFrame(() => el.classList.add("dragging"));
+      });
+      el.addEventListener("dragend", () => {
+        dragging = null;
+        app.querySelectorAll(".drag-over").forEach(x => x.classList.remove("drag-over"));
+        render();
+      });
+    });
+    app.querySelectorAll("[data-drop]").forEach(zone => {
+      zone.addEventListener("click", e => {
+        if (e.target.closest("[data-item]")) return;
+        chooseDrop(zone.dataset.drop);
+      });
+      zone.addEventListener("dragover", e => {
+        if (graded) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        zone.classList.add("drag-over");
+      });
+      zone.addEventListener("dragleave", e => {
+        if (!zone.contains(e.relatedTarget)) zone.classList.remove("drag-over");
+      });
+      zone.addEventListener("drop", e => {
+        e.preventDefault();
+        const id = e.dataTransfer.getData("text/plain") || dragging;
+        zone.classList.remove("drag-over");
+        if (id) assign(id, zone.dataset.drop);
+      });
+    });
+    const check = app.querySelector('[data-act="check"]');
+    if (check) check.addEventListener("click", () => { graded = true; const score = grade(); emitResult(score); render(); });
+    const retry = app.querySelector('[data-act="retry"]');
+    if (retry) retry.addEventListener("click", reset);
+    const clear = app.querySelector('[data-act="clear"]');
+    if (clear) clear.addEventListener("click", () => { selected = null; placed = new Map(); render(); });
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+})();
+</script>
+</body>
+</html>

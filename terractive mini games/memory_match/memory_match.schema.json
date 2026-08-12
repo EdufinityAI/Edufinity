@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.internal/memory_match.schema.json",
+  "title": "Memory match configuration",
+  "description": "Contract for MEMORY_MATCH_CONFIG. The learner flips cards and finds matching pairs.",
+  "type": "object",
+  "required": ["title", "pairs"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string" },
+    "instruction": { "type": "string" },
+    "settings": { "$ref": "#/$defs/settings" },
+    "theme": { "$ref": "#/$defs/theme" },
+    "pairs": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/pair" }
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "properties": {
+        "allowRetry": { "type": "boolean", "default": true },
+        "shuffleCards": { "type": "boolean", "default": true }
+      },
+      "unevaluatedProperties": false
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "bg": { "type": "string" }, "surface": { "type": "string" }, "ink": { "type": "string" },
+        "muted": { "type": "string" }, "line": { "type": "string" }, "accent": { "type": "string" },
+        "correct": { "type": "string" }, "incorrect": { "type": "string" },
+        "radius": { "type": "string" }, "font": { "type": "string" }, "mono": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "pair": {
+      "type": "object",
+      "required": ["id", "a", "b"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "a": { "type": "string", "minLength": 1 },
+        "b": { "type": "string", "minLength": 1 }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}
