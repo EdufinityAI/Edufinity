@@ -1,4 +1,5 @@
 import type { StructuredLlmClient } from "../llm.js";
+import { selectLessonActivities } from "./activity-selector.js";
 import { coursePlanSchema, lessonPlanSchema, type CoursePlan } from "./course.schema.js";
 
 export type TeacherRequest = {
@@ -10,7 +11,7 @@ export type TeacherRequest = {
 };
 
 const generatedCoursePlanSchema = coursePlanSchema.omit({ resources: true });
-const teacherSystemPrompt = `Create concise learning-only course. Each lesson: one observable win, essential explanation, short example, retrieval practice, feedback. Activity type: quiz for recall, mini_puzzle for sequence, arrow_matching for correspondence, category_sort for classification, memory_match for terms. Add exactly 3 short progressive follow_up_courses. Use supplied resources only; invent no claims, citations, or URLs.`;
+const teacherSystemPrompt = `Create concise learning-only course. Each lesson: one observable win, essential explanation, short example, retrieval practice, feedback. Activity type: quiz for recall, mini_puzzle for sequence, arrow_matching for correspondence, category_sort for classification, memory_match for terms. Vary types across lessons. Add exactly 3 short progressive follow_up_courses. Use supplied resources only; invent no claims, citations, or URLs.`;
 
 export class TeacherService {
   constructor(private readonly llm: StructuredLlmClient) {}
@@ -31,6 +32,10 @@ export class TeacherService {
       maxOutputTokens: 450 + input.lessonCount * 500,
     });
 
-    return coursePlanSchema.parse({ ...plan, resources: input.resources });
+    return coursePlanSchema.parse({
+      ...plan,
+      lessons: selectLessonActivities(plan.lessons),
+      resources: input.resources,
+    });
   }
 }

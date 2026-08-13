@@ -1,9 +1,9 @@
 import Fastify from "fastify";
 import { z } from "zod";
 import type { AppConfig } from "./config.js";
-import { registerCourseController } from "./facade/course.controller.js";
-import { GenieTeacherBridge, type CourseCreationBridge } from "./facade/genie-teacher.bridge.js";
-import { LearningFacade } from "./facade/learning.facade.js";
+import { registerCourseController } from "./connector/course.controller.js";
+import { GenieTeacherBridge, type CourseCreationBridge } from "./connector/genie-teacher.bridge.js";
+import { LearningConnector } from "./connector/learning.connector.js";
 import { DiscussionRepository } from "./genie/genie.repository.js";
 import { registerGenieControllers } from "./genie/index.js";
 import { registerHealthController } from "./health.controller.js";
@@ -34,18 +34,18 @@ export function createApp(
   });
 
   const structuredLlm = toStructuredLlm(llm);
-  const courseFacade = new LearningFacade(
+  const courseConnector = new LearningConnector(
     new TeacherService(structuredLlm),
     new TerractiveService(structuredLlm),
     new TerractiveTemplateRenderer(),
     new CourseFileRenderer(),
     courseRepository,
   );
-  const courseCreator = courseBridge ?? new GenieTeacherBridge(courseFacade);
+  const courseCreator = courseBridge ?? new GenieTeacherBridge(courseConnector);
 
   registerHealthController(app);
   registerGenieControllers(app, { config, repository, llm, courseCreator });
-  registerCourseController(app, courseFacade, courseRepository);
+  registerCourseController(app, courseConnector, courseRepository);
 
   app.setErrorHandler((error, _request, reply) => {
     app.log.error(error);

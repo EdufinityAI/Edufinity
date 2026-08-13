@@ -12,5 +12,5 @@ export default defineConfig({
   dbCredentials: { url: databaseUrl },
   schemaFilter: ["public"],
   tablesFilter: ["discussions", "discussion_messages", "courses"],
-  strict: true,
+  strict: false,
 });

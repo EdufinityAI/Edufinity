@@ -4,7 +4,7 @@ import type { Pool } from "pg";
 import { createPostgresPool } from "../db/connection.js";
 import * as schema from "../db/schema.js";
 import { courses, type CourseRow } from "../db/schema.js";
-import type { CourseDocument } from "../facade/course.schema.js";
+import type { CourseDocument } from "../connector/course.schema.js";
 
 export type Course = {
   id: string;

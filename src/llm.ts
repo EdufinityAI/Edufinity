@@ -12,7 +12,7 @@ export const aiResponseSchema = z.object({
     id: z.string().regex(/^[a-z0-9_-]{1,50}$/),
     label: z.string().min(1).max(100),
     value: z.string().min(1).max(200),
-  })).max(3).default([]),
+  })).max(4).default([]),
 });
 
 export type AiResponse = z.infer<typeof aiResponseSchema>;

@@ -5,7 +5,7 @@ import { TerractiveService } from "../terractive/terractive.service.js";
 import { TerractiveTemplateRenderer } from "../terractive/template.renderer.js";
 import type { CourseDocument, CreateCourseRequest } from "./course.schema.js";
 
-export class LearningFacade {
+export class LearningConnector {
   constructor(
     private readonly teacher: TeacherService,
     private readonly terractive: TerractiveService,

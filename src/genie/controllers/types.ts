@@ -1,5 +1,5 @@
 import type { AppConfig } from "../../config.js";
-import type { CourseCreationBridge } from "../../facade/genie-teacher.bridge.js";
+import type { CourseCreationBridge } from "../../connector/genie-teacher.bridge.js";
 import type { LlmClient } from "../../llm.js";
 import type { DiscussionRepository } from "../genie.repository.js";
 

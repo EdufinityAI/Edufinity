@@ -56,7 +56,7 @@ The response contains an `ai_response.options` array when a guided choice is use
 
 ### Create an interactive course
 
-Teacher accepts a free-form learning request, learning path, or learning program. The facade asks Teacher for the lesson plan, asks Terractive for one validated activity per lesson, embeds the supplied game engines, and stores the structured course plus its self-contained HTML file.
+Teacher accepts a free-form learning request, learning path, or learning program. The connector asks Teacher for the lesson plan, asks Terractive for one validated activity per lesson, embeds the supplied game engines, and stores the structured course plus its self-contained HTML file.
 
 ```bash
 curl -X POST http://localhost:3000/v1/courses \
@@ -89,7 +89,7 @@ Every in-scope Genie response includes a `create_course` option. Send that optio
 }
 ```
 
-The facade passes the full discussion history to Teacher, Terractive generates the lesson activity, and the reply returns `ai_response`, `course`, and `file` together. Typing a request such as `Create the course now` triggers the same handoff.
+The connector passes the full discussion history to Teacher, Terractive generates the lesson activity, and the reply returns `ai_response`, `course`, and `file` together. Typing a request such as `Create the course now` triggers the same handoff.
 
 When the configured `GENIE_MAX_QUESTIONS` is reached, the learner's next reply triggers this handoff automatically, so Genie never asks another discovery question beyond the limit.
 
@@ -100,12 +100,14 @@ src/
 ├── genie/       discussion guidance, replies, options, and history
 ├── teacher/     course planning, persistence, and HTML course rendering
 ├── terractive/  validated game contracts and frozen-engine rendering
-├── facade/      public course API and Teacher → Terractive orchestration
+├── connector/   public course API and Teacher → Terractive orchestration
 ├── db/          shared Neon/Drizzle infrastructure and schema
 └── llm.ts       provider-neutral structured LLM adapter
 ```
 
 Teacher follows the mission, short-lesson, working-memory, retrieval-practice, and immediate-feedback principles from `../teach-skill/teach/SKILL.md`. Terractive supports quiz, sequence puzzle, arrow matching, category sorting, and memory matching using the contracts in `terractive mini games/`.
+
+Teacher selects activities by learning purpose and avoids repeating a game type across a multi-lesson course when another type fits. This deterministic selection adds no LLM call: recall uses quizzes, procedures use sequence puzzles, relationships use arrow matching, classification uses category sorting, and terminology uses memory matching.
 
 ## Data model
 

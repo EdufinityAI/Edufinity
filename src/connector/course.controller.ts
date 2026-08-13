@@ -6,11 +6,11 @@ import {
   courseQuerySchema,
   createCourseRequestSchema,
 } from "./course.schema.js";
-import type { LearningFacade } from "./learning.facade.js";
+import type { LearningConnector } from "./learning.connector.js";
 
 export function registerCourseController(
   app: FastifyInstance,
-  facade: LearningFacade,
+  connector: LearningConnector,
   courses: CourseRepository,
 ) {
   app.post("/v1/courses", async (request, reply) => {
@@ -19,7 +19,7 @@ export function registerCourseController(
       return reply.code(400).send({ error: "invalid_request", details: input.error.flatten() });
     }
 
-    const course = await facade.createCourse(input.data);
+    const course = await connector.createCourse(input.data);
     return reply.code(201).send({
       course: toCourseResponse(course),
       file: toCourseFileResponse(course),
@@ -47,7 +47,7 @@ export function registerCourseController(
 
     const course = await courses.getCourse(params.data.courseId, query.data.user_id);
     if (!course) return reply.code(404).send({ error: "course_not_found" });
-    const htmlContent = await facade.renderCourseFile(course);
+    const htmlContent = await connector.renderCourseFile(course);
 
     return reply
       .type("text/html; charset=utf-8")

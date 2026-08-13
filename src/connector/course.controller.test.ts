@@ -21,7 +21,7 @@ const coursePlan = {
   learning_objectives: ["Use a for loop to process every item in a list."],
   lessons: [{
     id: "loop-basics",
-    title: "Process Every Item",
+    title: "Recall Loop Syntax",
     objective: "Write a for loop that visits every item once.",
     explanation: "A for loop binds each list item to a name and runs the indented block.",
     key_points: ["The loop visits items in order.", "Indentation defines the repeated block."],
@@ -75,7 +75,7 @@ const activity = {
     },
 };
 
-describe("course facade API", () => {
+describe("course connector API", () => {
   it("creates, persists, and downloads a self-contained interactive course", async () => {
     let generation = 0;
     const outputBudgets: Array<number | undefined> = [];

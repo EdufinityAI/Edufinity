@@ -1,5 +1,5 @@
 import { bigint, index, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
-import type { CourseDocument } from "../facade/course.schema.js";
+import type { CourseDocument } from "../connector/course.schema.js";
 import type { AiResponse } from "../llm.js";
 
 export type MessageRole = "user" | "assistant";

@@ -1,5 +1,5 @@
 import { toCourseFileResponse, toCourseResponse } from "./course.presenter.js";
-import type { LearningFacade } from "./learning.facade.js";
+import type { LearningConnector } from "./learning.connector.js";
 
 export type DiscussionTurn = {
   role: "user" | "assistant";
@@ -16,13 +16,13 @@ export interface CourseCreationBridge {
 }
 
 export class GenieTeacherBridge implements CourseCreationBridge {
-  constructor(private readonly facade: LearningFacade) {}
+  constructor(private readonly connector: LearningConnector) {}
 
   async createCourseFromDiscussion(userId: string, history: DiscussionTurn[]): Promise<GeneratedCourse> {
     const learningProgram = history
       .map(({ role, content }) => `${role === "user" ? "U" : "G"}:${content.slice(0, 600)}`)
       .join("\n");
-    const course = await this.facade.createCourse({
+    const course = await this.connector.createCourse({
       user_id: userId,
       learning_request: learningProgram,
       source_type: "learning_program",
