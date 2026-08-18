@@ -47,6 +47,19 @@ export class CourseRepository {
     return rows[0] ? mapCourse(rows[0]) : null;
   }
 
+  async updateCourseDocument(
+    id: string,
+    userId: string,
+    document: CourseDocument,
+    htmlContent: string,
+  ): Promise<Course | null> {
+    const [row] = await this.db.update(courses)
+      .set({ document, htmlContent, updatedAt: new Date() })
+      .where(and(eq(courses.id, id), eq(courses.userId, userId)))
+      .returning();
+    return row ? mapCourse(row) : null;
+  }
+
   async deleteCoursesForUser(userId: string): Promise<void> {
     await this.db.delete(courses).where(eq(courses.userId, userId));
   }

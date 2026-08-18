@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import {
   CREATE_COURSE_OPTION_ID,
   isCourseCreationRequest,
@@ -22,8 +23,8 @@ export function registerReplyToDiscussionController(
       return reply.code(400).send({
         error: "invalid_request",
         details: {
-          params: params.success ? undefined : params.error.flatten(),
-          body: input.success ? undefined : input.error.flatten(),
+          params: params.success ? undefined : z.flattenError(params.error),
+          body: input.success ? undefined : z.flattenError(input.error),
         },
       });
     }

@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import { respondToLearner, toAiResponse } from "../services/learning-response.service.js";
 import { startDiscussionSchema } from "./discussion.schemas.js";
 import type { DiscussionControllerDependencies } from "./types.js";
@@ -12,7 +13,7 @@ export function registerStartDiscussionController(
     if (!input.success) {
       return reply.code(400).send({
         error: "invalid_request",
-        details: input.error.flatten(),
+        details: z.flattenError(input.error),
       });
     }
 

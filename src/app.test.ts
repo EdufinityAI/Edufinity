@@ -7,13 +7,43 @@ import { OUT_OF_SCOPE_RESPONSE, type LlmClient } from "./llm.js";
 describe("API boundaries", () => {
   const config: AppConfig = { DATABASE_URL: "https://example.com", LLM_PROVIDER: "openai", LLM_MODEL: "test", GENIE_MAX_QUESTIONS: 4, PORT: 3000 };
   const llm: LlmClient = { respond: async () => ({ message: "What would you like to build?", options: [] }) };
-  const repo = { createDiscussion: async () => ({}), addMessage: async () => ({}), getDiscussion: async () => null, listDiscussions: async () => [] } as any;
+  const repo = {
+    createDiscussion: async () => ({}),
+    addMessage: async () => ({}),
+    getDiscussion: async () => null,
+    listDiscussions: async () => [],
+    healthCheck: async () => {},
+  } as any;
   const courseRepo = {} as any;
 
   it("rejects a discussion without an identifying user", async () => {
     const app = createApp(config, repo, llm, courseRepo);
     const response = await app.inject({ method: "POST", url: "/v1/discussions/start_discussion", payload: { message: "Learn Python" } });
     expect(response.statusCode).toBe(400);
+    await app.close();
+  });
+
+  it("reports database readiness", async () => {
+    const app = createApp(config, repo, llm, courseRepo);
+
+    const response = await app.inject({ method: "GET", url: "/health" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ status: "ok", database: "ok" });
+    await app.close();
+  });
+
+  it("reports an unavailable database without exposing its error", async () => {
+    const unavailableRepo = {
+      ...repo,
+      healthCheck: async () => { throw new Error("database unavailable"); },
+    };
+    const app = createApp(config, unavailableRepo, llm, courseRepo);
+
+    const response = await app.inject({ method: "GET", url: "/health" });
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toEqual({ status: "error", database: "unavailable" });
     await app.close();
   });
 

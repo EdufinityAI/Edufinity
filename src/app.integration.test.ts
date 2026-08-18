@@ -80,7 +80,7 @@ describe("discussion API with Neon", () => {
   it("serves health, starts a discussion, replies, and lists only the user's discussion", async () => {
     const health = await app.inject({ method: "GET", url: "/health" });
     expect(health.statusCode).toBe(200);
-    expect(health.json()).toEqual({ status: "ok" });
+    expect(health.json()).toEqual({ status: "ok", database: "ok" });
 
     const started = await app.inject({
       method: "POST",

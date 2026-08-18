@@ -10,9 +10,10 @@ body:
     {
       "user_id": "{{user_id}}",
       "learning_request": "Teach me Python loops for automating repetitive tasks",
-      "source_type": "learning_request",
+      "source_type": "learning_path",
       "audience_level": "beginner",
-      "lesson_count": 1,
+      "preferred_learning_style": "visual",
+      "lesson_count": 2,
       "resources": []
     }
 scripts:

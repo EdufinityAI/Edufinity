@@ -43,13 +43,13 @@ export function createApp(
   );
   const courseCreator = courseBridge ?? new GenieTeacherBridge(courseConnector);
 
-  registerHealthController(app);
+  registerHealthController(app, repository);
   registerGenieControllers(app, { config, repository, llm, courseCreator });
   registerCourseController(app, courseConnector, courseRepository);
 
   app.setErrorHandler((error, _request, reply) => {
     app.log.error(error);
-    if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: error.flatten() });
+    if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: z.flattenError(error) });
     if (error instanceof LlmRateLimitError) {
       return reply.code(429).send({
         error: "llm_rate_limited",

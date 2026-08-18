@@ -8,6 +8,9 @@ Learning platform API backed by Neon Postgres and Drizzle ORM. It exposes:
 - `POST /v1/courses`
 - `GET /v1/courses/:courseId?user_id=...`
 - `GET /v1/courses/:courseId/file?user_id=...`
+- `POST /v1/courses/:courseId/next-lesson`
+
+`GET /health` verifies both the API process and its Postgres connection. It returns `200` with `{ "status": "ok", "database": "ok" }` when ready, or `503` with `{ "status": "error", "database": "unavailable" }` when the database check fails.
 
 ## Setup
 
@@ -66,6 +69,7 @@ curl -X POST http://localhost:3000/v1/courses \
     "learning_request": "Teach me Python loops for automating school tasks",
     "source_type": "learning_request",
     "audience_level": "beginner",
+    "preferred_learning_style": "visual",
     "lesson_count": 2,
     "resources": [
       {
@@ -76,7 +80,17 @@ curl -X POST http://localhost:3000/v1/courses \
   }'
 ```
 
-The response includes the versioned course document and a `file.url`. Open that URL to view the interactive HTML course. Every course ends with three generated follow-up course recommendations. Pass trusted HTTP/HTTPS links in `resources` when available; Teacher preserves those links and never invents citations. `source_type` accepts `learning_request`, `learning_path`, or `learning_program`; `lesson_count` accepts 1–5.
+The response includes the versioned course document and a `file.url`. Open that URL to view the interactive HTML course. Every course ends with three generated follow-up course recommendations. Pass trusted HTTP/HTTPS links in `resources` when available; Teacher preserves those links and never invents citations. `source_type` accepts `learning_request`, `learning_path`, or `learning_program`; `lesson_count` accepts 1–5. `preferred_learning_style` is optional and accepts `visual`, `auditory`, `reading_writing`, `kinesthetic`, or `mixed`. The selected value is stored in the course plan and guides presentation without overriding the lesson objective.
+
+Multi-lesson `learning_path` courses generate their first lesson initially. Generate and persist the next lesson when the learner is ready:
+
+```bash
+curl -X POST http://localhost:3000/v1/courses/<course_id>/next-lesson \
+  -H "content-type: application/json" \
+  -d '{"user_id":"user_123"}'
+```
+
+The response includes the newly available lesson, updated course progress, and refreshed course file URL. Once every planned lesson is available, the endpoint returns `409 next_lesson_not_available`.
 
 ### Create a course from Genie
 
@@ -105,7 +119,7 @@ src/
 └── llm.ts       provider-neutral structured LLM adapter
 ```
 
-Teacher follows the mission, short-lesson, working-memory, retrieval-practice, and immediate-feedback principles from `../teach-skill/teach/SKILL.md`. Terractive supports quiz, sequence puzzle, arrow matching, category sorting, and memory matching using the contracts in `terractive mini games/`.
+Teacher follows the mission, short-lesson, working-memory, retrieval-practice, and immediate-feedback principles from `../teach-skill/teach/SKILL.md`. Terractive supports quiz, sequence puzzle, arrow matching, category sorting, and memory matching using the contracts in `src/terractive/mini-games/`.
 
 Teacher selects activities by learning purpose and avoids repeating a game type across a multi-lesson course when another type fits. This deterministic selection adds no LLM call: recall uses quizzes, procedures use sequence puzzles, relationships use arrow matching, classification uses category sorting, and terminology uses memory matching.
 

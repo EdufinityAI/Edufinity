@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { TerractiveActivity } from "./terractive.schema.js";
 
 const templates = {
@@ -12,7 +13,7 @@ const templates = {
 
 export class TerractiveTemplateRenderer {
   constructor(
-    private readonly templateRoot = path.resolve(process.cwd(), "terractive mini games"),
+    private readonly templateRoot = fileURLToPath(new URL("./mini-games", import.meta.url)),
   ) {}
 
   async render(activity: TerractiveActivity): Promise<string> {

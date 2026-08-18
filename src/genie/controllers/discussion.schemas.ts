@@ -19,11 +19,11 @@ export const replyToDiscussionSchema = z.object({
 }));
 
 export const discussionParamsSchema = z.object({
-  discussionId: z.string().uuid(),
+  discussionId: z.uuid(),
 });
 
 export const listDiscussionsSchema = z.object({
   user_id: userId,
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  cursor: z.string().datetime({ offset: true }).optional(),
+  cursor: z.iso.datetime({ offset: true }).optional(),
 });

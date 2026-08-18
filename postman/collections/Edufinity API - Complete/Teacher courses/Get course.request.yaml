@@ -10,4 +10,4 @@ scripts:
       pm.test('returns 200', () => pm.response.to.have.status(200));
       pm.test('returns the selected course', () => pm.expect(pm.response.json().course.id).to.eql(pm.collectionVariables.get('course_id')));
     language: text/javascript
-order: 2000
+order: 3000
