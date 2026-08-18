@@ -8,4 +8,5 @@ export const aiResponseSchema: z.ZodType<AiResponse> = z.object({
     label: z.string().min(1).max(100),
     value: z.string().min(1).max(200),
   })).max(4).default([]),
+  ready_to_create_course: z.boolean().default(false),
 });

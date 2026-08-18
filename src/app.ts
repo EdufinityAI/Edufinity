@@ -4,6 +4,7 @@ import type { AppConfig } from "./config.js";
 import { registerCourseController } from "./connector/course.controller.js";
 import { GenieTeacherBridge, type CourseCreationBridge } from "./connector/genie-teacher.bridge.js";
 import { LearningConnector } from "./connector/learning.connector.js";
+import { ExplicatorService } from "./explicator/explicator.service.js";
 import { DiscussionRepository } from "./genie/genie.repository.js";
 import { registerGenieControllers } from "./genie/index.js";
 import { registerHealthController } from "./health.controller.js";
@@ -45,7 +46,12 @@ export function createApp(
 
   registerHealthController(app, repository);
   registerGenieControllers(app, { config, repository, llm, courseCreator });
-  registerCourseController(app, courseConnector, courseRepository);
+  registerCourseController(
+    app,
+    courseConnector,
+    courseRepository,
+    new ExplicatorService(structuredLlm),
+  );
 
   app.setErrorHandler((error, _request, reply) => {
     app.log.error(error);

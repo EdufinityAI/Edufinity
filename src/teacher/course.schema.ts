@@ -21,14 +21,18 @@ export const lessonPlanSchema = z.object({
   title: z.string().min(1).max(120),
   objective: z.string().min(1).max(240),
   explanation: z.string().min(1).max(1_500),
-  key_points: z.array(z.string().min(1).max(200)).min(2).max(4),
+  key_points: z.array(z.string().min(1).max(200)).min(3).max(5),
   example: z.string().min(1).max(900),
+  misconception: z.string().min(1).max(400).optional(),
+  estimated_minutes: z.number().int().min(5).max(120).optional(),
   activity: z.object({
     type: activityTypeSchema,
     learning_goal: z.string().min(1).max(300),
     // Model-generated instructions can naturally exceed a short UI-sized limit.
     // Keep a safety bound without rejecting an otherwise valid course.
     instruction: z.string().min(1).max(1_000),
+    expected_outcome: z.string().min(1).max(300).optional(),
+    validation: z.string().min(1).max(500).optional(),
   }),
 });
 

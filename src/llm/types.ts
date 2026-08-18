@@ -19,4 +19,5 @@ export interface StructuredLlmClient {
 export type AiResponse = {
   message: string;
   options: Array<{ id: string; label: string; value: string }>;
+  ready_to_create_course?: boolean;
 };

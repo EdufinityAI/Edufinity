@@ -13,5 +13,6 @@ describe("AI response schema", () => {
     });
 
     expect(response.options).toHaveLength(4);
+    expect(response.ready_to_create_course).toBe(false);
   });
 });

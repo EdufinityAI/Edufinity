@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app.js";
 import type { AppConfig } from "./config.js";
 import { LlmRateLimitError } from "./llm.error.js";
@@ -70,6 +70,64 @@ describe("API boundaries", () => {
     expect(response.statusCode).toBe(201);
     expect(response.json().ai_response).toMatchObject({ message: OUT_OF_SCOPE_RESPONSE, options: [] });
     expect(llmCalled).toBe(false);
+    await app.close();
+  });
+
+  it("creates a course immediately when the initial request has enough context", async () => {
+    const readyRepo = {
+      createDiscussion: async () => ({
+        id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+        userId: "learner",
+        title: "Automate reports with Python",
+        learningGoal: "Automate reports with Python",
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      }),
+      addMessage: async (_discussionId: string, message: { role: "user" | "assistant"; content: string; options?: unknown[] }) => ({
+        id: `${message.role}-message`,
+        role: message.role,
+        content: message.content,
+        options: message.options ?? [],
+        selectedOptionId: null,
+        createdAt: "2026-01-01T00:00:00.000Z",
+      }),
+      getDiscussion: async () => null,
+      listDiscussions: async () => [],
+    } as any;
+    const readyLlm: LlmClient = {
+      respond: async () => ({
+        message: "I have enough detail to create your course.",
+        options: [],
+        ready_to_create_course: true,
+      }),
+    };
+    const courseCreator = {
+      createCourseFromDiscussion: vi.fn(async () => ({
+        course: { id: "initial-course", title: "Python Report Automation" },
+        file: { name: "python-report-automation.html", mime_type: "text/html", url: "/initial-course-file" },
+      })),
+    };
+    const app = createApp(config, readyRepo, readyLlm, courseRepo, courseCreator as never);
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/v1/discussions/start_discussion",
+      payload: {
+        user_id: "learner",
+        message: "I am a beginner and want to automate weekly reports with Python",
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.json()).toMatchObject({
+      ai_response: { message: "Your interactive course is ready.", options: [] },
+      course: { id: "initial-course" },
+      file: { url: "/initial-course-file" },
+    });
+    expect(courseCreator.createCourseFromDiscussion).toHaveBeenCalledWith("learner", [{
+      role: "user",
+      content: "I am a beginner and want to automate weekly reports with Python",
+    }]);
     await app.close();
   });
 

@@ -37,5 +37,10 @@ describe("Genie LLM client", () => {
       prompt: "U:Teach me TypeScript\nNext response.",
       maxOutputTokens: 280,
     });
+    expect(input?.system).toContain("provide 2-3 options that directly answer that exact question");
+    expect(input?.system).toContain("self-contained first-person learner reply");
+    expect(input?.system).toContain('Never use the reserved id "create_course"');
+    expect(input?.system).toContain("Set ready_to_create_course to true as soon as");
+    expect(input?.system).toContain("Do not keep questioning merely to collect them");
   });
 });

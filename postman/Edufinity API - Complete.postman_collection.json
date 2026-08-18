@@ -222,6 +222,34 @@
           ]
         },
         {
+          "name": "Explicate selected text",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"selected_text\": \"A for loop binds each list item to a name and runs the indented block.\",\n  \"lesson_id\": \"loop-basics\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/v1/courses/{{course_id}}/explicate",
+            "description": "Re-explains selected course text using trusted course and lesson context."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns an explanation', () => pm.expect(pm.response.json().explication.explanation).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
           "name": "Get course",
           "request": {
             "method": "GET",

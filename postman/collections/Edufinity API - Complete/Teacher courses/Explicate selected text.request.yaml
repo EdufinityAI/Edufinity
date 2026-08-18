@@ -1,0 +1,21 @@
+$kind: http-request
+description: Re-explains selected course text using trusted course and lesson context.
+url: "{{base_url}}/v1/courses/{{course_id}}/explicate"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "user_id": "{{user_id}}",
+      "selected_text": "A for loop binds each list item to a name and runs the indented block.",
+      "lesson_id": "loop-basics"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 200', () => pm.response.to.have.status(200));
+      pm.test('returns an explanation', () => pm.expect(pm.response.json().explication.explanation).to.be.a('string'));
+    language: text/javascript
+order: 2500

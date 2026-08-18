@@ -29,6 +29,12 @@ export const courseQuerySchema = z.object({ user_id: userId });
 
 export const nextLessonRequestSchema = z.object({ user_id: userId });
 
+export const explicateSelectionRequestSchema = z.object({
+  user_id: userId,
+  selected_text: z.string().trim().min(1).max(1_000),
+  lesson_id: z.string().trim().min(1).max(120).optional(),
+});
+
 export type CreateCourseRequest = z.infer<typeof createCourseRequestSchema>;
 
 export type CourseDocument = {
