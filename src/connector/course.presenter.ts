@@ -1,6 +1,7 @@
 import type { Course } from "../teacher/course.repository.js";
 
 export function toCourseResponse(course: Course) {
+  const hasRemainingLessons = course.document.activities.length < course.document.plan.lessons.length;
   return {
     id: course.id,
     user_id: course.userId,
@@ -11,8 +12,9 @@ export function toCourseResponse(course: Course) {
     progress: {
       generated_lessons: course.document.activities.length,
       total_lessons: course.document.plan.lessons.length,
-      next_lesson_available: course.sourceType === "learning_path"
-        && course.document.activities.length < course.document.plan.lessons.length,
+      next_lesson_available: course.sourceType === "learning_path" && hasRemainingLessons,
+      follow_up_available: !hasRemainingLessons
+        && course.document.plan.follow_up_courses.length > 0,
     },
     created_at: course.createdAt,
     updated_at: course.updatedAt,

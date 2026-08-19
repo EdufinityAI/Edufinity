@@ -91,7 +91,17 @@ curl -X POST http://localhost:3000/v1/courses/<course_id>/next-lesson \
   -d '{"user_id":"user_123"}'
 ```
 
-The response includes the newly available lesson, updated course progress, and refreshed course file URL. Once every planned lesson is available, the endpoint returns `409 next_lesson_not_available`.
+The response includes the newly available lesson, updated course progress, and refreshed course file URL. Once every planned lesson is available, the same request returns `200` with `action: "follow_up_selection_required"` and the three generated `follow_up_options`. Each option includes a 1-based `index` and its standalone `learning_request`.
+
+Choose one option to create the next course from that exact follow-up request:
+
+```bash
+curl -X POST http://localhost:3000/v1/courses/<course_id>/next-lesson \
+  -H "content-type: application/json" \
+  -d '{"user_id":"user_123","follow_up_index":1}'
+```
+
+The selection response returns `201` with `action: "follow_up_course_created"`, the selected recommendation, the new one-lesson course, and its HTML file URL. The learner's level and preferred learning style carry into the new course.
 
 ### Re-explain selected course text
 

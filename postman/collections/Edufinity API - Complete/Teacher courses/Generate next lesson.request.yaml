@@ -1,5 +1,5 @@
 $kind: http-request
-description: Generates and persists the next lesson in a multi-lesson learning path.
+description: Generates the next planned lesson. If the course is complete, returns three follow-up course options; send follow_up_index to create the selected course.
 url: "{{base_url}}/v1/courses/{{course_id}}/next-lesson"
 method: POST
 headers:
@@ -13,9 +13,16 @@ body:
 scripts:
   - type: afterResponse
     code: |-
-      pm.test('returns 200', () => pm.response.to.have.status(200));
+      pm.test('returns a next step', () => pm.expect([200, 201]).to.include(pm.response.code));
       const body = pm.response.json();
-      pm.test('next lesson was generated', () => pm.expect(body.lesson.index).to.be.above(1));
-      pm.collectionVariables.set('course_file_url', body.file.url);
+      if (body.lesson) {
+        pm.test('next lesson was generated', () => pm.expect(body.lesson.index).to.be.above(1));
+        pm.collectionVariables.set('course_file_url', body.file.url);
+      } else {
+        pm.test('follow-up choices were returned', () => {
+          pm.expect(body.action).to.eql('follow_up_selection_required');
+          pm.expect(body.follow_up_options).to.have.length(3);
+        });
+      }
     language: text/javascript
 order: 2000

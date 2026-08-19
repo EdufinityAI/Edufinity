@@ -204,17 +204,58 @@
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{base_url}}/v1/courses/{{course_id}}/next-lesson",
-            "description": "Generates and persists the next lesson in a multi-lesson learning path."
+            "description": "Generates the next planned lesson. If the course is complete, returns three follow-up course options; send follow_up_index to create the selected course."
           },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns a next step', () => pm.expect([200, 201]).to.include(pm.response.code));",
                   "const body = pm.response.json();",
-                  "pm.test('next lesson was generated', () => pm.expect(body.lesson.index).to.be.above(1));",
-                  "pm.collectionVariables.set('course_file_url', body.file.url);"
+                  "if (body.lesson) {",
+                  "  pm.test('next lesson was generated', () => pm.expect(body.lesson.index).to.be.above(1));",
+                  "  pm.collectionVariables.set('course_file_url', body.file.url);",
+                  "} else {",
+                  "  pm.test('follow-up choices were returned', () => {",
+                  "    pm.expect(body.action).to.eql('follow_up_selection_required');",
+                  "    pm.expect(body.follow_up_options).to.have.length(3);",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create follow-up course",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"follow_up_index\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/v1/courses/{{course_id}}/next-lesson",
+            "description": "Creates a new course from one of the completed course's three follow-up recommendations."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('creates the follow-up course', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('selected recommendation was used', () => {",
+                  "  pm.expect(body.action).to.eql('follow_up_course_created');",
+                  "  pm.expect(body.selected_follow_up.index).to.eql(1);",
+                  "});",
+                  "pm.collectionVariables.set('follow_up_course_id', body.course.id);",
+                  "pm.collectionVariables.set('follow_up_course_file_url', body.file.url);"
                 ],
                 "type": "text/javascript"
               }
@@ -306,6 +347,8 @@
     { "key": "user_id", "value": "postman-user", "type": "string" },
     { "key": "discussion_id", "value": "", "type": "string" },
     { "key": "course_id", "value": "", "type": "string" },
-    { "key": "course_file_url", "value": "", "type": "string" }
+    { "key": "course_file_url", "value": "", "type": "string" },
+    { "key": "follow_up_course_id", "value": "", "type": "string" },
+    { "key": "follow_up_course_file_url", "value": "", "type": "string" }
   ]
 }

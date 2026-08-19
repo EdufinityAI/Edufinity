@@ -27,7 +27,10 @@ export const courseParamsSchema = z.object({
 
 export const courseQuerySchema = z.object({ user_id: userId });
 
-export const nextLessonRequestSchema = z.object({ user_id: userId });
+export const nextLessonRequestSchema = z.object({
+  user_id: userId,
+  follow_up_index: z.coerce.number().int().min(1).max(3).optional(),
+});
 
 export const explicateSelectionRequestSchema = z.object({
   user_id: userId,

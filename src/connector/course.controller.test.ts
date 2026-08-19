@@ -110,9 +110,42 @@ const nextActivity = {
   },
 };
 
+const followUpCoursePlan = {
+  ...coursePlan,
+  title: "Python While Loops",
+  mission: "Use a while loop that stops safely when its job is complete.",
+  summary: "Build on for loops by repeating work until a condition changes.",
+  estimated_minutes: 10,
+  learning_objectives: ["Write a while loop with a safe stopping condition."],
+  lessons: [{
+    ...coursePlan.lessons[0],
+    id: "while-loop-basics",
+    title: "Stop a While Loop Safely",
+    objective: "Write a while loop with a safe stopping condition.",
+    explanation: "A while loop repeats while its condition remains true. Its work must eventually change that condition.",
+    key_points: ["Check the condition first.", "Change the condition inside.", "Test the stopping case."],
+    example: "while tasks_left > 0: tasks_left -= 1",
+    misconception: "A while loop does not stop unless its condition becomes false.",
+    activity: {
+      type: "quiz",
+      learning_goal: "Recognize a safe stopping condition.",
+      instruction: "Choose the loop that eventually stops.",
+      expected_outcome: "Identify the safe loop.",
+      validation: "Score at least 70%.",
+    },
+  }],
+};
+
+const followUpActivity = {
+  ...activity,
+  lesson_id: "while-loop-basics",
+  config: { ...activity.config, title: "While Loop Safety Check" },
+};
+
 describe("course connector API", () => {
   it("creates, persists, and downloads a self-contained interactive course", async () => {
-    let generation = 0;
+    let teacherGeneration = 0;
+    let activityGeneration = 0;
     const outputBudgets: Array<number | undefined> = [];
     const generate: StructuredLlmClient["generate"] = async <T>(
       schema: z.ZodType<T>,
@@ -126,20 +159,26 @@ describe("course connector API", () => {
           check_question: "What does the loop variable represent during one iteration?",
         });
       }
-      const output = generation++ === 0 ? coursePlan : generation === 2 ? activity : nextActivity;
-      if (generation === 1) {
+      if (input.system.includes("Edufinity Teacher")) {
+        const output = teacherGeneration++ === 0 ? coursePlan : followUpCoursePlan;
         expect(() => schema.parse({
-          ...coursePlan,
-          lessons: [...coursePlan.lessons, { ...coursePlan.lessons[0], id: "extra-lesson" }],
+          ...output,
+          lessons: [...output.lessons, { ...output.lessons[0], id: "extra-lesson" }],
         })).toThrow();
+        return schema.parse(output);
       }
+
+      const output = [activity, nextActivity, followUpActivity][activityGeneration++];
       return schema.parse(output);
     };
+    let createdCourseCount = 0;
     let storedCourse: Record<string, unknown> | undefined;
     const courseRepository = {
       createCourse: vi.fn(async (input) => {
         storedCourse = {
-          id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+          id: createdCourseCount++ === 0
+            ? "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+            : "6ba7b810-9dad-11d1-80b4-00c04fd430c9",
           ...input,
           status: "ready",
           createdAt: "2026-01-01T00:00:00.000Z",
@@ -182,7 +221,12 @@ describe("course connector API", () => {
           plan: { preferred_learning_style: "visual" },
           activities: [{ type: "quiz" }],
         },
-        progress: { generated_lessons: 1, total_lessons: 2, next_lesson_available: true },
+        progress: {
+          generated_lessons: 1,
+          total_lessons: 2,
+          next_lesson_available: true,
+          follow_up_available: false,
+        },
       },
       file: { name: "python-loops-in-practice.html", mime_type: "text/html" },
     });
@@ -195,16 +239,34 @@ describe("course connector API", () => {
     expect(nextLesson.statusCode).toBe(200);
     expect(nextLesson.json()).toMatchObject({
       lesson: { index: 2, total: 2, id: "loop-practice" },
-      course: { progress: { generated_lessons: 2, total_lessons: 2, next_lesson_available: false } },
+      course: {
+        progress: {
+          generated_lessons: 2,
+          total_lessons: 2,
+          next_lesson_available: false,
+          follow_up_available: true,
+        },
+      },
     });
 
-    const noNextLesson = await app.inject({
+    const followUpChoices = await app.inject({
       method: "POST",
       url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
       payload: { user_id: "learner" },
     });
-    expect(noNextLesson.statusCode).toBe(409);
-    expect(noNextLesson.json()).toEqual({ error: "next_lesson_not_available" });
+    expect(followUpChoices.statusCode).toBe(200);
+    expect(followUpChoices.json()).toMatchObject({
+      action: "follow_up_selection_required",
+      follow_up_options: [
+        {
+          index: 1,
+          title: "Python While Loops",
+          learning_request: "Teach me Python while loops with safe stopping conditions.",
+        },
+        { index: 2, title: "Python List Comprehensions" },
+        { index: 3, title: "File Automation with Python" },
+      ],
+    });
 
     const downloaded = await app.inject({
       method: "GET",
@@ -259,7 +321,39 @@ describe("course connector API", () => {
       },
     });
 
-    expect(outputBudgets).toEqual([2800, 800, 550, 450]);
+    const selectedFollowUp = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
+      payload: { user_id: "learner", follow_up_index: 1 },
+    });
+    expect(selectedFollowUp.statusCode).toBe(201);
+    expect(selectedFollowUp.json()).toMatchObject({
+      action: "follow_up_course_created",
+      selected_follow_up: {
+        index: 1,
+        title: "Python While Loops",
+        learning_request: "Teach me Python while loops with safe stopping conditions.",
+      },
+      course: {
+        id: "6ba7b810-9dad-11d1-80b4-00c04fd430c9",
+        source_type: "learning_request",
+        title: "Python While Loops",
+        progress: {
+          generated_lessons: 1,
+          total_lessons: 1,
+          next_lesson_available: false,
+          follow_up_available: true,
+        },
+      },
+      file: { name: "python-while-loops.html" },
+    });
+    expect(courseRepository.createCourse).toHaveBeenLastCalledWith(expect.objectContaining({
+      userId: "learner",
+      sourceType: "learning_request",
+      learningRequest: "Teach me Python while loops with safe stopping conditions.",
+    }));
+
+    expect(outputBudgets).toEqual([2800, 800, 550, 450, 2000, 800]);
     await app.close();
   });
 });

@@ -61,6 +61,21 @@ export class LearningConnector {
     return this.courses.updateCourseDocument(course.id, course.userId, document, htmlContent);
   }
 
+  async createFollowUpCourse(course: Course, followUpIndex: number): Promise<Course | null> {
+    const recommendation = course.document.plan.follow_up_courses?.[followUpIndex - 1];
+    if (!recommendation) return null;
+
+    return this.createCourse({
+      user_id: course.userId,
+      learning_request: recommendation.learning_request,
+      source_type: "learning_request",
+      audience_level: recommendation.level,
+      preferred_learning_style: course.document.plan.preferred_learning_style,
+      lesson_count: 1,
+      resources: [],
+    });
+  }
+
   private async renderDocument(
     plan: CourseDocument["plan"],
     activities: CourseDocument["activities"],
