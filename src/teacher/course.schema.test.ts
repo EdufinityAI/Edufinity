@@ -65,6 +65,48 @@ describe("Teacher course schema", () => {
 
     expect(result.success).toBe(true);
   });
+
+  it("accepts a validated young learner profile", () => {
+    const result = coursePlanSchema.safeParse({
+      title: "Marco's Dinosaur Coding Quest",
+      mission: "Help Marco make a dinosaur move with code.",
+      summary: "Use loops to repeat dinosaur steps.",
+      audience_level: "beginner",
+      estimated_minutes: 10,
+      learning_objectives: ["Make a dinosaur repeat three steps."],
+      young_learner_profile: {
+        is_child: true,
+        name: "Marco",
+        age: 8,
+        interests: ["dinosaurs", "coding games"],
+      },
+      lessons: [{
+        id: "dinosaur-loops",
+        title: "Dinosaur Step Loops",
+        objective: "Build a three-step dinosaur loop.",
+        explanation: "A loop repeats an action. It is like a dinosaur walking with the same step again.",
+        key_points: ["Repeat one clear action", "Choose the repeat count", "Stop after the count"],
+        example: "Marco repeats a T-Rex step three times.",
+        misconception: "Loops do not need to run forever.",
+        estimated_minutes: 8,
+        activity: {
+          type: "mini_puzzle",
+          learning_goal: "Order the dinosaur loop steps.",
+          instruction: "Put the T-Rex steps in order.",
+          expected_outcome: "Order every step correctly.",
+          validation: "Complete the sequence without a hint.",
+        },
+      }],
+      follow_up_courses: followUpCourses,
+      resources: [],
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.data?.young_learner_profile).toMatchObject({
+      name: "Marco",
+      interests: ["dinosaurs", "coding games"],
+    });
+  });
 });
 
 const followUpCourses = [

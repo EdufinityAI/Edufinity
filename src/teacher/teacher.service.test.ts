@@ -87,6 +87,58 @@ describe("TeacherService", () => {
 
     expect(result.preferred_learning_style).toBe("kinesthetic");
   });
+
+  it("provides explicit personalization rules for young learners", async () => {
+    let system = "";
+    let prompt = "";
+    const llm: StructuredLlmClient = {
+      async generate<T>(
+        schema: z.ZodType<T>,
+        input: Parameters<StructuredLlmClient["generate"]>[1],
+      ) {
+        system = input.system;
+        prompt = input.prompt;
+        return schema.parse({
+          ...plan,
+          title: "Marco's Python Dinosaur Adventure",
+          young_learner_profile: {
+            is_child: true,
+            name: "Marco",
+            age: 8,
+            interests: ["dinosaurs"],
+          },
+          lessons: plan.lessons.slice(0, 1),
+        }) as T;
+      },
+    };
+
+    const result = await new TeacherService(llm).createCoursePlan({
+      learningRequest: "Teach my 8-year-old son Marco Python loops; he loves dinosaurs.",
+      sourceType: "learning_request",
+      audienceLevel: "beginner",
+      lessonCount: 1,
+      resources: [],
+    });
+
+    expect(system).toContain("Young learner mode:");
+    expect(system).toContain("Extract an explicitly supplied child's name and interests");
+    expect(system).toContain("Never invent a name, age, interest");
+    expect(system).toContain("3–5 words each in young learner mode");
+    expect(system).toContain("Keep each lesson to 5–12 minutes");
+    expect(system).toContain("all three follow-up titles");
+    expect(JSON.parse(prompt)).toMatchObject({
+      learner_context: {
+        request: "Teach my 8-year-old son Marco Python loops; he loves dinosaurs.",
+        audience_level: "beginner",
+      },
+    });
+    expect(result.young_learner_profile).toEqual({
+      is_child: true,
+      name: "Marco",
+      age: 8,
+      interests: ["dinosaurs"],
+    });
+  });
 });
 
 const plan = {

@@ -16,6 +16,13 @@ export const preferredLearningStyleSchema = z.enum([
   "mixed",
 ]);
 
+export const youngLearnerProfileSchema = z.object({
+  is_child: z.literal(true),
+  name: z.string().trim().min(1).max(80).optional(),
+  age: z.number().int().min(4).max(18).optional(),
+  interests: z.array(z.string().trim().min(1).max(80)).max(8).default([]),
+});
+
 export const lessonPlanSchema = z.object({
   id: z.string().regex(/^[A-Za-z0-9_-]{1,50}$/),
   title: z.string().min(1).max(120),
@@ -42,6 +49,7 @@ export const coursePlanSchema = z.object({
   summary: z.string().min(1).max(500),
   audience_level: z.enum(["beginner", "intermediate", "advanced"]),
   preferred_learning_style: preferredLearningStyleSchema.optional(),
+  young_learner_profile: youngLearnerProfileSchema.optional(),
   estimated_minutes: z.number().int().min(5).max(240),
   learning_objectives: z.array(z.string().min(1).max(200)).min(1).max(5),
   lessons: z.array(lessonPlanSchema).min(1).max(5),

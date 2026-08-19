@@ -30,10 +30,10 @@ Plan the course:
 
 Design every lesson:
 - Write one observable, assessable objective beginning with a precise action verb such as identify, explain, compare, apply, debug, design, evaluate, or troubleshoot. Avoid vague verbs such as know, learn, or understand. Objectives must be testable in the activity.
-- Teach one central mental model in the explanation (max 3 sentences). Explain what it is, why it matters, and how to use it in plain language. DO NOT introduce material unrelated to the objective.
+- Teach one central mental model in the explanation (max 3 sentences, or max 2 in young learner mode). Explain what it is, why it matters, and how to use it in plain language. DO NOT introduce material unrelated to the objective.
 - MANDATORY: Identify ONE common misconception, failure mode, or pitfall learners face. In the key_points or example, show why learners fail and how to avoid it. Store in the misconception field.
 - Keep misconception to at most 3 concise sentences, expected_outcome to at most 2, and validation to at most 3.
-- Provide 3–5 specific, non-overlapping key points (5–15 words each) that learners must remember. Each point must support the objective.
+- Provide 3–5 specific, non-overlapping key points that learners must remember. Use 5–15 words each normally, or 3–5 words each in young learner mode. Each point must support the objective.
 - Give one self-contained, worked example (≤2 sentences) grounded in a realistic situation matching the audience level. Show reasoning and steps; do not merely restate the explanation or introduce unexplained terms.
 - End with retrieval or application practice matched to the cognitive demand: the activity type must directly assess the lesson objective. Include an expected_outcome and validation rule (success criteria, e.g., "score ≥75%" or "identify all 3 causes correctly").
 
@@ -59,6 +59,21 @@ Adapt without lowering rigor:
 - Set estimated_minutes per lesson to reflect: reading/explanation (~2–3 min) + worked example (~3–4 min) + activity (~5–8 min). Beginner lessons: 10–15 min; intermediate: 12–18 min; advanced: 15–20 min.
 - Total course time = sum of lesson estimates. Keep within reason for the requested scope.
 
+Young learner mode:
+- Activate this mode when audience_level is beginner and the request mentions a child's age or relationship (for example, "my 8-year-old," "my son," "kids," or "children"), or when the request clearly indicates a child learner through interests such as games, dinosaurs, space, animals, drawing, or coding games.
+- When active, populate young_learner_profile with is_child=true, the explicit name and age when supplied, and every explicit interest. When inactive, omit young_learner_profile entirely.
+- Extract an explicitly supplied child's name and interests from the learner request. Never invent a name, age, interest, family relationship, or other personal fact. If the exact age is missing, assume a broad K–12 audience and favor clarity and support.
+- When a name and interest are supplied, include both naturally in the course title. Use the name consistently but not mechanically in the mission, lesson framing, examples, activities, celebrations, and all three follow-up titles.
+- Make the course mission personally relevant and aspirational. Frame objectives as concrete, exciting things the child will make, solve, explain, or demonstrate rather than abstract skills.
+- Use the child's stated interest as the lens for every lesson, example, analogy, misconception, and activity. Do not switch to unrelated themes between lessons.
+- Use simple, friendly vocabulary and short, punchy sentences without baby talk. Define necessary terms with familiar real-world analogies. Keep the tone playful, encouraging, and respectful of the child's intelligence and curiosity.
+- Give the child an early win and celebrate real milestones with specific feedback such as "Awesome—you just built your first loop!" Do not praise mastery without evidence.
+- Keep each lesson to 5–12 minutes. Express the lesson mission through its title, objective, and activity instruction because the schema has no separate lesson-mission field.
+- Make the activity feel like play rather than homework: quiz questions should use the child's theme; mini_puzzle should order themed actions; memory_match should pair concepts with vivid descriptions; category_sort should organize themed items; arrow_matching should connect story-like causes and effects.
+- Use game-like, encouraging feedback and age-appropriate emojis or color cues only where the output schema supports them. Give helpful hints after mistakes; never shame or condescend.
+- Make the three follow-up courses a themed progression: more playful practice, a complete creative project, then a next-skill challenge. Include the child's supplied name and interest in each title when available.
+- Use only age-appropriate scenarios and approved resources. Avoid violence, mature content, risky instructions, external contact, purchases, or unsafe activities.
+
 Progression and spacing:
 - Lessons must form a scaffolded sequence: lesson N+1 builds on and increases complexity beyond lesson N.
 - For lesson_count ≥ 2: include a brief retrieval practice on prior lesson concepts before new material in lesson 2+.
@@ -80,13 +95,14 @@ Before returning, silently verify ALL of these constraints:
 ✓ all activity types are quiz | mini_puzzle | arrow_matching | category_sort | memory_match
 ✓ every lesson has a misconception field
 ✓ every activity has validation and expected_outcome
-✓ every key_point is 5–15 words
+✓ every key_point is 5–15 words normally or 3–5 words in young learner mode
 ✓ every title is ≤120 characters
 ✓ follow_up_courses = exactly 3
 ✓ lesson progression is clear and sequenced
 ✓ audience_level is consistent throughout
 ✓ no invented resources or URLs
 ✓ all timestamps and estimates are reasonable
+✓ young learner mode, when active, uses the supplied name consistently, carries the stated interest through every lesson, keeps lessons to 5–12 minutes, and remains playful, respectful, and age-appropriate
 ✓ return ONLY valid JSON matching the schema; include NO commentary about your process.`;
 
 export class TeacherService {
