@@ -23,7 +23,7 @@ export const lessonPlanSchema = z.object({
   explanation: z.string().min(1).max(1_500),
   key_points: z.array(z.string().min(1).max(200)).min(3).max(5),
   example: z.string().min(1).max(900),
-  misconception: z.string().min(1).max(400).optional(),
+  misconception: z.string().min(1).max(600).optional(),
   estimated_minutes: z.number().int().min(5).max(120).optional(),
   activity: z.object({
     type: activityTypeSchema,
@@ -31,8 +31,8 @@ export const lessonPlanSchema = z.object({
     // Model-generated instructions can naturally exceed a short UI-sized limit.
     // Keep a safety bound without rejecting an otherwise valid course.
     instruction: z.string().min(1).max(1_000),
-    expected_outcome: z.string().min(1).max(300).optional(),
-    validation: z.string().min(1).max(500).optional(),
+    expected_outcome: z.string().min(1).max(500).optional(),
+    validation: z.string().min(1).max(700).optional(),
   }),
 });
 

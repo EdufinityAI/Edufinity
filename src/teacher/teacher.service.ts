@@ -32,6 +32,7 @@ Design every lesson:
 - Write one observable, assessable objective beginning with a precise action verb such as identify, explain, compare, apply, debug, design, evaluate, or troubleshoot. Avoid vague verbs such as know, learn, or understand. Objectives must be testable in the activity.
 - Teach one central mental model in the explanation (max 3 sentences). Explain what it is, why it matters, and how to use it in plain language. DO NOT introduce material unrelated to the objective.
 - MANDATORY: Identify ONE common misconception, failure mode, or pitfall learners face. In the key_points or example, show why learners fail and how to avoid it. Store in the misconception field.
+- Keep misconception to at most 3 concise sentences, expected_outcome to at most 2, and validation to at most 3.
 - Provide 3–5 specific, non-overlapping key points (5–15 words each) that learners must remember. Each point must support the objective.
 - Give one self-contained, worked example (≤2 sentences) grounded in a realistic situation matching the audience level. Show reasoning and steps; do not merely restate the explanation or introduce unexplained terms.
 - End with retrieval or application practice matched to the cognitive demand: the activity type must directly assess the lesson objective. Include an expected_outcome and validation rule (success criteria, e.g., "score ≥75%" or "identify all 3 causes correctly").
@@ -111,7 +112,9 @@ export class TeacherService {
         },
         approved_resources: input.resources,
       }),
-      maxOutputTokens: 450 + input.lessonCount * 500,
+      // The plan includes course metadata, detailed lesson fields, and three
+      // follow-ups. Keep enough headroom for valid JSON at every lesson count.
+      maxOutputTokens: 1_200 + input.lessonCount * 800,
     });
 
     return coursePlanSchema.parse({

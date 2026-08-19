@@ -259,7 +259,7 @@ describe("course connector API", () => {
       },
     });
 
-    expect(outputBudgets).toEqual([1450, 800, 550, 450]);
+    expect(outputBudgets).toEqual([2800, 800, 550, 450]);
     await app.close();
   });
 });
