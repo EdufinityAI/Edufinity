@@ -4,6 +4,7 @@ import type { AppConfig } from "./config.js";
 import { registerCourseController } from "./connector/course.controller.js";
 import { GenieTeacherBridge, type CourseCreationBridge } from "./connector/genie-teacher.bridge.js";
 import { LearningConnector } from "./connector/learning.connector.js";
+import { ExplicatorService } from "./explicator/explicator.service.js";
 import { DiscussionRepository } from "./genie/genie.repository.js";
 import { registerGenieControllers } from "./genie/index.js";
 import { registerHealthController } from "./health.controller.js";
@@ -43,13 +44,18 @@ export function createApp(
   );
   const courseCreator = courseBridge ?? new GenieTeacherBridge(courseConnector);
 
-  registerHealthController(app);
+  registerHealthController(app, repository);
   registerGenieControllers(app, { config, repository, llm, courseCreator });
-  registerCourseController(app, courseConnector, courseRepository);
+  registerCourseController(
+    app,
+    courseConnector,
+    courseRepository,
+    new ExplicatorService(structuredLlm),
+  );
 
   app.setErrorHandler((error, _request, reply) => {
     app.log.error(error);
-    if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: error.flatten() });
+    if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: z.flattenError(error) });
     if (error instanceof LlmRateLimitError) {
       return reply.code(429).send({
         error: "llm_rate_limited",

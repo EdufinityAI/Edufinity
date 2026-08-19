@@ -24,12 +24,32 @@ const coursePlan = {
     title: "Recall Loop Syntax",
     objective: "Write a for loop that visits every item once.",
     explanation: "A for loop binds each list item to a name and runs the indented block.",
-    key_points: ["The loop visits items in order.", "Indentation defines the repeated block."],
+    key_points: ["The loop visits items in order.", "Indentation defines the repeated block.", "Loop variables can have any valid name."],
     example: "for subject in subjects: print(subject)",
+    misconception: "Loops only work with list objects, not strings or tuples.",
+    estimated_minutes: 7,
     activity: {
       type: "quiz",
       learning_goal: "Recognize how a Python for loop processes a list.",
       instruction: "Answer both questions and review the feedback.",
+      expected_outcome: "Correctly identify loop behavior.",
+      validation: "Score ≥70% on all questions.",
+    },
+  }, {
+    id: "loop-practice",
+    title: "Practice Loop Control",
+    objective: "Choose the loop structure that matches a repeated task.",
+    explanation: "A loop repeats the same operation for each item in a collection.",
+    key_points: ["Loops reduce repeated code.", "Each iteration handles one item.", "Loop range controls iteration count."],
+    example: "for subject in subjects: print(subject)",
+    misconception: "You must manually increment a counter in every loop.",
+    estimated_minutes: 8,
+    activity: {
+      type: "memory_match",
+      learning_goal: "Match loop terms to their roles.",
+      instruction: "Match each loop term to its meaning.",
+      expected_outcome: "Match all 3 loop term pairs correctly.",
+      validation: "All pairs matched correctly.",
     },
   }],
   follow_up_courses: [
@@ -75,6 +95,21 @@ const activity = {
     },
 };
 
+const nextActivity = {
+  lesson_id: "loop-practice",
+  type: "memory_match",
+  config: {
+    title: "Loop Terms",
+    instruction: "Match each loop term to its meaning.",
+    settings: { allowRetry: true, shuffleCards: true },
+    pairs: [
+      { id: "p1", a: "for", b: "Starts a loop" },
+      { id: "p2", a: "item", b: "Current value" },
+      { id: "p3", a: "subjects", b: "Collection to visit" },
+    ],
+  },
+};
+
 describe("course connector API", () => {
   it("creates, persists, and downloads a self-contained interactive course", async () => {
     let generation = 0;
@@ -84,7 +119,14 @@ describe("course connector API", () => {
       input: { system: string; prompt: string; maxOutputTokens?: number },
     ) => {
       outputBudgets.push(input.maxOutputTokens);
-      const output = generation++ === 0 ? coursePlan : activity;
+      if (input.system.includes("Edufinity Explicator")) {
+        return schema.parse({
+          explanation: "A for loop takes one item at a time and runs the indented instructions for it.",
+          analogy: "It is like checking each subject on a school timetable.",
+          check_question: "What does the loop variable represent during one iteration?",
+        });
+      }
+      const output = generation++ === 0 ? coursePlan : generation === 2 ? activity : nextActivity;
       if (generation === 1) {
         expect(() => schema.parse({
           ...coursePlan,
@@ -106,6 +148,10 @@ describe("course connector API", () => {
         return storedCourse;
       }),
       getCourse: vi.fn(async (_id: string, userId: string) => storedCourse?.userId === userId ? storedCourse : null),
+      updateCourseDocument: vi.fn(async (_id: string, _userId: string, document: unknown, htmlContent: string) => {
+        storedCourse = { ...storedCourse, document, htmlContent, updatedAt: "2026-01-01T00:01:00.000Z" };
+        return storedCourse;
+      }),
     };
     const discussionRepository = {};
     const app = createApp(
@@ -121,7 +167,9 @@ describe("course connector API", () => {
       payload: {
         user_id: "learner",
         learning_request: "I want to use Python loops for school tasks",
-        lesson_count: 1,
+        source_type: "learning_path",
+        preferred_learning_style: "visual",
+        lesson_count: 2,
       },
     });
 
@@ -129,10 +177,34 @@ describe("course connector API", () => {
     expect(created.json()).toMatchObject({
       course: {
         title: "Python Loops in Practice",
-        document: { schemaVersion: 1, activities: [{ type: "quiz" }] },
+        document: {
+          schemaVersion: 1,
+          plan: { preferred_learning_style: "visual" },
+          activities: [{ type: "quiz" }],
+        },
+        progress: { generated_lessons: 1, total_lessons: 2, next_lesson_available: true },
       },
       file: { name: "python-loops-in-practice.html", mime_type: "text/html" },
     });
+
+    const nextLesson = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
+      payload: { user_id: "learner" },
+    });
+    expect(nextLesson.statusCode).toBe(200);
+    expect(nextLesson.json()).toMatchObject({
+      lesson: { index: 2, total: 2, id: "loop-practice" },
+      course: { progress: { generated_lessons: 2, total_lessons: 2, next_lesson_available: false } },
+    });
+
+    const noNextLesson = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
+      payload: { user_id: "learner" },
+    });
+    expect(noNextLesson.statusCode).toBe(409);
+    expect(noNextLesson.json()).toEqual({ error: "next_lesson_not_available" });
 
     const downloaded = await app.inject({
       method: "GET",
@@ -146,8 +218,48 @@ describe("course connector API", () => {
     expect(downloaded.body).toContain("QUIZ_CONFIG");
     expect(downloaded.body).toContain("Continue learning");
     expect(downloaded.body).toContain("Python While Loops");
+    expect(downloaded.body).toContain("Explain selection");
+    expect(downloaded.body).toContain("Explicator");
+    expect(downloaded.body).toContain("/explicate");
     expect(downloaded.body).not.toContain("activityDocuments");
-    expect(outputBudgets).toEqual([950, 800]);
+    const outerScript = downloaded.body.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)?.[1];
+    expect(outerScript).toBeDefined();
+    expect(() => Function(outerScript!)).not.toThrow();
+
+    const invalidExplication = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/explicate",
+      payload: { user_id: "learner", selected_text: "   " },
+    });
+    expect(invalidExplication.statusCode).toBe(400);
+
+    const hiddenCourse = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/explicate",
+      payload: { user_id: "another-learner", selected_text: "A for loop binds each item." },
+    });
+    expect(hiddenCourse.statusCode).toBe(404);
+
+    const explained = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/explicate",
+      payload: {
+        user_id: "learner",
+        selected_text: "A for loop binds each list item to a name.",
+        lesson_id: "loop-basics",
+      },
+    });
+    expect(explained.statusCode).toBe(200);
+    expect(explained.json()).toEqual({
+      explication: {
+        selected_text: "A for loop binds each list item to a name.",
+        explanation: "A for loop takes one item at a time and runs the indented instructions for it.",
+        analogy: "It is like checking each subject on a school timetable.",
+        check_question: "What does the loop variable represent during one iteration?",
+      },
+    });
+
+    expect(outputBudgets).toEqual([2800, 800, 550, 450]);
     await app.close();
   });
 });

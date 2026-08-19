@@ -19,11 +19,15 @@ export class LearningConnector {
       learningRequest: input.learning_request,
       sourceType: input.source_type,
       audienceLevel: input.audience_level,
+      preferredLearningStyle: input.preferred_learning_style,
       lessonCount: input.lesson_count,
       resources: input.resources,
     });
-    const activities = await this.terractive.createActivities(plan.lessons);
-    const htmlContent = await this.renderDocument(plan, activities);
+    const lessonsToGenerate = input.source_type === "learning_path" && plan.lessons.length > 1
+      ? plan.lessons.slice(0, 1)
+      : plan.lessons;
+    const activities = await this.terractive.createActivities(lessonsToGenerate);
+    const htmlContent = await this.renderDocument(this.planForGeneratedLessons(plan, activities), activities);
     const document: CourseDocument = { schemaVersion: 1, plan, activities };
 
     return this.courses.createCourse({
@@ -38,7 +42,23 @@ export class LearningConnector {
   }
 
   async renderCourseFile(course: Course): Promise<string> {
-    return this.renderDocument(course.document.plan, course.document.activities);
+    return this.renderDocument(
+      this.planForGeneratedLessons(course.document.plan, course.document.activities),
+      course.document.activities,
+    );
+  }
+
+  async generateNextLesson(course: Course): Promise<Course | null> {
+    if (course.sourceType !== "learning_path") return null;
+
+    const { plan, activities } = course.document;
+    const nextLesson = plan.lessons[activities.length];
+    if (!nextLesson) return null;
+
+    const [nextActivity] = await this.terractive.createActivities([nextLesson]);
+    const document: CourseDocument = { ...course.document, activities: [...activities, nextActivity] };
+    const htmlContent = await this.renderDocument(this.planForGeneratedLessons(plan, document.activities), document.activities);
+    return this.courses.updateCourseDocument(course.id, course.userId, document, htmlContent);
   }
 
   private async renderDocument(
@@ -50,6 +70,13 @@ export class LearningConnector {
       document: await this.activityRenderer.render(activity),
     })));
     return this.courseRenderer.render(plan, renderedActivities);
+  }
+
+  private planForGeneratedLessons(
+    plan: CourseDocument["plan"],
+    activities: CourseDocument["activities"],
+  ): CourseDocument["plan"] {
+    return { ...plan, lessons: plan.lessons.slice(0, activities.length) };
   }
 }
 

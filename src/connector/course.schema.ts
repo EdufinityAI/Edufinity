@@ -1,9 +1,9 @@
 import { z } from "zod";
-import type { CoursePlan } from "../teacher/course.schema.js";
+import { preferredLearningStyleSchema, type CoursePlan } from "../teacher/course.schema.js";
 import type { TerractiveActivity } from "../terractive/terractive.schema.js";
 
 const userId = z.string().min(1).max(128);
-const httpUrl = z.string().url().refine((value) => {
+const httpUrl = z.url().refine((value) => {
   const protocol = new URL(value).protocol;
   return protocol === "http:" || protocol === "https:";
 }, "Only HTTP and HTTPS resources are supported");
@@ -13,6 +13,7 @@ export const createCourseRequestSchema = z.object({
   learning_request: z.string().trim().min(3).max(12_000),
   source_type: z.enum(["learning_request", "learning_path", "learning_program"]).default("learning_request"),
   audience_level: z.enum(["beginner", "intermediate", "advanced"]).optional(),
+  preferred_learning_style: preferredLearningStyleSchema.optional(),
   lesson_count: z.coerce.number().int().min(1).max(5).default(1),
   resources: z.array(z.object({
     title: z.string().min(1).max(160),
@@ -21,10 +22,18 @@ export const createCourseRequestSchema = z.object({
 });
 
 export const courseParamsSchema = z.object({
-  courseId: z.string().uuid(),
+  courseId: z.uuid(),
 });
 
 export const courseQuerySchema = z.object({ user_id: userId });
+
+export const nextLessonRequestSchema = z.object({ user_id: userId });
+
+export const explicateSelectionRequestSchema = z.object({
+  user_id: userId,
+  selected_text: z.string().trim().min(1).max(1_000),
+  lesson_id: z.string().trim().min(1).max(120).optional(),
+});
 
 export type CreateCourseRequest = z.infer<typeof createCourseRequestSchema>;
 

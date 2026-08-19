@@ -30,17 +30,21 @@ export async function respondToLearner(
   history: ConversationMessage[],
 ): Promise<AiResponse> {
   if (isExplicitlyOutOfScope(latestMessage)) {
-    return { message: OUT_OF_SCOPE_RESPONSE, options: [] };
+    return { message: OUT_OF_SCOPE_RESPONSE, options: [], ready_to_create_course: false };
   }
 
   const response = await llm.respond(history);
-  if (response.options.some(({ id }) => id === CREATE_COURSE_OPTION_ID)) {
-    return response;
+  if (response.ready_to_create_course) {
+    return { ...response, options: [] };
   }
+
+  const learnerOptions = response.options.filter(
+    ({ id }) => id !== CREATE_COURSE_OPTION_ID,
+  );
 
   return {
     ...response,
-    options: [...response.options.slice(0, 3), createCourseOption],
+    options: [...learnerOptions.slice(0, 3), createCourseOption],
   };
 }
 

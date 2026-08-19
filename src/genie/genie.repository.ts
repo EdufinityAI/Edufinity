@@ -94,6 +94,10 @@ export class DiscussionRepository {
     await this.db.delete(discussions).where(eq(discussions.userId, userId));
   }
 
+  async healthCheck(): Promise<void> {
+    await this.pool.query("SELECT 1");
+  }
+
   async close(): Promise<void> {
     await this.pool.end();
   }

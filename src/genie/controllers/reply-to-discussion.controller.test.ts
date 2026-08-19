@@ -179,6 +179,49 @@ describe("reply option selection", () => {
     await app.close();
   });
 
+  it("automatically hands the discussion to Teacher when Genie has enough context", async () => {
+    const repository = makeRepository();
+    const respond = vi.fn(async () => ({
+      message: "I have enough detail to create your course.",
+      options: [],
+      ready_to_create_course: true,
+    }));
+    const courseCreator = {
+      createCourseFromDiscussion: vi.fn(async () => ({
+        course: { id: "ready-course", title: "Python Report Automation" },
+        file: { name: "python-report-automation.html", mime_type: "text/html", url: "/ready-course-file" },
+      })),
+    };
+    const app = createApp(
+      config,
+      repository as never,
+      { respond },
+      courseRepository,
+      courseCreator as never,
+    );
+
+    const response = await app.inject({
+      method: "POST",
+      url: `/v1/discussions/${discussionId}/reply`,
+      payload: {
+        user_id: "learner",
+        message: "I am a beginner and want to automate weekly reports with Python",
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      ai_response: { message: "Your interactive course is ready.", options: [] },
+      course: { id: "ready-course" },
+      file: { url: "/ready-course-file" },
+    });
+    expect(courseCreator.createCourseFromDiscussion).toHaveBeenCalledWith("learner", [
+      { role: "assistant", content: "What will you use Python for?" },
+      { role: "user", content: "I am a beginner and want to automate weekly reports with Python" },
+    ]);
+    await app.close();
+  });
+
   it("rejects an option ID that is not on the latest assistant message", async () => {
     const repository = makeRepository();
     repository.getHistory.mockResolvedValue([

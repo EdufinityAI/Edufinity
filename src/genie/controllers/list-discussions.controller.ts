@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import { listDiscussionsSchema } from "./discussion.schemas.js";
 import type { DiscussionControllerDependencies } from "./types.js";
 
@@ -11,7 +12,7 @@ export function registerListDiscussionsController(
     if (!input.success) {
       return reply.code(400).send({
         error: "invalid_request",
-        details: input.error.flatten(),
+        details: z.flattenError(input.error),
       });
     }
 

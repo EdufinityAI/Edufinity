@@ -1,0 +1,21 @@
+$kind: http-request
+description: Generates and persists the next lesson in a multi-lesson learning path.
+url: "{{base_url}}/v1/courses/{{course_id}}/next-lesson"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "user_id": "{{user_id}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('next lesson was generated', () => pm.expect(body.lesson.index).to.be.above(1));
+      pm.collectionVariables.set('course_file_url', body.file.url);
+    language: text/javascript
+order: 2000

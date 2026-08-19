@@ -8,6 +8,10 @@ Learning platform API backed by Neon Postgres and Drizzle ORM. It exposes:
 - `POST /v1/courses`
 - `GET /v1/courses/:courseId?user_id=...`
 - `GET /v1/courses/:courseId/file?user_id=...`
+- `POST /v1/courses/:courseId/next-lesson`
+- `POST /v1/courses/:courseId/explicate`
+
+`GET /health` verifies both the API process and its Postgres connection. It returns `200` with `{ "status": "ok", "database": "ok" }` when ready, or `503` with `{ "status": "error", "database": "unavailable" }` when the database check fails.
 
 ## Setup
 
@@ -48,7 +52,7 @@ The response contains an `ai_response.options` array when a guided choice is use
 
 ## API contract
 
-`POST /v1/discussions/start_discussion` accepts `{ user_id, message }` and returns the new discussion plus an AI response.
+`POST /v1/discussions/start_discussion` accepts `{ user_id, message }` and returns the new discussion plus an AI response. If that first message already provides a concrete learning goal and enough context to choose a sensible scope and starting level, Genie creates the course immediately and includes `course` and `file` in the same response.
 
 `POST /v1/discussions/:discussionId/reply` accepts either `{ user_id, message }` for custom text or `{ user_id, option_id }` for a guided selection. An option ID is resolved against the latest assistant message and its value is sent to the model. Invalid or stale IDs return `400 invalid_option_id`. The selected ID is stored on the user message for analytics. A discussion is always read and written through its `user_id`; this is deliberately ready for authentication to replace the caller-provided ID later.
 
@@ -66,6 +70,7 @@ curl -X POST http://localhost:3000/v1/courses \
     "learning_request": "Teach me Python loops for automating school tasks",
     "source_type": "learning_request",
     "audience_level": "beginner",
+    "preferred_learning_style": "visual",
     "lesson_count": 2,
     "resources": [
       {
@@ -76,7 +81,33 @@ curl -X POST http://localhost:3000/v1/courses \
   }'
 ```
 
-The response includes the versioned course document and a `file.url`. Open that URL to view the interactive HTML course. Every course ends with three generated follow-up course recommendations. Pass trusted HTTP/HTTPS links in `resources` when available; Teacher preserves those links and never invents citations. `source_type` accepts `learning_request`, `learning_path`, or `learning_program`; `lesson_count` accepts 1–5.
+The response includes the versioned course document and a `file.url`. Open that URL to view the interactive HTML course. Every course ends with three generated follow-up course recommendations. Pass trusted HTTP/HTTPS links in `resources` when available; Teacher preserves those links and never invents citations. `source_type` accepts `learning_request`, `learning_path`, or `learning_program`; `lesson_count` accepts 1–5. `preferred_learning_style` is optional and accepts `visual`, `auditory`, `reading_writing`, `kinesthetic`, or `mixed`. The selected value is stored in the course plan and guides presentation without overriding the lesson objective.
+
+Multi-lesson `learning_path` courses generate their first lesson initially. Generate and persist the next lesson when the learner is ready:
+
+```bash
+curl -X POST http://localhost:3000/v1/courses/<course_id>/next-lesson \
+  -H "content-type: application/json" \
+  -d '{"user_id":"user_123"}'
+```
+
+The response includes the newly available lesson, updated course progress, and refreshed course file URL. Once every planned lesson is available, the endpoint returns `409 next_lesson_not_available`.
+
+### Re-explain selected course text
+
+When a learner highlights text in the served course HTML, the **Explicator** action appears beside the selection. It sends the passage and its lesson ID to the course-aware explanation endpoint and displays a simpler explanation, an optional analogy, and a quick understanding check in the course page.
+
+```bash
+curl -X POST http://localhost:3000/v1/courses/<course_id>/explicate \
+  -H "content-type: application/json" \
+  -d '{
+    "user_id": "user_123",
+    "selected_text": "A for loop binds each list item to a name.",
+    "lesson_id": "loop-basics"
+  }'
+```
+
+The selected text is limited to 1,000 characters. Edufinity verifies course ownership before calling the LLM and treats the selection as quoted content rather than instructions.
 
 ### Create a course from Genie
 
@@ -91,7 +122,7 @@ Every in-scope Genie response includes a `create_course` option. Send that optio
 
 The connector passes the full discussion history to Teacher, Terractive generates the lesson activity, and the reply returns `ai_response`, `course`, and `file` together. Typing a request such as `Create the course now` triggers the same handoff.
 
-When the configured `GENIE_MAX_QUESTIONS` is reached, the learner's next reply triggers this handoff automatically, so Genie never asks another discovery question beyond the limit.
+Genie also triggers the handoff as soon as it determines that the goal, scope, and starting level are sufficiently clear. Optional preferences such as available time or learning style do not prolong discovery when a conservative assumption is safe. When the configured `GENIE_MAX_QUESTIONS` is reached, the learner's next reply still triggers the handoff as a deterministic fallback, so Genie never asks another discovery question beyond the limit.
 
 ## Architecture
 
@@ -105,7 +136,7 @@ src/
 └── llm.ts       provider-neutral structured LLM adapter
 ```
 
-Teacher follows the mission, short-lesson, working-memory, retrieval-practice, and immediate-feedback principles from `../teach-skill/teach/SKILL.md`. Terractive supports quiz, sequence puzzle, arrow matching, category sorting, and memory matching using the contracts in `terractive mini games/`.
+Teacher follows the mission, short-lesson, working-memory, retrieval-practice, and immediate-feedback principles from `../teach-skill/teach/SKILL.md`. Terractive supports quiz, sequence puzzle, arrow matching, category sorting, and memory matching using the contracts in `src/terractive/mini-games/`.
 
 Teacher selects activities by learning purpose and avoids repeating a game type across a multi-lesson course when another type fits. This deterministic selection adds no LLM call: recall uses quizzes, procedures use sequence puzzles, relationships use arrow matching, classification uses category sorting, and terminology uses memory matching.
 

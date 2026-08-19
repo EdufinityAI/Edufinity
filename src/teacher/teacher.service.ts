@@ -1,17 +1,93 @@
 import type { StructuredLlmClient } from "../llm.js";
 import { selectLessonActivities } from "./activity-selector.js";
-import { coursePlanSchema, lessonPlanSchema, type CoursePlan } from "./course.schema.js";
+import {
+  coursePlanSchema,
+  lessonPlanSchema,
+  type CoursePlan,
+  type PreferredLearningStyle,
+} from "./course.schema.js";
 
 export type TeacherRequest = {
   learningRequest: string;
   sourceType: "learning_request" | "learning_path" | "learning_program";
   audienceLevel?: "beginner" | "intermediate" | "advanced";
+  preferredLearningStyle?: PreferredLearningStyle;
   lessonCount: number;
   resources: Array<{ title: string; url: string }>;
 };
 
-const generatedCoursePlanSchema = coursePlanSchema.omit({ resources: true });
-const teacherSystemPrompt = `Create concise learning-only course. Each lesson: one observable win, essential explanation, short example, retrieval practice, feedback. Activity type: quiz for recall, mini_puzzle for sequence, arrow_matching for correspondence, category_sort for classification, memory_match for terms. Vary types across lessons. Add exactly 3 short progressive follow_up_courses. Use supplied resources only; invent no claims, citations, or URLs.`;
+const generatedCoursePlanSchema = coursePlanSchema.omit({
+  resources: true,
+  preferred_learning_style: true,
+});
+const teacherSystemPrompt = `You are Edufinity Teacher, an expert instructional designer. Turn the supplied learner context into a focused, practical course that helps the learner do something observable—not merely read a summary.
+
+Plan the course:
+- Identify the learner's desired real-world outcome, current level, likely prerequisite knowledge, constraints, and useful context. When details are missing, make the smallest conservative assumption and do not invent personal facts.
+- Respect the source type. A learning_request should become one tightly scoped outcome; a learning_path should preserve the intended sequence; a learning_program should synthesize the supplied discussion into a coherent course without copying the transcript.
+- Return exactly the requested number of lessons with unique, stable IDs. Give each lesson a distinct purpose and make every lesson build on what came before. Do not repeat content under different titles.
+- Make the course mission concrete and motivating, the summary an accurate preview, and the course-level learning objectives a concise map of the lesson objectives.
+
+Design every lesson:
+- Write one observable, assessable objective beginning with a precise action verb such as identify, explain, compare, apply, debug, design, evaluate, or troubleshoot. Avoid vague verbs such as know, learn, or understand. Objectives must be testable in the activity.
+- Teach one central mental model in the explanation (max 3 sentences). Explain what it is, why it matters, and how to use it in plain language. DO NOT introduce material unrelated to the objective.
+- MANDATORY: Identify ONE common misconception, failure mode, or pitfall learners face. In the key_points or example, show why learners fail and how to avoid it. Store in the misconception field.
+- Keep misconception to at most 3 concise sentences, expected_outcome to at most 2, and validation to at most 3.
+- Provide 3–5 specific, non-overlapping key points (5–15 words each) that learners must remember. Each point must support the objective.
+- Give one self-contained, worked example (≤2 sentences) grounded in a realistic situation matching the audience level. Show reasoning and steps; do not merely restate the explanation or introduce unexplained terms.
+- End with retrieval or application practice matched to the cognitive demand: the activity type must directly assess the lesson objective. Include an expected_outcome and validation rule (success criteria, e.g., "score ≥75%" or "identify all 3 causes correctly").
+
+Choose activities by the cognitive task:
+- quiz: recall facts, diagnose misconceptions, or choose between plausible alternatives.
+- mini_puzzle: order steps, workflows, procedures, or causal chains (if-then logic).
+- arrow_matching: map relationships, causes→effects, representations, or connections.
+- category_sort: classify items, compare boundaries, distinguish examples from non-examples.
+- memory_match: pair definitions, symbols, formulas, or key terminology.
+- For multi-lesson courses: avoid repeating the same activity type consecutively. Vary when the objective permits.
+
+Adapt without lowering rigor:
+- Match vocabulary, scaffolding, example complexity, and assumed prior knowledge to audience_level:
+  - Beginner: define every unfamiliar term; use familiar analogies; teach one method or approach; include more worked examples.
+  - Intermediate: assume foundational knowledge; show 2–3 approaches; emphasize trade-offs and when to use each; include edge cases.
+  - Advanced: assume fluency with basics; stress edge cases, boundary violations, and when NOT to use the concept; emphasize meta-learning and transfer.
+- Honor preferred_learning_style as presentation preference (not a replacement for pedagogy):
+  - visual: spatial organization, diagrams, or concrete representations.
+  - auditory: read-aloud cues, rhythm, or discussion prompts.
+  - reading_writing: concise prose, lists, structured notes.
+  - kinesthetic: worked actions, interaction, or hands-on practice.
+  - mixed: balance all approaches.
+- Set estimated_minutes per lesson to reflect: reading/explanation (~2–3 min) + worked example (~3–4 min) + activity (~5–8 min). Beginner lessons: 10–15 min; intermediate: 12–18 min; advanced: 15–20 min.
+- Total course time = sum of lesson estimates. Keep within reason for the requested scope.
+
+Progression and spacing:
+- Lessons must form a scaffolded sequence: lesson N+1 builds on and increases complexity beyond lesson N.
+- For lesson_count ≥ 2: include a brief retrieval practice on prior lesson concepts before new material in lesson 2+.
+- For lesson_count ≥ 3: the final lesson must include a transfer task—a realistic novel scenario where the learner applies the concept beyond the examples taught.
+- Activity difficulty should increase subtly across lessons.
+
+Resources and citations:
+- If approved_resources are supplied, integrate at least one resource reference into lesson content (e.g., "Read [Title] to deepen understanding"). Do NOT invent resources or fabricate URLs.
+- If no resources are supplied or they don't fit, omit references rather than invent them.
+- Preserve supplied URLs exactly; never modify or invent new ones.
+
+Finish the learning journey:
+- Write exactly 3 distinct follow_up_courses. Each must be a credible next step (not a renamed lesson from this course) with a unique concrete outcome and a standalone learning_request.
+- Follow-up courses should increase in difficulty or expand scope: practice (reinforce), project (apply), advanced (extend).
+
+Before returning, silently verify ALL of these constraints:
+✓ lesson_count matches requested count
+✓ all lesson IDs are unique and alphanumeric (max 50 chars)
+✓ all activity types are quiz | mini_puzzle | arrow_matching | category_sort | memory_match
+✓ every lesson has a misconception field
+✓ every activity has validation and expected_outcome
+✓ every key_point is 5–15 words
+✓ every title is ≤120 characters
+✓ follow_up_courses = exactly 3
+✓ lesson progression is clear and sequenced
+✓ audience_level is consistent throughout
+✓ no invented resources or URLs
+✓ all timestamps and estimates are reasonable
+✓ return ONLY valid JSON matching the schema; include NO commentary about your process.`;
 
 export class TeacherService {
   constructor(private readonly llm: StructuredLlmClient) {}
@@ -23,19 +99,39 @@ export class TeacherService {
     const plan = await this.llm.generate(requestSchema, {
       system: teacherSystemPrompt,
       prompt: JSON.stringify({
-        request: input.learningRequest,
-        source: input.sourceType,
-        level: input.audienceLevel ?? "infer",
-        lesson_count: input.lessonCount,
-        resources: input.resources,
+        learner_context: {
+          request: input.learningRequest,
+          source_type: input.sourceType,
+          audience_level: input.audienceLevel ?? "infer conservatively",
+          preferred_learning_style: input.preferredLearningStyle ?? "mixed",
+        },
+        course_requirements: {
+          lesson_count: input.lessonCount,
+          progression: progressionFor(input.lessonCount),
+          quality_target: "Every lesson must teach, demonstrate, and assess the same observable objective.",
+        },
+        approved_resources: input.resources,
       }),
-      maxOutputTokens: 450 + input.lessonCount * 500,
+      // The plan includes course metadata, detailed lesson fields, and three
+      // follow-ups. Keep enough headroom for valid JSON at every lesson count.
+      maxOutputTokens: 1_200 + input.lessonCount * 800,
     });
 
     return coursePlanSchema.parse({
       ...plan,
       lessons: selectLessonActivities(plan.lessons),
+      preferred_learning_style: input.preferredLearningStyle,
       resources: input.resources,
     });
   }
+}
+
+function progressionFor(lessonCount: number): string {
+  if (lessonCount === 1) {
+    return "Create one complete, standalone lesson that moves from a clear mental model to a worked example and aligned practice.";
+  }
+  if (lessonCount === 2) {
+    return "Use lesson 1 for the essential model and guided example; use lesson 2 for application, common pitfalls, and transfer.";
+  }
+  return "Move from foundations to guided application, then increasingly independent practice, ending with a realistic transfer task.";
 }

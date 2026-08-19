@@ -1,4 +1,6 @@
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import { createCourseHandoff } from "../services/course-handoff.service.js";
 import {
   CREATE_COURSE_OPTION_ID,
   isCourseCreationRequest,
@@ -22,8 +24,8 @@ export function registerReplyToDiscussionController(
       return reply.code(400).send({
         error: "invalid_request",
         details: {
-          params: params.success ? undefined : params.error.flatten(),
-          body: input.success ? undefined : input.error.flatten(),
+          params: params.success ? undefined : z.flattenError(params.error),
+          body: input.success ? undefined : z.flattenError(input.error),
         },
       });
     }
@@ -54,19 +56,15 @@ export function registerReplyToDiscussionController(
       || isCourseCreationRequest(resolvedReply.message)
       || hasReachedGenieQuestionLimit(history, config.GENIE_MAX_QUESTIONS)
     ) {
-      const generatedCourse = await courseCreator.createCourseFromDiscussion(
-        input.data.user_id,
-        updatedHistory,
-      );
-      const assistantMessage = await repository.addMessage(discussion.id, {
-        role: "assistant",
-        content: "Your interactive course is ready.",
-      });
+      const handoff = await createCourseHandoff({
+        discussionId: discussion.id,
+        userId: input.data.user_id,
+        history: updatedHistory,
+      }, { courseCreator, repository });
 
       return {
         discussion_id: discussion.id,
-        ai_response: toAiResponse(assistantMessage),
-        ...generatedCourse,
+        ...handoff,
       };
     }
 
@@ -75,6 +73,20 @@ export function registerReplyToDiscussionController(
       resolvedReply.message,
       updatedHistory,
     );
+
+    if (ai.ready_to_create_course) {
+      const handoff = await createCourseHandoff({
+        discussionId: discussion.id,
+        userId: input.data.user_id,
+        history: updatedHistory,
+      }, { courseCreator, repository });
+
+      return {
+        discussion_id: discussion.id,
+        ...handoff,
+      };
+    }
+
     const assistantMessage = await repository.addMessage(discussion.id, {
       role: "assistant",
       content: ai.message,

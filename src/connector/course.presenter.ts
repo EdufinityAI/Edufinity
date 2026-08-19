@@ -8,6 +8,12 @@ export function toCourseResponse(course: Course) {
     title: course.title,
     status: course.status,
     document: course.document,
+    progress: {
+      generated_lessons: course.document.activities.length,
+      total_lessons: course.document.plan.lessons.length,
+      next_lesson_available: course.sourceType === "learning_path"
+        && course.document.activities.length < course.document.plan.lessons.length,
+    },
     created_at: course.createdAt,
     updated_at: course.updatedAt,
   };
