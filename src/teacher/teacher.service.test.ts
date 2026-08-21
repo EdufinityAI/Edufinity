@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { describe, expect, it } from "vitest";
-import type { StructuredLlmClient } from "../llm.js";
+import type { StructuredLlmClient } from "../llm/index.js";
 import { TeacherService } from "./teacher.service.js";
 
 describe("TeacherService", () => {
@@ -22,21 +22,20 @@ describe("TeacherService", () => {
       learningRequest: "Learn TypeScript fundamentals",
       sourceType: "learning_path",
       audienceLevel: "beginner",
-      preferredLearningStyle: "visual",
       lessonCount: 2,
       resources: [{ title: "TypeScript handbook", url: "https://www.typescriptlang.org/docs/" }],
     });
 
-    expect(system).toContain("exactly the requested number of lessons");
+    expect(system).toContain("If course_requirements.lesson_count is numeric, return exactly that many lessons");
     expect(system).toContain("MANDATORY: Identify ONE common misconception");
-    expect(system).toContain("preferred_learning_style as presentation preference");
+    expect(system).toContain("preferred_learning_style as the authoritative course structure");
     expect(system).toContain("silently verify");
-    expect(system).toContain("lesson_count matches requested count");
+    expect(system).toContain("a numeric lesson_count matches exactly");
     expect(JSON.parse(prompt)).toMatchObject({
       learner_context: {
         source_type: "learning_path",
         audience_level: "beginner",
-        preferred_learning_style: "visual",
+        preferred_learning_style: "not specified",
       },
       course_requirements: {
         lesson_count: 2,
@@ -73,19 +72,82 @@ describe("TeacherService", () => {
   it("persists the selected learning style in the validated plan", async () => {
     const llm: StructuredLlmClient = {
       async generate<T>(schema: z.ZodType<T>) {
-        return schema.parse(plan) as T;
+        return schema.parse({ ...plan, lessons: plan.lessons.slice(0, 1) }) as T;
       },
     };
 
     const result = await new TeacherService(llm).createCoursePlan({
       learningRequest: "Learn TypeScript fundamentals",
       sourceType: "learning_request",
-      preferredLearningStyle: "kinesthetic",
-      lessonCount: 2,
+      preferredLearningStyle: "quick",
+      lessonCount: 1,
       resources: [],
     });
 
-    expect(result.preferred_learning_style).toBe("kinesthetic");
+    expect(result.preferred_learning_style).toBe("quick");
+  });
+
+  it("passes the selected course mode explicitly and persists it", async () => {
+    let system = "";
+    let prompt = "";
+    const llm: StructuredLlmClient = {
+      async generate<T>(schema: z.ZodType<T>, input: Parameters<StructuredLlmClient["generate"]>[1]) {
+        system = input.system;
+        prompt = input.prompt;
+        return schema.parse({ ...plan, lessons: plan.lessons.slice(0, 1) }) as T;
+      },
+    };
+
+    const result = await new TeacherService(llm).createCoursePlan({
+      learningRequest: "Learn TypeScript fundamentals",
+      sourceType: "learning_program",
+      preferredLearningStyle: "quick",
+      lessonCount: 1,
+      resources: [],
+    });
+
+    expect(system).toContain("quick: Create exactly 1 very short lesson with short explanations and examples");
+    expect(JSON.parse(prompt)).toMatchObject({
+      learner_context: { preferred_learning_style: "quick" },
+      course_requirements: { lesson_count: 1 },
+    });
+    expect(result.preferred_learning_style).toBe("quick");
+  });
+
+  it("uses the AI-selected lesson count for a deep course", async () => {
+    const outputBudgets: Array<number | undefined> = [];
+    let lessonIndex = 0;
+    const deepLessons = Array.from({ length: 3 }, (_, index) => ({
+      ...plan.lessons[index % plan.lessons.length],
+      id: `deep-lesson-${index + 1}`,
+    }));
+    const llm: StructuredLlmClient = {
+      async generate<T>(schema: z.ZodType<T>, input: Parameters<StructuredLlmClient["generate"]>[1]) {
+        outputBudgets.push(input.maxOutputTokens);
+        if (input.system.includes("Create a concise course blueprint")) {
+          return schema.parse({
+            ...plan,
+            lessons: deepLessons.map(({ id, title, objective }) => ({ id, title, objective })),
+          }) as T;
+        }
+        return schema.parse(deepLessons[lessonIndex++]) as T;
+      },
+    };
+
+    const result = await new TeacherService(llm).createCoursePlan({
+      learningRequest: "Teach me video editing",
+      sourceType: "learning_request",
+      preferredLearningStyle: "deep",
+      resources: [],
+    });
+
+    expect(outputBudgets).toEqual([2_200, 1_800, 1_800, 1_800]);
+    expect(result.lessons).toHaveLength(3);
+    expect(result.lessons.map(({ id }) => id)).toEqual([
+      "deep-lesson-1",
+      "deep-lesson-2",
+      "deep-lesson-3",
+    ]);
   });
 
   it("provides explicit personalization rules for young learners", async () => {

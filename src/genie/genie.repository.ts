@@ -4,7 +4,7 @@ import { Pool } from "pg";
 import { createPostgresPool } from "../db/connection.js";
 import * as schema from "../db/schema.js";
 import { discussionMessages, discussions, type DiscussionRow, type MessageRole, type MessageRow } from "../db/schema.js";
-import type { AiResponse } from "../llm.js";
+import type { AiResponse } from "../llm/index.js";
 
 export type Message = { id: string; role: MessageRole; content: string; options: AiResponse["options"]; selectedOptionId: string | null; createdAt: string };
 export type Discussion = { id: string; userId: string; title: string | null; learningGoal: string | null; createdAt: string; updatedAt: string };
@@ -94,8 +94,35 @@ export class DiscussionRepository {
     await this.db.delete(discussions).where(eq(discussions.userId, userId));
   }
 
-  async healthCheck(): Promise<void> {
-    await this.pool.query("SELECT 1");
+  async healthCheck(): Promise<{ status: "ok" | "error" | "slow"; responseTimeMs: number; message?: string }> {
+    const startTime = Date.now();
+    const slowThresholdMs = 1000; // Consider >1s as slow
+
+    try {
+      await this.pool.query("SELECT 1");
+      const responseTimeMs = Date.now() - startTime;
+      const status = responseTimeMs > slowThresholdMs ? "slow" : "ok";
+      const message = status === "slow" ? `Database responded in ${responseTimeMs}ms (slow)` : undefined;
+      return { status, responseTimeMs, message };
+    } catch (error) {
+      const responseTimeMs = Date.now() - startTime;
+      return {
+        status: "error",
+        responseTimeMs,
+        message: error instanceof Error ? error.message : "Unknown error",
+      };
+    }
+  }
+
+  async warmupDatabase(): Promise<void> {
+    // For serverless databases (e.g., Neon with scale-to-zero), wake up by establishing connections
+    // Create a temporary connection to ensure the database compute is spun up
+    const client = await this.pool.connect();
+    try {
+      await client.query("SELECT 1");
+    } finally {
+      client.release();
+    }
   }
 
   async close(): Promise<void> {

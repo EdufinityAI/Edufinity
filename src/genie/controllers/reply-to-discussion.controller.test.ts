@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
 import type { AppConfig } from "../../config.js";
-import type { AiResponse, LlmClient } from "../../llm.js";
+import type { AiResponse, LlmClient } from "../../llm/index.js";
+import { LEARNING_MODE_QUESTION, learningModeOptions } from "../learning-mode.js";
 
 const discussionId = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
 const config: AppConfig = {
@@ -10,6 +11,8 @@ const config: AppConfig = {
   LLM_MODEL: "test",
   GENIE_MAX_QUESTIONS: 4,
   PORT: 3000,
+  DATABASE_ENABLE_WARMUP: "false",
+  DATABASE_WARMUP_TIMEOUT_MS: 5000,
 };
 const assistantOptions: AiResponse["options"] = [
   { id: "data", label: "Data analysis", value: "Learn Python for data analysis" },
@@ -78,7 +81,7 @@ describe("reply option selection", () => {
     await app.close();
   });
 
-  it("hands the discussion to Teacher when the learner selects create_course", async () => {
+  it("asks for the learning mode when the learner selects create_course", async () => {
     const repository = makeRepository();
     repository.getHistory.mockResolvedValue([{
       id: "assistant-message",
@@ -115,14 +118,16 @@ describe("reply option selection", () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
-      ai_response: { message: "Your interactive course is ready." },
-      course: { id: "course-id", title: "Python Course" },
-      file: { url: "/course-file" },
+      ai_response: {
+        message: LEARNING_MODE_QUESTION,
+        options: [
+          { id: "quick", label: "Quick" },
+          { id: "drill", label: "Drill" },
+          { id: "deep", label: "Deep" },
+        ],
+      },
     });
-    expect(courseCreator.createCourseFromDiscussion).toHaveBeenCalledWith("learner", [
-      { role: "assistant", content: "I have enough context. Would you like the course now?" },
-      { role: "user", content: "Create my interactive course now" },
-    ]);
+    expect(courseCreator.createCourseFromDiscussion).not.toHaveBeenCalled();
     expect(respond).not.toHaveBeenCalled();
     expect(repository.addMessage.mock.calls[0][1]).toMatchObject({
       role: "user",
@@ -131,9 +136,9 @@ describe("reply option selection", () => {
     await app.close();
   });
 
-  it("automatically hands the discussion to Teacher after the maximum Genie questions", async () => {
+  it("uses the final allowed question for the learning mode", async () => {
     const repository = makeRepository();
-    repository.getHistory.mockResolvedValue(Array.from({ length: 4 }, (_, index) => ({
+    repository.getHistory.mockResolvedValue(Array.from({ length: 3 }, (_, index) => ({
       id: `assistant-${index + 1}`,
       role: "assistant",
       content: `Question ${index + 1}?`,
@@ -164,22 +169,17 @@ describe("reply option selection", () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
-      ai_response: { message: "Your interactive course is ready." },
-      course: { id: "automatic-course" },
-      file: { url: "/automatic-course-file" },
+      ai_response: {
+        message: LEARNING_MODE_QUESTION,
+        options: [{ id: "quick" }, { id: "drill" }, { id: "deep" }],
+      },
     });
-    expect(courseCreator.createCourseFromDiscussion).toHaveBeenCalledWith("learner", [
-      { role: "assistant", content: "Question 1?" },
-      { role: "assistant", content: "Question 2?" },
-      { role: "assistant", content: "Question 3?" },
-      { role: "assistant", content: "Question 4?" },
-      { role: "user", content: "I can study thirty minutes every day" },
-    ]);
+    expect(courseCreator.createCourseFromDiscussion).not.toHaveBeenCalled();
     expect(respond).not.toHaveBeenCalled();
     await app.close();
   });
 
-  it("automatically hands the discussion to Teacher when Genie has enough context", async () => {
+  it("asks for the learning mode when Genie has enough context", async () => {
     const repository = makeRepository();
     const respond = vi.fn(async () => ({
       message: "I have enough detail to create your course.",
@@ -211,14 +211,97 @@ describe("reply option selection", () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
-      ai_response: { message: "Your interactive course is ready.", options: [] },
-      course: { id: "ready-course" },
-      file: { url: "/ready-course-file" },
+      ai_response: {
+        message: LEARNING_MODE_QUESTION,
+        options: [{ id: "quick" }, { id: "drill" }, { id: "deep" }],
+      },
+    });
+    expect(courseCreator.createCourseFromDiscussion).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  it("creates the course after the learner selects a learning mode", async () => {
+    const repository = makeRepository();
+    repository.getHistory.mockResolvedValue([{
+      id: "learning-mode-message",
+      role: "assistant",
+      content: LEARNING_MODE_QUESTION,
+      options: [...learningModeOptions],
+      selectedOptionId: null,
+      createdAt: "2026-01-01T00:00:00.000Z",
+    }]);
+    const respond = vi.fn<LlmClient["respond"]>();
+    const courseCreator = {
+      createCourseFromDiscussion: vi.fn(async () => ({
+        course: { id: "quick-course", title: "Quick Python Course" },
+        file: { name: "quick-python-course.html", mime_type: "text/html", url: "/quick-course-file" },
+      })),
+    };
+    const app = createApp(
+      config,
+      repository as never,
+      { respond },
+      courseRepository,
+      courseCreator as never,
+    );
+
+    const response = await app.inject({
+      method: "POST",
+      url: `/v1/discussions/${discussionId}/reply`,
+      payload: { user_id: "learner", option_id: "quick" },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      ai_response: { message: "Your interactive course is ready." },
+      course: { id: "quick-course" },
+      file: { url: "/quick-course-file" },
     });
     expect(courseCreator.createCourseFromDiscussion).toHaveBeenCalledWith("learner", [
-      { role: "assistant", content: "What will you use Python for?" },
-      { role: "user", content: "I am a beginner and want to automate weekly reports with Python" },
+      { role: "assistant", content: LEARNING_MODE_QUESTION },
+      { role: "user", content: learningModeOptions[0].value },
     ]);
+    expect(respond).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  it("keeps the learning-mode prompt as the final question until a mode is selected", async () => {
+    const repository = makeRepository();
+    repository.getHistory.mockResolvedValue([{
+      id: "learning-mode-message",
+      role: "assistant",
+      content: LEARNING_MODE_QUESTION,
+      options: [...learningModeOptions],
+      selectedOptionId: null,
+      createdAt: "2026-01-01T00:00:00.000Z",
+    }]);
+    const respond = vi.fn<LlmClient["respond"]>();
+    const courseCreator = {
+      createCourseFromDiscussion: vi.fn(),
+    };
+    const app = createApp(
+      config,
+      repository as never,
+      { respond },
+      courseRepository,
+      courseCreator as never,
+    );
+
+    const response = await app.inject({
+      method: "POST",
+      url: `/v1/discussions/${discussionId}/reply`,
+      payload: { user_id: "learner", message: "I am not sure yet" },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      ai_response: {
+        message: LEARNING_MODE_QUESTION,
+        options: [{ id: "quick" }, { id: "drill" }, { id: "deep" }],
+      },
+    });
+    expect(respond).not.toHaveBeenCalled();
+    expect(courseCreator.createCourseFromDiscussion).not.toHaveBeenCalled();
     await app.close();
   });
 

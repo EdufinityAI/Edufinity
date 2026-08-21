@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
 import type { AppConfig } from "./config.js";
 import { DiscussionRepository } from "./genie/genie.repository.js";
-import type { LlmClient, StructuredLlmClient } from "./llm.js";
+import type { LlmClient, StructuredLlmClient } from "./llm/index.js";
 import { CourseRepository } from "./teacher/course.repository.js";
 
 const databaseUrl = process.env.INTEGRATION_DATABASE_URL;
@@ -19,6 +19,8 @@ describe("discussion API with Neon", () => {
     LLM_MODEL: "test-model",
     GENIE_MAX_QUESTIONS: 4,
     PORT: 3000,
+    DATABASE_ENABLE_WARMUP: "false",
+    DATABASE_WARMUP_TIMEOUT_MS: 5000,
   };
   const llm: LlmClient & StructuredLlmClient = {
     respond: async (history) => ({
@@ -80,7 +82,11 @@ describe("discussion API with Neon", () => {
   it("serves health, starts a discussion, replies, and lists only the user's discussion", async () => {
     const health = await app.inject({ method: "GET", url: "/health" });
     expect(health.statusCode).toBe(200);
-    expect(health.json()).toEqual({ status: "ok", database: "ok" });
+    expect(health.json()).toMatchObject({
+      status: "ok",
+      database: "ok",
+      responseTimeMs: expect.any(Number),
+    });
 
     const started = await app.inject({
       method: "POST",

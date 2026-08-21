@@ -3,7 +3,7 @@ import {
   OUT_OF_SCOPE_RESPONSE,
   type AiResponse,
   type LlmClient,
-} from "../../llm.js";
+} from "../../llm/index.js";
 
 type ConversationMessage = {
   role: "user" | "assistant";

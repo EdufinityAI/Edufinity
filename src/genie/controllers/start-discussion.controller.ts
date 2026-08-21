@@ -1,13 +1,13 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { createCourseHandoff } from "../services/course-handoff.service.js";
+import { learningModeResponse } from "../learning-mode.js";
 import { respondToLearner, toAiResponse } from "../services/learning-response.service.js";
 import { startDiscussionSchema } from "./discussion.schemas.js";
 import type { DiscussionControllerDependencies } from "./types.js";
 
 export function registerStartDiscussionController(
   app: FastifyInstance,
-  { config, repository, llm, courseCreator }: DiscussionControllerDependencies,
+  { config, repository, llm }: DiscussionControllerDependencies,
 ) {
   app.post("/v1/discussions/start_discussion", async (request, reply) => {
     const input = startDiscussionSchema.safeParse(request.body);
@@ -28,16 +28,15 @@ export function registerStartDiscussionController(
     ]);
 
     if (ai.ready_to_create_course) {
-      const handoff = await createCourseHandoff({
-        discussionId: discussion.id,
-        userId: input.data.user_id,
-        history: [{ role: "user", content: learnerMessage.content }],
-      }, { courseCreator, repository });
-
-      return reply.code(201).send({
-        discussion,
-        ...handoff,
+      const learningMode = learningModeResponse();
+      const assistantMessage = await repository.addMessage(discussion.id, {
+        role: "assistant",
+        content: learningMode.message,
+        options: learningMode.options,
+        provider: config.LLM_PROVIDER,
+        model: config.LLM_MODEL,
       });
+      return reply.code(201).send({ discussion, ai_response: toAiResponse(assistantMessage) });
     }
 
     const assistantMessage = await repository.addMessage(discussion.id, {

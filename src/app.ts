@@ -8,8 +8,7 @@ import { ExplicatorService } from "./explicator/explicator.service.js";
 import { DiscussionRepository } from "./genie/genie.repository.js";
 import { registerGenieControllers } from "./genie/index.js";
 import { registerHealthController } from "./health.controller.js";
-import type { LlmClient, StructuredLlmClient } from "./llm.js";
-import { LlmRateLimitError } from "./llm.error.js";
+import { LlmRateLimitError, type LlmClient, type StructuredLlmClient } from "./llm/index.js";
 import { CourseFileRenderer } from "./teacher/course-file.renderer.js";
 import { CourseRepository } from "./teacher/course.repository.js";
 import { TeacherService } from "./teacher/teacher.service.js";
@@ -44,7 +43,12 @@ export function createApp(
   );
   const courseCreator = courseBridge ?? new GenieTeacherBridge(courseConnector);
 
-  registerHealthController(app, repository);
+  registerHealthController(
+    app,
+    repository,
+    config.DATABASE_ENABLE_WARMUP === "true",
+    config.DATABASE_WARMUP_TIMEOUT_MS,
+  );
   registerGenieControllers(app, { config, repository, llm, courseCreator });
   registerCourseController(
     app,

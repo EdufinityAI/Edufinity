@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LlmClient } from "../../llm.js";
+import type { LlmClient } from "../../llm/index.js";
 import { CREATE_COURSE_OPTION_ID, respondToLearner } from "./learning-response.service.js";
 
 describe("Genie course handoff option", () => {

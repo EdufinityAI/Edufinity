@@ -12,6 +12,8 @@ const configSchema = z.object({
   LLM_BASE_URL: z.url().optional(),
   GENIE_MAX_QUESTIONS: z.coerce.number().int().min(1).max(10).default(4),
   PORT: z.coerce.number().int().positive().default(3000),
+  DATABASE_ENABLE_WARMUP: z.enum(["true", "false"]).default("true"),
+  DATABASE_WARMUP_TIMEOUT_MS: z.coerce.number().int().min(1000).default(5000),
 });
 
 export type AppConfig = z.infer<typeof configSchema>;

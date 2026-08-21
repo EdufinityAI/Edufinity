@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { StructuredLlmClient } from "../llm.js";
+import type { StructuredLlmClient } from "../llm/index.js";
 import type { Course } from "../teacher/course.repository.js";
 
 export const explicationSchema = z.object({

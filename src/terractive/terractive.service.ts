@@ -1,8 +1,16 @@
-import type { StructuredLlmClient } from "../llm.js";
+import type { StructuredLlmClient } from "../llm/index.js";
 import type { LessonPlan } from "../teacher/course.schema.js";
 import { getTerractiveActivitySchema, type TerractiveActivity } from "./terractive.schema.js";
 
-const terractiveSystemPrompt = `Create one compact learning game using requested type and exact id. Test objective directly; clear feedback, no tricks, short IDs. Quiz: exactly 3 short questions, at most 4 options. Text under 120 characters. Return complete config object; never JSON-encode config or invent references.`;
+const terractiveSystemPrompt = `Create one compact learning game using the requested type and exact lesson id. Test the objective directly; use clear feedback, no tricks, and short IDs. Return a complete config object; never JSON-encode config or invent references.
+
+Honor these exact engine limits:
+- quiz: exactly 3 short questions and at most 4 options per question
+- mini_puzzle: 3-5 items with positions covering 1 through the item count
+- arrow_matching: 3-4 left items, 3-4 right items, and one valid pair for every left item
+- category_sort: 2-3 categories and 4-10 items, all referencing a category
+- memory_match: 3-5 pairs
+Keep text under 120 characters. If the lesson brief asks for more items than the engine permits, use the maximum permitted and make the displayed instruction state the actual item count.`;
 
 export class TerractiveService {
   constructor(private readonly llm: StructuredLlmClient) {}

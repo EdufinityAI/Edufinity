@@ -8,6 +8,7 @@ describe("Teacher course schema", () => {
       mission: "Automate a repetitive task.",
       summary: "Learn and practise one loop pattern.",
       audience_level: "beginner",
+      preferred_learning_style: "deep",
       estimated_minutes: 15,
       learning_objectives: ["Write a basic loop."],
       lessons: [{
@@ -32,6 +33,7 @@ describe("Teacher course schema", () => {
     });
 
     expect(result.success).toBe(true);
+    expect(result.data?.preferred_learning_style).toBe("deep");
   });
 
   it("accepts detailed activity instructions produced by the teacher model", () => {
@@ -59,6 +61,73 @@ describe("Teacher course schema", () => {
           validation: "Answer 4 out of 5 scenario questions correctly.",
         },
       }],
+      follow_up_courses: followUpCourses,
+      resources: [],
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts a detailed misconception paragraph", () => {
+    const detailedMisconception = "A".repeat(800);
+    const result = coursePlanSchema.safeParse({
+      title: "Python Loops",
+      mission: "Automate a repetitive task.",
+      summary: "Learn and practise one loop pattern.",
+      audience_level: "beginner",
+      estimated_minutes: 15,
+      learning_objectives: ["Write a basic loop."],
+      lessons: [{
+        id: "loops_activity",
+        title: "Loop Basics",
+        objective: "Write a loop.",
+        explanation: "A loop repeats a block for each item.",
+        key_points: ["It visits each item.", "The body is indented.", "Loop condition controls iteration."],
+        example: "for item in items: print(item)",
+        misconception: detailedMisconception,
+        estimated_minutes: 12,
+        activity: {
+          type: "quiz",
+          learning_goal: "Recognize loop structure.",
+          instruction: "Answer the questions.",
+          expected_outcome: "Identify the correct loop type for a scenario.",
+          validation: "Score at least 75%.",
+        },
+      }],
+      follow_up_courses: followUpCourses,
+      resources: [],
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("allows deep-course key points to exceed UI-sized copy limits", () => {
+    const detailedKeyPoint = "A".repeat(300);
+    const lesson = {
+      id: "audio_sync",
+      title: "Audio Sync",
+      objective: "Synchronize dialogue with video.",
+      explanation: "Audio and video are independent layers that must be aligned.",
+      key_points: [detailedKeyPoint, "Use waveform peaks as reference points.", "Verify timing frame by frame."],
+      example: "Align a clap waveform with the frame where the hands meet.",
+      misconception: "Listening once is enough to verify synchronization.",
+      estimated_minutes: 15,
+      activity: {
+        type: "arrow_matching",
+        learning_goal: "Match audio peaks to visible events.",
+        instruction: "Connect each waveform peak to its matching visual event.",
+        expected_outcome: "Every event is synchronized.",
+        validation: "All matches are within one frame.",
+      },
+    };
+    const result = coursePlanSchema.safeParse({
+      title: "Video Editing",
+      mission: "Produce a clean first edit.",
+      summary: "Build a complete edit from raw footage.",
+      audience_level: "beginner",
+      estimated_minutes: 75,
+      learning_objectives: ["Synchronize audio and video."],
+      lessons: [lesson],
       follow_up_courses: followUpCourses,
       resources: [],
     });

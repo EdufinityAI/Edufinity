@@ -1,6 +1,7 @@
 import { CourseFileRenderer } from "../teacher/course-file.renderer.js";
 import type { Course, CourseRepository } from "../teacher/course.repository.js";
 import { TeacherService } from "../teacher/teacher.service.js";
+import { fixedLessonCountForLearningStyle } from "../teacher/preferred-learning-style.js";
 import { TerractiveService } from "../terractive/terractive.service.js";
 import { TerractiveTemplateRenderer } from "../terractive/template.renderer.js";
 import type { CourseDocument, CreateCourseRequest } from "./course.schema.js";
@@ -15,18 +16,18 @@ export class LearningConnector {
   ) {}
 
   async createCourse(input: CreateCourseRequest): Promise<Course> {
+    const lessonCount = input.preferred_learning_style
+      ? fixedLessonCountForLearningStyle(input.preferred_learning_style)
+      : input.lesson_count ?? 1;
     const plan = await this.teacher.createCoursePlan({
       learningRequest: input.learning_request,
       sourceType: input.source_type,
       audienceLevel: input.audience_level,
       preferredLearningStyle: input.preferred_learning_style,
-      lessonCount: input.lesson_count,
+      lessonCount,
       resources: input.resources,
     });
-    const lessonsToGenerate = input.source_type === "learning_path" && plan.lessons.length > 1
-      ? plan.lessons.slice(0, 1)
-      : plan.lessons;
-    const activities = await this.terractive.createActivities(lessonsToGenerate);
+    const activities = await this.terractive.createActivities(plan.lessons);
     const htmlContent = await this.renderDocument(this.planForGeneratedLessons(plan, activities), activities);
     const document: CourseDocument = { schemaVersion: 1, plan, activities };
 
@@ -71,7 +72,6 @@ export class LearningConnector {
       source_type: "learning_request",
       audience_level: recommendation.level,
       preferred_learning_style: course.document.plan.preferred_learning_style,
-      lesson_count: 1,
       resources: [],
     });
   }

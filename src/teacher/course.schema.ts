@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { preferredLearningStyleSchema } from "./preferred-learning-style.js";
 
 export const activityTypeSchema = z.enum([
   "quiz",
@@ -8,13 +9,7 @@ export const activityTypeSchema = z.enum([
   "memory_match",
 ]);
 
-export const preferredLearningStyleSchema = z.enum([
-  "visual",
-  "auditory",
-  "reading_writing",
-  "kinesthetic",
-  "mixed",
-]);
+export { preferredLearningStyleSchema };
 
 export const youngLearnerProfileSchema = z.object({
   is_child: z.literal(true),
@@ -27,19 +22,21 @@ export const lessonPlanSchema = z.object({
   id: z.string().regex(/^[A-Za-z0-9_-]{1,50}$/),
   title: z.string().min(1).max(120),
   objective: z.string().min(1).max(240),
-  explanation: z.string().min(1).max(1_500),
-  key_points: z.array(z.string().min(1).max(200)).min(3).max(5),
-  example: z.string().min(1).max(900),
-  misconception: z.string().min(1).max(600).optional(),
+  explanation: z.string().min(1).max(2_500),
+  key_points: z.array(z.string().min(1).max(500)).min(3).max(5),
+  example: z.string().min(1).max(1_500),
+  // A detailed misconception can naturally take a short paragraph. Keep a
+  // generous safety bound so valid model output is not turned into a 500.
+  misconception: z.string().min(1).max(1_200).optional(),
   estimated_minutes: z.number().int().min(5).max(120).optional(),
   activity: z.object({
     type: activityTypeSchema,
-    learning_goal: z.string().min(1).max(300),
+    learning_goal: z.string().min(1).max(500),
     // Model-generated instructions can naturally exceed a short UI-sized limit.
     // Keep a safety bound without rejecting an otherwise valid course.
-    instruction: z.string().min(1).max(1_000),
-    expected_outcome: z.string().min(1).max(500).optional(),
-    validation: z.string().min(1).max(700).optional(),
+    instruction: z.string().min(1).max(2_000),
+    expected_outcome: z.string().min(1).max(1_000).optional(),
+    validation: z.string().min(1).max(1_500).optional(),
   }),
 });
 

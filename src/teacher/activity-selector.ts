@@ -1,4 +1,5 @@
 import type { ActivityType, LessonPlan } from "./course.schema.js";
+import type { PreferredLearningStyle } from "./preferred-learning-style.js";
 
 const activityTypes: ActivityType[] = [
   "quiz",
@@ -16,14 +17,28 @@ const signals: Record<ActivityType, RegExp> = {
   memory_match: /\b(term|vocab|definition|concept|syntax|meaning|formula)\w*\b/gi,
 };
 
-export function selectLessonActivities(lessons: LessonPlan[]): LessonPlan[] {
+export function selectLessonActivities(
+  lessons: LessonPlan[],
+  preferredLearningStyle?: PreferredLearningStyle,
+): LessonPlan[] {
   const used = new Set<ActivityType>();
 
-  return lessons.map((lesson) => {
+  return lessons.map((lesson, index) => {
     const rankedTypes = rankTypes(lesson);
-    const type = lessons.length > 1
-      ? rankedTypes.find((candidate) => !used.has(candidate)) ?? rankedTypes[0]
-      : rankedTypes[0];
+    const requiresDeepQuiz = preferredLearningStyle === "deep"
+      && (lessons.length === 1
+        ? index === 0
+        : index === Math.min(1, lessons.length - 1) || index === lessons.length - 1);
+    const requiresDrillQuiz = preferredLearningStyle === "drill"
+      && index === lessons.length - 1;
+    const candidates = preferredLearningStyle === "deep" && index === 0
+      ? rankedTypes.filter((candidate) => candidate !== "quiz")
+      : rankedTypes;
+    const type = requiresDeepQuiz || requiresDrillQuiz
+      ? "quiz"
+      : lessons.length > 1
+        ? candidates.find((candidate) => !used.has(candidate)) ?? candidates[0]
+        : candidates[0];
     used.add(type);
 
     if (type === lesson.activity.type) return lesson;

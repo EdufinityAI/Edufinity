@@ -64,6 +64,35 @@ export class CourseRepository {
     await this.db.delete(courses).where(eq(courses.userId, userId));
   }
 
+  async healthCheck(): Promise<{ status: "ok" | "error" | "slow"; responseTimeMs: number; message?: string }> {
+    const startTime = Date.now();
+    const slowThresholdMs = 1000;
+
+    try {
+      await this.pool.query("SELECT 1");
+      const responseTimeMs = Date.now() - startTime;
+      const status = responseTimeMs > slowThresholdMs ? "slow" : "ok";
+      const message = status === "slow" ? `Database responded in ${responseTimeMs}ms (slow)` : undefined;
+      return { status, responseTimeMs, message };
+    } catch (error) {
+      const responseTimeMs = Date.now() - startTime;
+      return {
+        status: "error",
+        responseTimeMs,
+        message: error instanceof Error ? error.message : "Unknown error",
+      };
+    }
+  }
+
+  async warmupDatabase(): Promise<void> {
+    const client = await this.pool.connect();
+    try {
+      await client.query("SELECT 1");
+    } finally {
+      client.release();
+    }
+  }
+
   async close(): Promise<void> {
     await this.pool.end();
   }

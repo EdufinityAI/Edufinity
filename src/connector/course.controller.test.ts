@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app.js";
 import type { AppConfig } from "../config.js";
-import type { StructuredLlmClient } from "../llm.js";
+import type { StructuredLlmClient } from "../llm/index.js";
 
 const config: AppConfig = {
   DATABASE_URL: "https://example.com",
@@ -10,6 +10,8 @@ const config: AppConfig = {
   LLM_MODEL: "test",
   GENIE_MAX_QUESTIONS: 4,
   PORT: 3000,
+  DATABASE_ENABLE_WARMUP: "false",
+  DATABASE_WARMUP_TIMEOUT_MS: 5000,
 };
 
 const coursePlan = {
@@ -207,7 +209,6 @@ describe("course connector API", () => {
         user_id: "learner",
         learning_request: "I want to use Python loops for school tasks",
         source_type: "learning_path",
-        preferred_learning_style: "visual",
         lesson_count: 2,
       },
     });
@@ -218,28 +219,8 @@ describe("course connector API", () => {
         title: "Python Loops in Practice",
         document: {
           schemaVersion: 1,
-          plan: { preferred_learning_style: "visual" },
-          activities: [{ type: "quiz" }],
+          activities: [{ type: "quiz" }, { type: "memory_match" }],
         },
-        progress: {
-          generated_lessons: 1,
-          total_lessons: 2,
-          next_lesson_available: true,
-          follow_up_available: false,
-        },
-      },
-      file: { name: "python-loops-in-practice.html", mime_type: "text/html" },
-    });
-
-    const nextLesson = await app.inject({
-      method: "POST",
-      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
-      payload: { user_id: "learner" },
-    });
-    expect(nextLesson.statusCode).toBe(200);
-    expect(nextLesson.json()).toMatchObject({
-      lesson: { index: 2, total: 2, id: "loop-practice" },
-      course: {
         progress: {
           generated_lessons: 2,
           total_lessons: 2,
@@ -247,6 +228,7 @@ describe("course connector API", () => {
           follow_up_available: true,
         },
       },
+      file: { name: "python-loops-in-practice.html", mime_type: "text/html" },
     });
 
     const followUpChoices = await app.inject({
@@ -276,6 +258,8 @@ describe("course connector API", () => {
     expect(downloaded.headers["content-type"]).toContain("text/html");
     expect(downloaded.headers["content-disposition"]).toContain("inline");
     expect(downloaded.body).toContain("Python Loops in Practice");
+    expect(downloaded.body).toContain("Recall Loop Syntax");
+    expect(downloaded.body).toContain("Practice Loop Control");
     expect(downloaded.body).toContain("srcdoc=");
     expect(downloaded.body).toContain("QUIZ_CONFIG");
     expect(downloaded.body).toContain("Continue learning");
