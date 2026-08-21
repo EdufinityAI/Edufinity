@@ -337,7 +337,7 @@ describe("course connector API", () => {
       learningRequest: "Teach me Python while loops with safe stopping conditions.",
     }));
 
-    expect(outputBudgets).toEqual([2800, 800, 550, 450, 2000, 800]);
+    expect(outputBudgets).toEqual([2800, 1500, 800, 450, 2000, 1500]);
     await app.close();
   });
 });

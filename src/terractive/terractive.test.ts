@@ -105,7 +105,7 @@ describe("Terractive contracts", () => {
     expect(prompt).not.toContain("example");
     expect(system).toContain("exactly 3 short questions");
     expect(system).toContain("category_sort: 2-3 categories and 4-10 items");
-    expect(maxOutputTokens).toBe(800);
+    expect(maxOutputTokens).toBe(1_500);
   });
 
   it("accepts a ten-item category sort for a deep lesson", () => {

@@ -2,7 +2,7 @@ import type { StructuredLlmClient } from "../llm/index.js";
 import type { LessonPlan } from "../teacher/course.schema.js";
 import { getTerractiveActivitySchema, type TerractiveActivity } from "./terractive.schema.js";
 
-const terractiveSystemPrompt = `Create one compact learning game using the requested type and exact lesson id. Test the objective directly; use clear feedback, no tricks, and short IDs. Return a complete config object; never JSON-encode config or invent references.
+const terractiveSystemPrompt = `Create one compact learning game using the requested type and exact lesson id. Test the objective directly; use clear feedback, no tricks, and short IDs. Return a complete config object; never JSON-encode config or invent references. Keep every question, option, and explanation concise so the entire JSON object is complete.
 
 Honor these exact engine limits:
 - quiz: exactly 3 short questions and at most 4 options per question
@@ -26,7 +26,10 @@ export class TerractiveService {
           points: lesson.key_points.slice(0, 3),
           activity: lesson.activity,
         }),
-        maxOutputTokens: lesson.activity.type === "quiz" ? 800 : 550,
+        // Three questions with options, correctness flags, and explanations
+        // regularly exceed 800 tokens. Truncation produces invalid JSON and
+        // must not turn an otherwise valid follow-up course into a 500.
+        maxOutputTokens: lesson.activity.type === "quiz" ? 1_500 : 800,
       });
       if (activity.lesson_id !== lesson.id) {
         throw new Error(`Terractive returned activity for ${activity.lesson_id}; expected ${lesson.id}`);
