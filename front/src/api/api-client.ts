@@ -104,7 +104,7 @@ function toErrorPayload(payload: unknown): ErrorPayload {
 function messageForStatus(status: number): string {
   if (status === 401) return "Your session has expired. Please sign in again.";
   if (status === 403) return "You do not have access to this resource.";
-  if (status === 404) return "The requested learning session was not found.";
+  if (status === 404) return "The requested resource was not found.";
   if (status === 429) return "Edufinity is busy right now. Please try again shortly.";
   return "Edufinity could not complete that request.";
 }

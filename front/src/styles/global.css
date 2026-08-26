@@ -1,10 +1,24 @@
 @import "tailwindcss";
-@import "./theme.css";
 
-@plugin "tailwindcss-animate";
-@plugin "tailwindcss-react-aria-components";
+@theme {
+  --font-body: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-@custom-variant focus-visible (&:is([data-focus-visible], :focus-visible));
+  --text-display-sm: 1.875rem;
+  --text-display-sm--line-height: 2.375rem;
+  --text-display-md: 2.25rem;
+  --text-display-md--line-height: 2.75rem;
+
+  --color-brand-100: #f4ebff;
+  --color-brand-600: #7f56d9;
+  --color-brand-700: #6941c6;
+
+  --color-gray-25: #fcfcfd;
+  --color-gray-200: #e4e7ec;
+  --color-gray-500: #667085;
+  --color-gray-900: #101828;
+
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 5%);
+}
 
 @layer base {
   * {
@@ -16,7 +30,6 @@
     background: var(--color-gray-25);
     font-family: var(--font-body);
     color: var(--color-gray-900);
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -25,36 +38,5 @@
     min-width: 320px;
     min-height: 100vh;
     margin: 0;
-  }
-
-  button,
-  textarea,
-  input {
-    font: inherit;
-  }
-
-  button,
-  a {
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  ::selection {
-    background: var(--color-brand-200);
-    color: var(--color-brand-900);
-  }
-}
-
-@layer utilities {
-  .page-grid {
-    background-image:
-      linear-gradient(to right, rgb(105 65 198 / 4%) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(105 65 198 / 4%) 1px, transparent 1px);
-    background-size: 32px 32px;
-    mask-image: linear-gradient(to bottom, black 0%, transparent 78%);
-  }
-
-  .scrollbar-subtle {
-    scrollbar-color: var(--color-gray-300) transparent;
-    scrollbar-width: thin;
   }
 }

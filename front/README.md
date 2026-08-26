@@ -1,6 +1,6 @@
 # Edufinity web
 
-React and TypeScript frontend for Edufinity, built on the open-source Untitled UI foundation.
+Frontend foundation for Edufinity using React, TypeScript, Vite, and Untitled UI conventions.
 
 ## Start locally
 
@@ -11,23 +11,24 @@ npm run dev
 
 The Vite development server runs on `http://localhost:5173` and proxies `/api` to the backend at `http://localhost:3000`.
 
-Copy `.env.example` to `.env.local`, then add the publishable key from your Clerk dashboard:
+Copy `.env.example` to `.env.local` when local URL overrides are needed:
 
 ```env
-VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
+VITE_API_BASE_URL=/api
+VITE_BACKEND_URL=http://localhost:3000
 ```
-
-The key is safe to expose to the browser; never add a Clerk secret key to Vite environment variables. Clerk hosts the authentication APIs, so the sign-in and sign-up views do not require Edufinity backend endpoints. The app protects the learning workspace with Clerk's browser session and sends signed-out users to `/sign-in`.
 
 ## Architecture
 
+- `src/app/` contains application and service composition.
 - `src/api/` owns HTTP transport, errors, and runtime response validation.
-- `src/services/` exposes backend use cases to the application.
-- `src/auth/` owns Clerk views, branded authentication layout, and the existing backend token abstraction.
-- `src/features/` contains feature state and orchestration.
-- `src/components/` contains reusable Untitled UI-based primitives and app components.
+- `src/services/` exposes typed backend use cases to future features.
+- `src/config/` centralizes environment configuration.
+- `src/auth/` contains the token-provider boundary used by the API client.
+- `src/components/` contains the minimal Untitled UI-based application shell.
+- `src/styles/` contains shared Untitled UI design tokens and global styles.
 
-Clerk manages frontend identity, session refresh, and expiration. The backend does not expose authentication endpoints yet; when protected backend APIs are introduced, they must verify Clerk session tokens server-side. Client-side route protection improves the experience but is not an authorization boundary.
+The initial screen intentionally renders only the Edufinity brand shell and `Hello from Edufinity`. Feature UI should be added in isolated feature and component directories when requirements are defined.
 
 ## Quality checks
 
