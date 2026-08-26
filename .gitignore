@@ -8,4 +8,4 @@ dist/
 .neon-e2e.env
 drizzle/
 db/migrations/
-postman/*.html
+back/postman/*.html
