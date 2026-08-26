@@ -1,4 +1,6 @@
 import { CheckCircle, WifiOff } from "@untitledui/icons";
+import { UserButton } from "@clerk/react";
+import { clerkAppearance } from "@/auth/clerk-appearance";
 import { EdufinityLogo } from "@/components/branding/edufinity-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,7 @@ export function AppHeader({ health, onNewJourney }: { health: BackendHealth; onN
             <span className="sm:hidden">{health === "online" ? "Online" : health === "offline" ? "Offline" : "Wait"}</span>
           </Badge>
           <Button color="secondary" size="sm" onPress={onNewJourney}>New journey</Button>
+          <UserButton appearance={clerkAppearance} />
         </div>
       </div>
     </header>

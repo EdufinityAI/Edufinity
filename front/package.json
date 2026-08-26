@@ -11,11 +11,13 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@clerk/react": "^6.14.7",
     "@tailwindcss/vite": "^4.2.2",
     "@untitledui/icons": "^0.0.22",
     "react": "^19.2.4",
     "react-aria-components": "^1.16.0",
     "react-dom": "^19.2.4",
+    "react-router": "^8.3.0",
     "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.2.2",
     "tailwindcss-animate": "^1.0.7",
