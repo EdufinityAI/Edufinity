@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiResponseSchema } from "./llm.js";
+import { aiResponseSchema } from "./response.js";
 
 describe("AI response schema", () => {
   it("accepts the four options allowed by the Genie prompt", () => {

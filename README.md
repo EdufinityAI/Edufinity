@@ -25,7 +25,7 @@ Application persistence is defined with Drizzle in `src/db/schema.ts`; repositor
 
 `LLM_PROVIDER` can be `openai`, `anthropic`, `google`, or `openai-compatible`. The compatible option accepts `LLM_API_KEY` and an optional `LLM_BASE_URL`, which makes the API usable with OpenAI-compatible gateways and providers without changing routes or persistence.
 
-`GENIE_MAX_QUESTIONS` controls how many guided questions Genie asks before it automatically creates the interactive course. It defaults to `4`; set it to `3` for a shorter discovery flow.
+`GENIE_MAX_QUESTIONS` controls the guided discovery length. Genie reserves the final discovery step for the required learning-mode question and creates the interactive course after that selection. It defaults to `4`; set it to `3` for a shorter discovery flow.
 
 ## Example
 
@@ -52,7 +52,20 @@ The response contains an `ai_response.options` array when a guided choice is use
 
 ## API contract
 
-`POST /v1/discussions/start_discussion` accepts `{ user_id, message }` and returns the new discussion plus an AI response. If that first message already provides a concrete learning goal and enough context to choose a sensible scope and starting level, Genie creates the course immediately and includes `course` and `file` in the same response.
+`POST /v1/discussions/start_discussion` accepts `{ user_id, message }` and returns the new discussion plus an AI response. Genie asks only questions that materially clarify the learner's goal. Once it has enough detail, it always asks one final deterministic question before creating the course:
+
+```json
+{
+  "message": "# **How do you like to learn?**\n\n- `quick`: Short explanations + examples, everything in one lesson, optional quiz and deeper follow-ups.\n- `drill`: Practice and quick challenges, one or several lessons generated together, with examples and interactive quizzes.\n- `deep`: Guided deep dive, comprehensive and structured, detailed without becoming boring.",
+  "options": [
+    { "id": "quick", "label": "Quick", "value": "quick: Short explanations + examples, everything in one lesson, optional quiz and deeper follow-ups." },
+    { "id": "drill", "label": "Drill", "value": "drill: Practice and quick challenges, one or several lessons generated together, with examples and interactive quizzes." },
+    { "id": "deep", "label": "Deep", "value": "deep: Guided deep dive, comprehensive and structured, detailed without becoming boring." }
+  ]
+}
+```
+
+This is always Genie's final question before course creation. Selecting `quick`, `drill`, or `deep` triggers course creation. Quick produces one concise, example-first lesson; Drill produces three practice-heavy lessons with quick challenges; Deep produces five detailed, guided lessons with varied practice and multiple quizzes.
 
 `POST /v1/discussions/:discussionId/reply` accepts either `{ user_id, message }` for custom text or `{ user_id, option_id }` for a guided selection. An option ID is resolved against the latest assistant message and its value is sent to the model. Invalid or stale IDs return `400 invalid_option_id`. The selected ID is stored on the user message for analytics. A discussion is always read and written through its `user_id`; this is deliberately ready for authentication to replace the caller-provided ID later.
 
@@ -70,8 +83,7 @@ curl -X POST http://localhost:3000/v1/courses \
     "learning_request": "Teach me Python loops for automating school tasks",
     "source_type": "learning_request",
     "audience_level": "beginner",
-    "preferred_learning_style": "visual",
-    "lesson_count": 2,
+    "preferred_learning_style": "drill",
     "resources": [
       {
         "title": "Python tutorial: More Control Flow Tools",
@@ -81,9 +93,9 @@ curl -X POST http://localhost:3000/v1/courses \
   }'
 ```
 
-The response includes the versioned course document and a `file.url`. Open that URL to view the interactive HTML course. Every course ends with three generated follow-up course recommendations. Pass trusted HTTP/HTTPS links in `resources` when available; Teacher preserves those links and never invents citations. `source_type` accepts `learning_request`, `learning_path`, or `learning_program`; `lesson_count` accepts 1–5. `preferred_learning_style` is optional and accepts `visual`, `auditory`, `reading_writing`, `kinesthetic`, or `mixed`. The selected value is stored in the course plan and guides presentation without overriding the lesson objective.
+The response includes the versioned course document and a `file.url`. Open that URL to view the interactive HTML course. Every course ends with three generated follow-up course recommendations. Pass trusted HTTP/HTTPS links in `resources` when available; Teacher preserves those links and never invents citations. `source_type` accepts `learning_request`, `learning_path`, or `learning_program`; optional `lesson_count` accepts 1–5 when no learning style is supplied. `preferred_learning_style` accepts `quick`, `drill`, or `deep`: Quick is one lesson, while Teacher chooses the necessary 1–5 lesson count for Drill and Deep from the requested outcome.
 
-Multi-lesson `learning_path` courses generate their first lesson initially. Generate and persist the next lesson when the learner is ready:
+Multi-lesson courses generate and render every planned lesson in the initial course file. After completing the course, use the next-lesson endpoint to retrieve the generated follow-up choices:
 
 ```bash
 curl -X POST http://localhost:3000/v1/courses/<course_id>/next-lesson \
@@ -91,7 +103,17 @@ curl -X POST http://localhost:3000/v1/courses/<course_id>/next-lesson \
   -d '{"user_id":"user_123"}'
 ```
 
-The response includes the newly available lesson, updated course progress, and refreshed course file URL. Once every planned lesson is available, the endpoint returns `409 next_lesson_not_available`.
+The response returns `200` with `action: "follow_up_selection_required"` and the three generated `follow_up_options`. Each option includes a 1-based `index` and its standalone `learning_request`.
+
+Choose one option to create the next course from that exact follow-up request:
+
+```bash
+curl -X POST http://localhost:3000/v1/courses/<course_id>/next-lesson \
+  -H "content-type: application/json" \
+  -d '{"user_id":"user_123","follow_up_index":1}'
+```
+
+The selection response returns `201` with `action: "follow_up_course_created"`, the selected recommendation, the new one-lesson course, and its HTML file URL. The learner's level and preferred learning style carry into the new course.
 
 ### Re-explain selected course text
 
@@ -111,7 +133,7 @@ The selected text is limited to 1,000 characters. Edufinity verifies course owne
 
 ### Create a course from Genie
 
-Every in-scope Genie response includes a `create_course` option. Send that option to the normal reply endpoint when the learner is ready:
+Every in-scope Genie response includes a `create_course` option. Send that option to the normal reply endpoint when the learner wants to stop open-ended discovery:
 
 ```json
 {
@@ -120,9 +142,9 @@ Every in-scope Genie response includes a `create_course` option. Send that optio
 }
 ```
 
-The connector passes the full discussion history to Teacher, Terractive generates the lesson activity, and the reply returns `ai_response`, `course`, and `file` together. Typing a request such as `Create the course now` triggers the same handoff.
+The reply then asks the required `quick` / `drill` / `deep` learning-mode question. Selecting a mode passes the full discussion history to Teacher, Terractive generates the lesson activities, and the response returns `ai_response`, `course`, and `file` together. Typing a request such as `Create the course now` follows the same final-choice flow.
 
-Genie also triggers the handoff as soon as it determines that the goal, scope, and starting level are sufficiently clear. Optional preferences such as available time or learning style do not prolong discovery when a conservative assumption is safe. When the configured `GENIE_MAX_QUESTIONS` is reached, the learner's next reply still triggers the handoff as a deterministic fallback, so Genie never asks another discovery question beyond the limit.
+As soon as Genie determines that the goal, scope, and starting level are sufficiently clear, it stops open-ended discovery and asks the fixed learning-mode question. Explicit course-creation requests and the `GENIE_MAX_QUESTIONS` fallback also lead to this final choice instead of skipping it. Course generation begins immediately after the learner selects a mode.
 
 ## Architecture
 

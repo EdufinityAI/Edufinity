@@ -92,7 +92,9 @@ export const categorySortConfigSchema = z.object({
   instruction: text,
   settings: z.object({ ...scoreSettings, shuffleItems: z.boolean().default(true) }).default({ passingScore: 0.7, allowRetry: true, shuffleItems: true }),
   categories: z.array(nodeSchema).min(2).max(3),
-  items: z.array(z.object({ id, text, category: id })).min(4).max(6),
+  // Deep lessons can benefit from a larger classification set, and the
+  // renderer lays these items out dynamically.
+  items: z.array(z.object({ id, text, category: id })).min(4).max(10),
 }).superRefine((config, context) => {
   const categoryIds = new Set(config.categories.map(({ id }) => id));
   if (config.items.some((item) => !categoryIds.has(item.category))) {

@@ -7,3 +7,5 @@ variables:
   discussion_id: ""
   course_id: ""
   course_file_url: ""
+  follow_up_course_id: ""
+  follow_up_course_file_url: ""

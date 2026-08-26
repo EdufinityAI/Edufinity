@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LlmRateLimitError, normalizeLlmError } from "./llm.error.js";
+import { LlmRateLimitError, normalizeLlmError } from "./error.js";
 
 describe("normalizeLlmError", () => {
   it("recognizes a provider 429 nested inside an AI SDK retry error", () => {

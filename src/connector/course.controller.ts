@@ -54,7 +54,33 @@ export function registerCourseController(
     if (!course) return reply.code(404).send({ error: "course_not_found" });
 
     const updatedCourse = await connector.generateNextLesson(course);
-    if (!updatedCourse) return reply.code(409).send({ error: "next_lesson_not_available" });
+    if (!updatedCourse) {
+      const followUpOptions = course.document.plan.follow_up_courses.map((option, index) => ({
+        index: index + 1,
+        ...option,
+      }));
+
+      if (input.data.follow_up_index === undefined) {
+        return {
+          action: "follow_up_selection_required",
+          message: "The course is complete. Choose a follow-up by sending follow_up_index from 1 to 3.",
+          follow_up_options: followUpOptions,
+        };
+      }
+
+      const selectedFollowUp = followUpOptions[input.data.follow_up_index - 1];
+      const followUpCourse = await connector.createFollowUpCourse(course, input.data.follow_up_index);
+      if (!selectedFollowUp || !followUpCourse) {
+        return reply.code(400).send({ error: "invalid_follow_up_selection" });
+      }
+
+      return reply.code(201).send({
+        action: "follow_up_course_created",
+        selected_follow_up: selectedFollowUp,
+        course: toCourseResponse(followUpCourse),
+        file: toCourseFileResponse(followUpCourse),
+      });
+    }
 
     const lessonIndex = updatedCourse.document.activities.length - 1;
     return {

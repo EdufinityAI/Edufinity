@@ -14,7 +14,7 @@ export const createCourseRequestSchema = z.object({
   source_type: z.enum(["learning_request", "learning_path", "learning_program"]).default("learning_request"),
   audience_level: z.enum(["beginner", "intermediate", "advanced"]).optional(),
   preferred_learning_style: preferredLearningStyleSchema.optional(),
-  lesson_count: z.coerce.number().int().min(1).max(5).default(1),
+  lesson_count: z.coerce.number().int().min(1).max(5).optional(),
   resources: z.array(z.object({
     title: z.string().min(1).max(160),
     url: httpUrl,
@@ -27,7 +27,10 @@ export const courseParamsSchema = z.object({
 
 export const courseQuerySchema = z.object({ user_id: userId });
 
-export const nextLessonRequestSchema = z.object({ user_id: userId });
+export const nextLessonRequestSchema = z.object({
+  user_id: userId,
+  follow_up_index: z.coerce.number().int().min(1).max(3).optional(),
+});
 
 export const explicateSelectionRequestSchema = z.object({
   user_id: userId,

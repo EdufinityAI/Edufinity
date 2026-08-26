@@ -1,5 +1,5 @@
 import { getConfig } from "./config.js";
-import { createLlmClient } from "./llm.js";
+import { createLlmClient } from "./llm/index.js";
 import { createApp } from "./app.js";
 
 const config = getConfig();

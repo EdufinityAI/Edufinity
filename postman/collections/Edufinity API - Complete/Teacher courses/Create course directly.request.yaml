@@ -12,8 +12,7 @@ body:
       "learning_request": "Teach me Python loops for automating repetitive tasks",
       "source_type": "learning_path",
       "audience_level": "beginner",
-      "preferred_learning_style": "visual",
-      "lesson_count": 2,
+      "preferred_learning_style": "drill",
       "resources": []
     }
 scripts:

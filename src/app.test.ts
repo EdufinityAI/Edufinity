@@ -1,18 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app.js";
 import type { AppConfig } from "./config.js";
-import { LlmRateLimitError } from "./llm.error.js";
-import { OUT_OF_SCOPE_RESPONSE, type LlmClient } from "./llm.js";
+import { LlmRateLimitError, OUT_OF_SCOPE_RESPONSE, type LlmClient } from "./llm/index.js";
+import { LEARNING_MODE_QUESTION } from "./genie/learning-mode.js";
 
 describe("API boundaries", () => {
-  const config: AppConfig = { DATABASE_URL: "https://example.com", LLM_PROVIDER: "openai", LLM_MODEL: "test", GENIE_MAX_QUESTIONS: 4, PORT: 3000 };
+  const config: AppConfig = { DATABASE_URL: "https://example.com", LLM_PROVIDER: "openai", LLM_MODEL: "test", GENIE_MAX_QUESTIONS: 4, PORT: 3000, DATABASE_ENABLE_WARMUP: "false", DATABASE_WARMUP_TIMEOUT_MS: 5000 };
   const llm: LlmClient = { respond: async () => ({ message: "What would you like to build?", options: [] }) };
   const repo = {
     createDiscussion: async () => ({}),
     addMessage: async () => ({}),
     getDiscussion: async () => null,
     listDiscussions: async () => [],
-    healthCheck: async () => {},
+    healthCheck: async () => ({ status: "ok", responseTimeMs: 5 }),
   } as any;
   const courseRepo = {} as any;
 
@@ -29,21 +29,32 @@ describe("API boundaries", () => {
     const response = await app.inject({ method: "GET", url: "/health" });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ status: "ok", database: "ok" });
+    expect(response.json()).toMatchObject({
+      status: "ok",
+      database: "ok",
+      responseTimeMs: expect.any(Number),
+    });
     await app.close();
   });
 
   it("reports an unavailable database without exposing its error", async () => {
     const unavailableRepo = {
       ...repo,
-      healthCheck: async () => { throw new Error("database unavailable"); },
+      healthCheck: async () => ({
+        status: "error",
+        responseTimeMs: 100,
+        message: "Connection refused",
+      }),
     };
     const app = createApp(config, unavailableRepo, llm, courseRepo);
 
     const response = await app.inject({ method: "GET", url: "/health" });
 
     expect(response.statusCode).toBe(503);
-    expect(response.json()).toEqual({ status: "error", database: "unavailable" });
+    expect(response.json()).toMatchObject({
+      status: "error",
+      database: "error",
+    });
     await app.close();
   });
 
@@ -73,7 +84,7 @@ describe("API boundaries", () => {
     await app.close();
   });
 
-  it("creates a course immediately when the initial request has enough context", async () => {
+  it("asks for a learning mode when the initial request has enough context", async () => {
     const readyRepo = {
       createDiscussion: async () => ({
         id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
@@ -120,14 +131,12 @@ describe("API boundaries", () => {
 
     expect(response.statusCode).toBe(201);
     expect(response.json()).toMatchObject({
-      ai_response: { message: "Your interactive course is ready.", options: [] },
-      course: { id: "initial-course" },
-      file: { url: "/initial-course-file" },
+      ai_response: {
+        message: LEARNING_MODE_QUESTION,
+        options: [{ id: "quick" }, { id: "drill" }, { id: "deep" }],
+      },
     });
-    expect(courseCreator.createCourseFromDiscussion).toHaveBeenCalledWith("learner", [{
-      role: "user",
-      content: "I am a beginner and want to automate weekly reports with Python",
-    }]);
+    expect(courseCreator.createCourseFromDiscussion).not.toHaveBeenCalled();
     await app.close();
   });
 

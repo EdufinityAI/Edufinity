@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { describe, expect, it } from "vitest";
-import type { StructuredLlmClient } from "../llm.js";
+import type { StructuredLlmClient } from "../llm/index.js";
 import type { Course } from "../teacher/course.repository.js";
 import { ExplicatorService } from "./explicator.service.js";
 

@@ -1,5 +1,6 @@
 import { toCourseFileResponse, toCourseResponse } from "./course.presenter.js";
 import type { LearningConnector } from "./learning.connector.js";
+import { detectLearningMode } from "../genie/learning-mode.js";
 
 export type DiscussionTurn = {
   role: "user" | "assistant";
@@ -19,6 +20,10 @@ export class GenieTeacherBridge implements CourseCreationBridge {
   constructor(private readonly connector: LearningConnector) {}
 
   async createCourseFromDiscussion(userId: string, history: DiscussionTurn[]): Promise<GeneratedCourse> {
+    const learningMode = [...history]
+      .reverse()
+      .find(({ role, content }) => role === "user" && detectLearningMode(content));
+    const selectedLearningMode = detectLearningMode(learningMode?.content) ?? "quick";
     const learningProgram = history
       .map(({ role, content }) => `${role === "user" ? "U" : "G"}:${content.slice(0, 600)}`)
       .join("\n");
@@ -26,7 +31,7 @@ export class GenieTeacherBridge implements CourseCreationBridge {
       user_id: userId,
       learning_request: learningProgram,
       source_type: "learning_program",
-      lesson_count: 1,
+      preferred_learning_style: selectedLearningMode,
       resources: [],
     });
 

@@ -2,6 +2,12 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { createCourseHandoff } from "../services/course-handoff.service.js";
 import {
+  detectLearningMode,
+  isLearningModeOptionId,
+  isLearningModePrompt,
+  learningModeResponse,
+} from "../learning-mode.js";
+import {
   CREATE_COURSE_OPTION_ID,
   isCourseCreationRequest,
   respondToLearner,
@@ -51,21 +57,47 @@ export function registerReplyToDiscussionController(
       { role: "user" as const, content: resolvedReply.message },
     ];
 
-    if (
-      resolvedReply.selectedOptionId === CREATE_COURSE_OPTION_ID
-      || isCourseCreationRequest(resolvedReply.message)
-      || hasReachedGenieQuestionLimit(history, config.GENIE_MAX_QUESTIONS)
-    ) {
+    const latestAssistantMessage = [...history].reverse().find(({ role }) => role === "assistant");
+    const learningMode = isLearningModeOptionId(resolvedReply.selectedOptionId)
+      ? resolvedReply.selectedOptionId
+      : detectLearningMode(resolvedReply.message);
+    const wasLearningModePrompt = latestAssistantMessage
+      ? isLearningModePrompt(latestAssistantMessage.options)
+      : false;
+
+    if (learningMode && wasLearningModePrompt) {
       const handoff = await createCourseHandoff({
         discussionId: discussion.id,
         userId: input.data.user_id,
         history: updatedHistory,
       }, { courseCreator, repository });
 
+      return { discussion_id: discussion.id, ...handoff };
+    }
+
+    const sendLearningModeQuestion = async () => {
+      const learningModePrompt = learningModeResponse();
+      const assistantMessage = await repository.addMessage(discussion.id, {
+        role: "assistant",
+        content: learningModePrompt.message,
+        options: learningModePrompt.options,
+        provider: config.LLM_PROVIDER,
+        model: config.LLM_MODEL,
+      });
       return {
         discussion_id: discussion.id,
-        ...handoff,
+        ai_response: toAiResponse(assistantMessage),
       };
+    };
+
+    if (wasLearningModePrompt) return sendLearningModeQuestion();
+
+    if (
+      resolvedReply.selectedOptionId === CREATE_COURSE_OPTION_ID
+      || isCourseCreationRequest(resolvedReply.message)
+      || hasReachedGenieQuestionLimit(history, Math.max(1, config.GENIE_MAX_QUESTIONS - 1))
+    ) {
+      return sendLearningModeQuestion();
     }
 
     const ai = await respondToLearner(
@@ -75,16 +107,7 @@ export function registerReplyToDiscussionController(
     );
 
     if (ai.ready_to_create_course) {
-      const handoff = await createCourseHandoff({
-        discussionId: discussion.id,
-        userId: input.data.user_id,
-        history: updatedHistory,
-      }, { courseCreator, repository });
-
-      return {
-        discussion_id: discussion.id,
-        ...handoff,
-      };
+      return sendLearningModeQuestion();
     }
 
     const assistantMessage = await repository.addMessage(discussion.id, {

@@ -28,6 +28,40 @@ describe("Teacher activity selector", () => {
     const [lesson] = selectLessonActivities([createLesson({ activityType: "memory_match" })]);
     expect(lesson.activity.type).toBe("memory_match");
   });
+
+  it("includes multiple knowledge-check quizzes in a deep course", () => {
+    const lessons = selectLessonActivities(Array.from({ length: 5 }, (_, index) => createLesson({
+      id: `deep-${index + 1}`,
+      activityType: "memory_match",
+    })), "deep");
+
+    expect(lessons.map(({ activity }) => activity.type)).toEqual([
+      "memory_match",
+      "quiz",
+      "mini_puzzle",
+      "arrow_matching",
+      "quiz",
+    ]);
+  });
+
+  it("finishes a drill course with an interactive quiz", () => {
+    const lessons = selectLessonActivities(Array.from({ length: 3 }, (_, index) => createLesson({
+      id: `drill-${index + 1}`,
+      activityType: "memory_match",
+    })), "drill");
+
+    expect(lessons.at(-1)?.activity.type).toBe("quiz");
+  });
+
+  it("supports a one-lesson drill selected from a narrow scope", () => {
+    const lessons = selectLessonActivities([createLesson({
+      id: "focused-drill",
+      activityType: "memory_match",
+    })], "drill");
+
+    expect(lessons).toHaveLength(1);
+    expect(lessons[0].activity.type).toBe("quiz");
+  });
 });
 
 function createLesson(input: {

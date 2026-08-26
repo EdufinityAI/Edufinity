@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StructuredLlmClient } from "../llm.js";
+import type { StructuredLlmClient } from "../llm/index.js";
 import type { LessonPlan } from "../teacher/course.schema.js";
 import { categorySortConfigSchema, quizConfigSchema, terractiveActivitySchema, type TerractiveActivity } from "./terractive.schema.js";
 import { TerractiveService } from "./terractive.service.js";
@@ -104,7 +104,23 @@ describe("Terractive contracts", () => {
     expect(prompt).not.toContain("explanation");
     expect(prompt).not.toContain("example");
     expect(system).toContain("exactly 3 short questions");
-    expect(maxOutputTokens).toBe(800);
+    expect(system).toContain("category_sort: 2-3 categories and 4-10 items");
+    expect(maxOutputTokens).toBe(1_500);
+  });
+
+  it("accepts a ten-item category sort for a deep lesson", () => {
+    const config = categorySortConfigSchema.parse({
+      title: "Organize footage",
+      instruction: "Sort all 10 clips.",
+      categories: [{ id: "dialogue", text: "Dialogue" }, { id: "broll", text: "B-Roll" }],
+      items: Array.from({ length: 10 }, (_, index) => ({
+        id: `clip_${index + 1}`,
+        text: `Clip ${index + 1}`,
+        category: index % 2 === 0 ? "dialogue" : "broll",
+      })),
+    });
+
+    expect(config.items).toHaveLength(10);
   });
 
   it("keeps quizzes small enough to fit the Terractive token budget", () => {

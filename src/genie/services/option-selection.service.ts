@@ -1,4 +1,4 @@
-import type { AiResponse } from "../../llm.js";
+import type { AiResponse } from "../../llm/index.js";
 
 type AssistantMessage = {
   role: "user" | "assistant";

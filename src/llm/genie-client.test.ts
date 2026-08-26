@@ -1,21 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { compactHistory, createGenieClient } from "./genie-client.js";
+import { createGenieClient } from "./genie-client.js";
 import type { StructuredLlmClient } from "./types.js";
 
 describe("Genie LLM client", () => {
-  it("preserves the opening message and five latest messages in a compact transcript", () => {
-    const history = Array.from({ length: 8 }, (_, index) => ({
-      role: index % 2 === 0 ? "user" as const : "assistant" as const,
-      content: `${index}`.repeat(700),
-    }));
-
-    const compacted = compactHistory(history);
-
-    expect(compacted).toHaveLength(6);
-    expect(compacted.map(({ content }) => content[0])).toEqual(["0", "3", "4", "5", "6", "7"]);
-    expect(compacted.every(({ content }) => content.length === 600)).toBe(true);
-  });
-
   it("delegates a bounded, structured Genie request", async () => {
     let input: Parameters<StructuredLlmClient["generate"]>[1] | undefined;
     const structuredClient: StructuredLlmClient = {
@@ -42,5 +29,7 @@ describe("Genie LLM client", () => {
     expect(input?.system).toContain('Never use the reserved id "create_course"');
     expect(input?.system).toContain("Set ready_to_create_course to true as soon as");
     expect(input?.system).toContain("Do not keep questioning merely to collect them");
+    expect(input?.system).toContain("Never ask how the learner likes to learn");
+    expect(input?.system).toContain("must be the final question before course creation");
   });
 });
