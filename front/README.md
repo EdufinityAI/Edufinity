@@ -16,7 +16,10 @@ Copy `.env.example` to `.env.local` when local URL overrides are needed:
 ```env
 VITE_API_BASE_URL=/api
 VITE_BACKEND_URL=http://localhost:3000
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
 ```
+
+Clerk provides the `/sign-in` and `/sign-up` views directly from the React frontend. It manages the browser session, refresh, and expiration without requiring Edufinity authentication endpoints. Only the publishable key is used by browser code; never expose a Clerk secret key through a `VITE_*` variable. Future protected backend endpoints must still verify Clerk session tokens server-side.
 
 ## Architecture
 
@@ -24,7 +27,7 @@ VITE_BACKEND_URL=http://localhost:3000
 - `src/api/` owns HTTP transport, errors, and runtime response validation.
 - `src/services/` exposes typed backend use cases to future features.
 - `src/config/` centralizes environment configuration.
-- `src/auth/` contains the token-provider boundary used by the API client.
+- `src/auth/` contains Clerk views and the token-provider boundary used by the API client.
 - `src/components/` contains the minimal Untitled UI-based application shell.
 - `src/styles/` contains shared Untitled UI design tokens and global styles.
 
