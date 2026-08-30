@@ -1,5 +1,8 @@
 import Fastify from "fastify";
 import { z } from "zod";
+import { registerAuthentication, type AuthDependencies } from "./auth/auth.plugin.js";
+import { ClerkIdentityProvider } from "./auth/clerk-identity.provider.js";
+import { UserRepository } from "./auth/user.repository.js";
 import type { AppConfig } from "./config.js";
 import { registerCourseController } from "./connector/course.controller.js";
 import { GenieTeacherBridge, type CourseCreationBridge } from "./connector/genie-teacher.bridge.js";
@@ -21,15 +24,21 @@ export function createApp(
   llm?: LlmClient & Partial<StructuredLlmClient>,
   courseRepository = new CourseRepository(config.DATABASE_URL),
   courseBridge?: CourseCreationBridge,
+  authDependencies?: AuthDependencies,
 ) {
   if (!llm) throw new Error("An LLM client is required");
   const app = Fastify({ logger: true, bodyLimit: 16_384 });
+  const authentication = authDependencies ?? {
+    identityProvider: new ClerkIdentityProvider(config),
+    users: new UserRepository(config.DATABASE_URL),
+  };
   app.addHook("onClose", async () => {
     const closableRepository = repository as Partial<Pick<DiscussionRepository, "close">>;
     const closableCourseRepository = courseRepository as Partial<Pick<CourseRepository, "close">>;
     await Promise.all([
       closableRepository.close?.(),
       closableCourseRepository.close?.(),
+      authentication.users.close?.(),
     ]);
   });
 
@@ -43,6 +52,7 @@ export function createApp(
   );
   const courseCreator = courseBridge ?? new GenieTeacherBridge(courseConnector);
 
+  registerAuthentication(app, config, authentication);
   registerHealthController(
     app,
     repository,

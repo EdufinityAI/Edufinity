@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a62ec0d9-963b-4f58-8512-ed0f1a170001",
     "name": "Edufinity API - Complete",
-    "description": "Complete Edufinity API collection. Run requests from top to bottom. Generated discussion and course identifiers are saved automatically as collection variables.",
+    "description": "Complete Edufinity API collection. Set a Clerk session token, then run requests from top to bottom. Generated user, session, discussion, and course identifiers are saved automatically.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -33,6 +33,189 @@
       ]
     },
     {
+      "name": "Clerk authentication",
+      "item": [
+        {
+          "name": "Identify and persist current user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/me",
+            "description": "Verifies the Clerk session JWT, creates or refreshes the application-side user in Neon, and stores Clerk identifiers for the validation requests below."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('accepts a valid Clerk session token', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('returns the persisted application user', () => {",
+                  "  pm.expect(body.user.id).to.be.a('string');",
+                  "  pm.expect(body.user.clerk_user_id).to.be.a('string');",
+                  "  pm.expect(body.user.last_synced_at).to.be.a('string');",
+                  "});",
+                  "pm.test('returns a live short-lived token window', () => {",
+                  "  pm.expect(Date.parse(body.token.expires_at)).to.be.above(Date.now());",
+                  "  pm.expect(body.token.expires_in_seconds).to.be.above(0);",
+                  "});",
+                  "pm.collectionVariables.set('clerk_user_id', body.user.clerk_user_id);",
+                  "pm.collectionVariables.set('clerk_session_id', body.session.id);",
+                  "pm.collectionVariables.set('app_user_id', body.user.id);",
+                  "pm.collectionVariables.set('app_primary_email', body.user.primary_email || '');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify persisted current user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/me",
+            "description": "Calls Edufinity again with the same Clerk token and confirms the application-side user keeps the same Neon identity."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('re-reads the authenticated user', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('keeps the same persisted application user', () => {",
+                  "  pm.expect(body.user.id).to.eql(pm.collectionVariables.get('app_user_id'));",
+                  "  pm.expect(body.user.clerk_user_id).to.eql(pm.collectionVariables.get('clerk_user_id'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid or expired token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{invalid_or_expired_clerk_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/v1/auth/me",
+            "description": "Confirms that a missing, malformed, or expired Clerk session token cannot access protected Edufinity routes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('rejects the token', () => pm.response.to.have.status(401));",
+                  "pm.test('returns the stable unauthorized error', () => pm.expect(pm.response.json().error).to.eql('unauthorized'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Compare Clerk user data",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_secret_key}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://api.clerk.com/v1/users/{{clerk_user_id}}",
+            "description": "Reads the same user directly from Clerk's Backend API. Keep clerk_secret_key in a local Postman environment and never export a populated value."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Clerk returns the user', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Clerk and Edufinity identify the same user', () => pm.expect(body.id).to.eql(pm.collectionVariables.get('clerk_user_id')));",
+                  "pm.test('Clerk exposes at least one identity field', () => {",
+                  "  pm.expect(Boolean(body.email_addresses?.length || body.username || body.first_name || body.last_name)).to.eql(true);",
+                  "});",
+                  "const primaryEmail = body.email_addresses?.find(({ id }) => id === body.primary_email_address_id)?.email_address || '';",
+                  "pm.test('Clerk and Edufinity agree on the primary email', () => {",
+                  "  pm.expect(primaryEmail).to.eql(pm.collectionVariables.get('app_primary_email'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validate Clerk session expiration",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_secret_key}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://api.clerk.com/v1/sessions/{{clerk_session_id}}",
+            "description": "Reads the longer-lived Clerk session from the Backend API and validates its owner, status, and expiration separately from the short-lived JWT. Keep clerk_secret_key local and unexported."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Clerk returns the session', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('session belongs to the verified user', () => pm.expect(body.user_id).to.eql(pm.collectionVariables.get('clerk_user_id')));",
+                  "pm.test('session is active', () => pm.expect(body.status).to.eql('active'));",
+                  "pm.test('session has not expired', () => pm.expect(body.expire_at).to.be.above(Date.now()));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Genie discussions",
       "item": [
         {
@@ -40,12 +223,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"message\": \"I want to learn Python for automating repetitive tasks\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"message\": \"I want to learn Python for automating repetitive tasks\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/v1/discussions/start_discussion",
             "description": "Starts a Genie learning discussion and stores discussion_id for subsequent requests."
@@ -70,12 +264,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"message\": \"I am a beginner and can study thirty minutes per day\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"message\": \"I am a beginner and can study thirty minutes per day\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/v1/discussions/{{discussion_id}}/reply",
             "description": "Replies with custom learner text. After GENIE_MAX_QUESTIONS, this request automatically returns a generated course."
@@ -100,12 +305,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"option_id\": \"create_course\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"option_id\": \"create_course\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/v1/discussions/{{discussion_id}}/reply",
             "description": "Hands the full Genie discussion to Teacher and Terractive, then saves course_id and course_file_url."
@@ -130,14 +346,26 @@
           "name": "List discussions",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              }
+            ],
             "url": {
-              "raw": "{{base_url}}/v1/discussions?user_id={{user_id}}&limit=20",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "discussions"],
+              "raw": "{{base_url}}/v1/discussions?limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "discussions"
+              ],
               "query": [
-                { "key": "user_id", "value": "{{user_id}}" },
-                { "key": "limit", "value": "20" }
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
               ]
             },
             "description": "Lists the current user's active discussions using cursor-ready pagination."
@@ -165,12 +393,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"learning_request\": \"Teach me Python loops for automating repetitive tasks\",\n  \"source_type\": \"learning_path\",\n  \"audience_level\": \"beginner\",\n  \"preferred_learning_style\": \"visual\",\n  \"lesson_count\": 2,\n  \"resources\": [\n    {\n      \"title\": \"Python tutorial: More Control Flow Tools\",\n      \"url\": \"https://docs.python.org/3/tutorial/controlflow.html\"\n    }\n  ]\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"learning_request\": \"Teach me Python loops for automating repetitive tasks\",\n  \"source_type\": \"learning_path\",\n  \"audience_level\": \"beginner\",\n  \"preferred_learning_style\": \"visual\",\n  \"lesson_count\": 2,\n  \"resources\": [\n    {\n      \"title\": \"Python tutorial: More Control Flow Tools\",\n      \"url\": \"https://docs.python.org/3/tutorial/controlflow.html\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/v1/courses",
             "description": "Creates an interactive course directly through Teacher and Terractive."
@@ -196,12 +435,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"{{user_id}}\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/v1/courses/{{course_id}}/next-lesson",
             "description": "Generates the next planned lesson. If the course is complete, returns three follow-up course options; send follow_up_index to create the selected course."
@@ -233,12 +483,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"follow_up_index\": 1\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"follow_up_index\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/v1/courses/{{course_id}}/next-lesson",
             "description": "Creates a new course from one of the completed course's three follow-up recommendations."
@@ -269,12 +530,23 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"selected_text\": \"A for loop binds each list item to a name and runs the indented block.\",\n  \"lesson_id\": \"loop-basics\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"selected_text\": \"A for loop binds each list item to a name and runs the indented block.\",\n  \"lesson_id\": \"loop-basics\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{base_url}}/v1/courses/{{course_id}}/explicate",
             "description": "Re-explains selected course text using trusted course and lesson context."
@@ -296,14 +568,23 @@
           "name": "Get course",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              }
+            ],
             "url": {
-              "raw": "{{base_url}}/v1/courses/{{course_id}}?user_id={{user_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "courses", "{{course_id}}"],
-              "query": [
-                { "key": "user_id", "value": "{{user_id}}" }
-              ]
+              "raw": "{{base_url}}/v1/courses/{{course_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "courses",
+                "{{course_id}}"
+              ],
+              "query": []
             },
             "description": "Gets the structured course document stored in Neon."
           },
@@ -324,7 +605,12 @@
           "name": "Download course HTML",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerk_session_token}}"
+              }
+            ],
             "url": "{{base_url}}{{course_file_url}}",
             "description": "Downloads the generated self-contained interactive HTML course. Use Save Response to save it as a file."
           },
@@ -345,12 +631,70 @@
     }
   ],
   "variable": [
-    { "key": "base_url", "value": "http://localhost:3000", "type": "string" },
-    { "key": "user_id", "value": "postman-user", "type": "string" },
-    { "key": "discussion_id", "value": "", "type": "string" },
-    { "key": "course_id", "value": "", "type": "string" },
-    { "key": "course_file_url", "value": "", "type": "string" },
-    { "key": "follow_up_course_id", "value": "", "type": "string" },
-    { "key": "follow_up_course_file_url", "value": "", "type": "string" }
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "clerk_session_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invalid_or_expired_clerk_token",
+      "value": "invalid-token",
+      "type": "string"
+    },
+    {
+      "key": "clerk_secret_key",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clerk_user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clerk_session_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "app_user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "app_primary_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "discussion_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "course_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "course_file_url",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "follow_up_course_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "follow_up_course_file_url",
+      "value": "",
+      "type": "string"
+    }
   ]
 }

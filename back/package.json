@@ -19,6 +19,7 @@
     "@ai-sdk/anthropic": "^4.0.36",
     "@ai-sdk/google": "^4.0.39",
     "@ai-sdk/openai": "^4.0.36",
+    "@clerk/backend": "^3.16.12",
     "@neondatabase/serverless": "^1.1.0",
     "ai": "^7.0.58",
     "dotenv": "^17.4.2",

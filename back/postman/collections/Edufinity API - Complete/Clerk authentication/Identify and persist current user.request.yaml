@@ -1,0 +1,26 @@
+$kind: http-request
+description: Verifies the Clerk session JWT, creates or refreshes the application-side user in Neon, and stores Clerk identifiers for the validation requests below.
+url: "{{base_url}}/v1/auth/me"
+method: GET
+headers:
+  Authorization: "Bearer {{clerk_session_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('accepts a valid Clerk session token', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('returns the persisted application user', () => {
+        pm.expect(body.user.id).to.be.a('string');
+        pm.expect(body.user.clerk_user_id).to.be.a('string');
+        pm.expect(body.user.last_synced_at).to.be.a('string');
+      });
+      pm.test('returns a live short-lived token window', () => {
+        pm.expect(Date.parse(body.token.expires_at)).to.be.above(Date.now());
+        pm.expect(body.token.expires_in_seconds).to.be.above(0);
+      });
+      pm.collectionVariables.set('clerk_user_id', body.user.clerk_user_id);
+      pm.collectionVariables.set('clerk_session_id', body.session.id);
+      pm.collectionVariables.set('app_user_id', body.user.id);
+      pm.collectionVariables.set('app_primary_email', body.user.primary_email || '');
+    language: text/javascript
+order: 1000

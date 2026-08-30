@@ -1,0 +1,22 @@
+$kind: http-request
+description: Reads the same user directly from Clerk's Backend API for comparison with the application-side user. Keep clerk_secret_key in a local Postman environment and never export a populated value.
+url: "https://api.clerk.com/v1/users/{{clerk_user_id}}"
+method: GET
+headers:
+  Authorization: "Bearer {{clerk_secret_key}}"
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Clerk returns the user', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('Clerk and Edufinity identify the same user', () => pm.expect(body.id).to.eql(pm.collectionVariables.get('clerk_user_id')));
+      pm.test('Clerk exposes at least one identity field', () => {
+        pm.expect(Boolean(body.email_addresses?.length || body.username || body.first_name || body.last_name)).to.eql(true);
+      });
+      const primaryEmail = body.email_addresses?.find(({ id }) => id === body.primary_email_address_id)?.email_address || '';
+      pm.test('Clerk and Edufinity agree on the primary email', () => {
+        pm.expect(primaryEmail).to.eql(pm.collectionVariables.get('app_primary_email'));
+      });
+    language: text/javascript
+order: 4000

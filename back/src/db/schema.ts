@@ -1,8 +1,28 @@
-import { bigint, index, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import type { CourseDocument } from "../connector/course.schema.js";
 import type { AiResponse } from "../llm/index.js";
 
 export type MessageRole = "user" | "assistant";
+
+export const users = pgTable("users", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  clerkUserId: text("clerk_user_id").notNull().unique(),
+  primaryEmail: text("primary_email"),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  username: text("username"),
+  imageUrl: text("image_url"),
+  banned: boolean("banned").notNull().default(false),
+  locked: boolean("locked").notNull().default(false),
+  clerkCreatedAt: timestamp("clerk_created_at", { withTimezone: true }).notNull(),
+  clerkUpdatedAt: timestamp("clerk_updated_at", { withTimezone: true }).notNull(),
+  lastSignInAt: timestamp("last_sign_in_at", { withTimezone: true }),
+  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  index("users_primary_email_idx").on(table.primaryEmail),
+]);
 
 export const discussions = pgTable("discussions", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -54,3 +74,4 @@ export const courses = pgTable("courses", {
 export type DiscussionRow = typeof discussions.$inferSelect;
 export type MessageRow = typeof discussionMessages.$inferSelect;
 export type CourseRow = typeof courses.$inferSelect;
+export type UserRow = typeof users.$inferSelect;

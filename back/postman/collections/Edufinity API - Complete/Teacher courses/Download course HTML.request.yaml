@@ -2,6 +2,8 @@ $kind: http-request
 description: Downloads the generated self-contained interactive HTML course. Use Save Response to save it as a file.
 url: "{{base_url}}{{course_file_url}}"
 method: GET
+headers:
+  Authorization: "Bearer {{clerk_session_token}}"
 scripts:
   - type: afterResponse
     code: |-

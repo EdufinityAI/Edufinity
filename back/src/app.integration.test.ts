@@ -5,6 +5,7 @@ import type { AppConfig } from "./config.js";
 import { DiscussionRepository } from "./genie/genie.repository.js";
 import type { LlmClient, StructuredLlmClient } from "./llm/index.js";
 import { CourseRepository } from "./teacher/course.repository.js";
+import { createTestAuth } from "./test/test-auth.js";
 
 const databaseUrl = process.env.INTEGRATION_DATABASE_URL;
 
@@ -15,6 +16,11 @@ describe("discussion API with Neon", () => {
   const userId = `api-e2e-${randomUUID()}`;
   const config: AppConfig = {
     DATABASE_URL: databaseUrl!,
+    CLERK_SECRET_KEY: "sk_test_dummy",
+    CLERK_PUBLISHABLE_KEY: "pk_test_dummy",
+    CLERK_AUTHORIZED_PARTIES: ["http://localhost:5173"],
+    CLERK_CLOCK_SKEW_MS: 5000,
+    CLERK_USER_SYNC_INTERVAL_MS: 300000,
     LLM_PROVIDER: "openai",
     LLM_MODEL: "test-model",
     GENIE_MAX_QUESTIONS: 4,
@@ -39,7 +45,11 @@ describe("discussion API with Neon", () => {
         title: "Describe an Object",
         objective: "Create an object whose fields TypeScript checks.",
         explanation: "An object type describes the field names and value types an object must contain.",
-        key_points: ["Field names are checked.", "Field value types are checked."],
+        key_points: [
+          "Field names are checked.",
+          "Field value types are checked.",
+          "Type errors are reported before the program runs.",
+        ],
         example: "const learner: { name: string } = { name: 'Ada' };",
         activity: {
           type: "memory_match",
@@ -55,24 +65,32 @@ describe("discussion API with Neon", () => {
       resources: [],
     } : {
         lesson_id: "typed-object",
-        type: "memory_match",
+        type: "category_sort",
         config: {
-          title: "Type Match",
-          instruction: "Find all matching pairs.",
-          settings: { allowRetry: true, shuffleCards: true },
-          pairs: [
-            { id: "p1", a: "string", b: "Text value" },
-            { id: "p2", a: "number", b: "Numeric value" },
-            { id: "p3", a: "boolean", b: "True or false" },
+          title: "Type Sort",
+          instruction: "Sort each value by its TypeScript type.",
+          settings: { passingScore: 0.7, allowRetry: true, shuffleItems: true },
+          categories: [
+            { id: "string", text: "String" },
+            { id: "number", text: "Number" },
+          ],
+          items: [
+            { id: "i1", text: "Ada", category: "string" },
+            { id: "i2", text: "42", category: "number" },
+            { id: "i3", text: "TypeScript", category: "string" },
+            { id: "i4", text: "7", category: "number" },
           ],
         },
     }),
   };
   const repository = new DiscussionRepository(databaseUrl!);
   const courseRepository = new CourseRepository(databaseUrl!);
-  const app = createApp(config, repository, llm, courseRepository);
+  const app = createApp(config, repository, llm, courseRepository, undefined, createTestAuth(userId));
 
-  beforeAll(async () => app.ready());
+  beforeAll(async () => {
+    await app.ready();
+    await repository.warmupDatabase();
+  });
   afterAll(async () => {
     await repository.deleteDiscussionsForUser(userId);
     await courseRepository.deleteCoursesForUser(userId);
@@ -91,7 +109,7 @@ describe("discussion API with Neon", () => {
     const started = await app.inject({
       method: "POST",
       url: "/v1/discussions/start_discussion",
-      payload: { user_id: userId, message: "I want to learn TypeScript" },
+      payload: { message: "I want to learn TypeScript" },
     });
     expect(started.statusCode).toBe(201);
     const startBody = started.json();
@@ -101,7 +119,7 @@ describe("discussion API with Neon", () => {
     const replied = await app.inject({
       method: "POST",
       url: `/v1/discussions/${startBody.discussion.id}/reply`,
-      payload: { user_id: userId, option_id: "continue" },
+      payload: { option_id: "continue" },
     });
     expect(replied.statusCode).toBe(200);
     expect(replied.json().ai_response.message).toContain("Continue learning");
@@ -113,19 +131,31 @@ describe("discussion API with Neon", () => {
       selectedOptionId: "continue",
     });
 
-    const listed = await app.inject({ method: "GET", url: `/v1/discussions?user_id=${userId}` });
+    const listed = await app.inject({ method: "GET", url: "/v1/discussions" });
     expect(listed.statusCode).toBe(200);
     expect(listed.json().discussions).toHaveLength(1);
     expect(listed.json().discussions[0].id).toBe(startBody.discussion.id);
 
+    const requestedCourse = await app.inject({
+      method: "POST",
+      url: `/v1/discussions/${startBody.discussion.id}/reply`,
+      payload: { option_id: "create_course" },
+    });
+    expect(requestedCourse.statusCode).toBe(200);
+    expect(requestedCourse.json().ai_response.options).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "quick" }),
+      expect.objectContaining({ id: "drill" }),
+      expect.objectContaining({ id: "deep" }),
+    ]));
+
     const createdCourse = await app.inject({
       method: "POST",
       url: `/v1/discussions/${startBody.discussion.id}/reply`,
-      payload: { user_id: userId, option_id: "create_course" },
+      payload: { option_id: "quick" },
     });
     expect(createdCourse.statusCode).toBe(200);
     const courseBody = createdCourse.json();
-    expect(courseBody.course.document.activities[0].type).toBe("memory_match");
+    expect(courseBody.course.document.activities[0].type).toBe("category_sort");
     expect(courseBody.ai_response.message).toBe("Your interactive course is ready.");
 
     const courseFile = await app.inject({
@@ -135,6 +165,6 @@ describe("discussion API with Neon", () => {
     expect(courseFile.statusCode).toBe(200);
     expect(courseFile.headers["content-type"]).toContain("text/html");
     expect(courseFile.body).toContain("TypeScript Type Safety");
-  });
+  }, 30_000);
 });
 }
