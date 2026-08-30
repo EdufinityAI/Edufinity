@@ -1,12 +1,11 @@
 import { ApiClient } from "@/api/api-client";
-import { SessionService } from "@/auth/session-service";
+import { clerkTokenProvider } from "@/auth/clerk-token-provider";
 import { environment } from "@/config/environment";
 import { HealthService } from "@/services/health-service";
 
-const sessionService = new SessionService(window.sessionStorage);
 const apiClient = new ApiClient(
   environment.apiBaseUrl,
-  sessionService,
+  clerkTokenProvider,
   environment.apiRequestTimeoutMs,
 );
 

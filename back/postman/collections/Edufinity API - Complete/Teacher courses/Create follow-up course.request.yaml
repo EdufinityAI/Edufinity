@@ -5,11 +5,11 @@ url: "{{base_url}}/v1/courses/{{course_id}}/next-lesson"
 method: POST
 headers:
   Content-Type: application/json
+  Authorization: "Bearer {{clerk_session_token}}"
 body:
   type: json
   content: |-
     {
-      "user_id": "{{user_id}}",
       "follow_up_index": 1
     }
 scripts:

@@ -3,9 +3,10 @@ import { createApp } from "./app.js";
 import type { AppConfig } from "./config.js";
 import { LlmRateLimitError, OUT_OF_SCOPE_RESPONSE, type LlmClient } from "./llm/index.js";
 import { LEARNING_MODE_QUESTION } from "./genie/learning-mode.js";
+import { createTestAuth } from "./test/test-auth.js";
 
 describe("API boundaries", () => {
-  const config: AppConfig = { DATABASE_URL: "https://example.com", LLM_PROVIDER: "openai", LLM_MODEL: "test", GENIE_MAX_QUESTIONS: 4, PORT: 3000, DATABASE_ENABLE_WARMUP: "false", DATABASE_WARMUP_TIMEOUT_MS: 5000 };
+  const config: AppConfig = { DATABASE_URL: "https://example.com", CLERK_SECRET_KEY: "sk_test_dummy", CLERK_PUBLISHABLE_KEY: "pk_test_dummy", CLERK_AUTHORIZED_PARTIES: ["http://localhost:5173"], CLERK_CLOCK_SKEW_MS: 5000, CLERK_USER_SYNC_INTERVAL_MS: 300000, LLM_PROVIDER: "openai", LLM_MODEL: "test", GENIE_MAX_QUESTIONS: 4, PORT: 3000, DATABASE_ENABLE_WARMUP: "false", DATABASE_WARMUP_TIMEOUT_MS: 5000 };
   const llm: LlmClient = { respond: async () => ({ message: "What would you like to build?", options: [] }) };
   const repo = {
     createDiscussion: async () => ({}),
@@ -16,15 +17,18 @@ describe("API boundaries", () => {
   } as any;
   const courseRepo = {} as any;
 
-  it("rejects a discussion without an identifying user", async () => {
-    const app = createApp(config, repo, llm, courseRepo);
+  it("rejects a protected request without an authenticated Clerk session", async () => {
+    const auth = createTestAuth();
+    auth.identityProvider.authenticate = async () => null;
+    const app = createApp(config, repo, llm, courseRepo, undefined, auth);
     const response = await app.inject({ method: "POST", url: "/v1/discussions/start_discussion", payload: { message: "Learn Python" } });
-    expect(response.statusCode).toBe(400);
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toMatchObject({ error: "unauthorized" });
     await app.close();
   });
 
   it("reports database readiness", async () => {
-    const app = createApp(config, repo, llm, courseRepo);
+    const app = createApp(config, repo, llm, courseRepo, undefined, createTestAuth());
 
     const response = await app.inject({ method: "GET", url: "/health" });
 
@@ -46,7 +50,7 @@ describe("API boundaries", () => {
         message: "Connection refused",
       }),
     };
-    const app = createApp(config, unavailableRepo, llm, courseRepo);
+    const app = createApp(config, unavailableRepo, llm, courseRepo, undefined, createTestAuth());
 
     const response = await app.inject({ method: "GET", url: "/health" });
 
@@ -59,7 +63,7 @@ describe("API boundaries", () => {
   });
 
   it("does not reveal discussion existence across user ids", async () => {
-    const app = createApp(config, repo, llm, courseRepo);
+    const app = createApp(config, repo, llm, courseRepo, undefined, createTestAuth());
     const response = await app.inject({ method: "POST", url: "/v1/discussions/6ba7b810-9dad-11d1-80b4-00c04fd430c8/reply", payload: { user_id: "another-user", message: "Hello" } });
     expect(response.statusCode).toBe(404);
     await app.close();
@@ -74,9 +78,9 @@ describe("API boundaries", () => {
       listDiscussions: async () => [],
     } as any;
     const scopedLlm: LlmClient = { respond: async () => { llmCalled = true; return { message: "should not be used", options: [] }; } };
-    const app = createApp(config, scopedRepo, scopedLlm, courseRepo);
+    const app = createApp(config, scopedRepo, scopedLlm, courseRepo, undefined, createTestAuth());
 
-    const response = await app.inject({ method: "POST", url: "/v1/discussions/start_discussion", payload: { user_id: "learner", message: "What's the weather like?" } });
+    const response = await app.inject({ method: "POST", url: "/v1/discussions/start_discussion", payload: { message: "What's the weather like?" } });
 
     expect(response.statusCode).toBe(201);
     expect(response.json().ai_response).toMatchObject({ message: OUT_OF_SCOPE_RESPONSE, options: [] });
@@ -118,13 +122,12 @@ describe("API boundaries", () => {
         file: { name: "python-report-automation.html", mime_type: "text/html", url: "/initial-course-file" },
       })),
     };
-    const app = createApp(config, readyRepo, readyLlm, courseRepo, courseCreator as never);
+    const app = createApp(config, readyRepo, readyLlm, courseRepo, courseCreator as never, createTestAuth());
 
     const response = await app.inject({
       method: "POST",
       url: "/v1/discussions/start_discussion",
       payload: {
-        user_id: "learner",
         message: "I am a beginner and want to automate weekly reports with Python",
       },
     });
@@ -150,12 +153,12 @@ describe("API boundaries", () => {
     const rateLimitedLlm: LlmClient = {
       respond: async () => { throw new LlmRateLimitError(new Error("quota exhausted")); },
     };
-    const app = createApp(config, scopedRepo, rateLimitedLlm, courseRepo);
+    const app = createApp(config, scopedRepo, rateLimitedLlm, courseRepo, undefined, createTestAuth());
 
     const response = await app.inject({
       method: "POST",
       url: "/v1/discussions/start_discussion",
-      payload: { user_id: "learner", message: "I want to learn Python" },
+      payload: { message: "I want to learn Python" },
     });
 
     expect(response.statusCode).toBe(429);

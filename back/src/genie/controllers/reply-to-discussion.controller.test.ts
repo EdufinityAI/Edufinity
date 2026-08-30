@@ -3,10 +3,16 @@ import { createApp } from "../../app.js";
 import type { AppConfig } from "../../config.js";
 import type { AiResponse, LlmClient } from "../../llm/index.js";
 import { LEARNING_MODE_QUESTION, learningModeOptions } from "../learning-mode.js";
+import { createTestAuth } from "../../test/test-auth.js";
 
 const discussionId = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
 const config: AppConfig = {
   DATABASE_URL: "https://example.com",
+  CLERK_SECRET_KEY: "sk_test_dummy",
+  CLERK_PUBLISHABLE_KEY: "pk_test_dummy",
+  CLERK_AUTHORIZED_PARTIES: ["http://localhost:5173"],
+  CLERK_CLOCK_SKEW_MS: 5000,
+  CLERK_USER_SYNC_INTERVAL_MS: 300000,
   LLM_PROVIDER: "openai",
   LLM_MODEL: "test",
   GENIE_MAX_QUESTIONS: 4,
@@ -57,7 +63,7 @@ describe("reply option selection", () => {
   it("resolves an option ID to its value and stores the selected ID", async () => {
     const repository = makeRepository();
     const respond = vi.fn(async () => ({ message: "Great choice", options: [] }));
-    const app = createApp(config, repository as never, { respond }, courseRepository);
+    const app = createApp(config, repository as never, { respond }, courseRepository, undefined, createTestAuth());
 
     const response = await app.inject({
       method: "POST",
@@ -108,6 +114,7 @@ describe("reply option selection", () => {
       { respond },
       {} as never,
       courseCreator as never,
+      createTestAuth(),
     );
 
     const response = await app.inject({
@@ -159,6 +166,7 @@ describe("reply option selection", () => {
       { respond },
       courseRepository,
       courseCreator as never,
+      createTestAuth(),
     );
 
     const response = await app.inject({
@@ -198,6 +206,7 @@ describe("reply option selection", () => {
       { respond },
       courseRepository,
       courseCreator as never,
+      createTestAuth(),
     );
 
     const response = await app.inject({
@@ -243,6 +252,7 @@ describe("reply option selection", () => {
       { respond },
       courseRepository,
       courseCreator as never,
+      createTestAuth(),
     );
 
     const response = await app.inject({
@@ -285,6 +295,7 @@ describe("reply option selection", () => {
       { respond },
       courseRepository,
       courseCreator as never,
+      createTestAuth(),
     );
 
     const response = await app.inject({
@@ -326,7 +337,7 @@ describe("reply option selection", () => {
       },
     ]);
     const respond = vi.fn<LlmClient["respond"]>();
-    const app = createApp(config, repository as never, { respond }, courseRepository);
+    const app = createApp(config, repository as never, { respond }, courseRepository, undefined, createTestAuth());
 
     const response = await app.inject({
       method: "POST",
@@ -348,7 +359,7 @@ describe("reply option selection", () => {
     const repository = makeRepository();
     const app = createApp(config, repository as never, {
       respond: async () => ({ message: "unused", options: [] }),
-    }, courseRepository);
+    }, courseRepository, undefined, createTestAuth());
 
     const response = await app.inject({
       method: "POST",

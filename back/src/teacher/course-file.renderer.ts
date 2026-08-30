@@ -137,7 +137,6 @@ export class CourseFileRenderer {
     });
     explicatorTrigger.addEventListener('click', async () => {
       if (!explicatorSelection) return;
-      const userId = new URLSearchParams(window.location.search).get('user_id');
       const endpoint = window.location.pathname.replace(/\\/file\\/?$/, '/explicate');
       explicatorTrigger.hidden = true;
       explicatorPanel.hidden = false;
@@ -147,12 +146,12 @@ export class CourseFileRenderer {
       document.getElementById('explicator-selection').textContent = explicatorSelection.text;
 
       try {
-        if (!userId || endpoint === window.location.pathname) throw new Error('Open this course from its Edufinity course link to use Explicator.');
+        if (endpoint === window.location.pathname) throw new Error('Open this course from its Edufinity course link to use Explicator.');
         const response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
+          credentials: 'same-origin',
           body: JSON.stringify({
-            user_id: userId,
             selected_text: explicatorSelection.text,
             lesson_id: explicatorSelection.lessonId,
           }),

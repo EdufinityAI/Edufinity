@@ -1,9 +1,10 @@
 $kind: http-request
 description: Lists the current user's active discussions using cursor-ready pagination.
-url: "{{base_url}}/v1/discussions?user_id={{user_id}}&limit=20"
+url: "{{base_url}}/v1/discussions?limit=20"
 method: GET
+headers:
+  Authorization: "Bearer {{clerk_session_token}}"
 queryParams:
-  user_id: "{{user_id}}"
   limit: "20"
 scripts:
   - type: afterResponse

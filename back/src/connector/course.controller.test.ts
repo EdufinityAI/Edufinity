@@ -3,9 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app.js";
 import type { AppConfig } from "../config.js";
 import type { StructuredLlmClient } from "../llm/index.js";
+import { createTestAuth } from "../test/test-auth.js";
 
 const config: AppConfig = {
   DATABASE_URL: "https://example.com",
+  CLERK_SECRET_KEY: "sk_test_dummy",
+  CLERK_PUBLISHABLE_KEY: "pk_test_dummy",
+  CLERK_AUTHORIZED_PARTIES: ["http://localhost:5173"],
+  CLERK_CLOCK_SKEW_MS: 5000,
+  CLERK_USER_SYNC_INTERVAL_MS: 300000,
   LLM_PROVIDER: "openai",
   LLM_MODEL: "test",
   GENIE_MAX_QUESTIONS: 4,
@@ -200,13 +206,14 @@ describe("course connector API", () => {
       discussionRepository as never,
       { respond: async () => ({ message: "unused", options: [] }), generate },
       courseRepository as never,
+      undefined,
+      createTestAuth(),
     );
 
     const created = await app.inject({
       method: "POST",
       url: "/v1/courses",
       payload: {
-        user_id: "learner",
         learning_request: "I want to use Python loops for school tasks",
         source_type: "learning_path",
         lesson_count: 2,
@@ -234,7 +241,7 @@ describe("course connector API", () => {
     const followUpChoices = await app.inject({
       method: "POST",
       url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
-      payload: { user_id: "learner" },
+      payload: {},
     });
     expect(followUpChoices.statusCode).toBe(200);
     expect(followUpChoices.json()).toMatchObject({
@@ -252,7 +259,7 @@ describe("course connector API", () => {
 
     const downloaded = await app.inject({
       method: "GET",
-      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/file?user_id=learner",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/file",
     });
     expect(downloaded.statusCode).toBe(200);
     expect(downloaded.headers["content-type"]).toContain("text/html");
@@ -279,18 +286,21 @@ describe("course connector API", () => {
     });
     expect(invalidExplication.statusCode).toBe(400);
 
-    const hiddenCourse = await app.inject({
-      method: "POST",
-      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/explicate",
-      payload: { user_id: "another-learner", selected_text: "A for loop binds each item." },
+    courseRepository.getCourse.mockClear();
+    const spoofedUserId = await app.inject({
+      method: "GET",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8?user_id=another-learner",
     });
-    expect(hiddenCourse.statusCode).toBe(404);
+    expect(spoofedUserId.statusCode).toBe(200);
+    expect(courseRepository.getCourse).toHaveBeenCalledWith(
+      "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+      "learner",
+    );
 
     const explained = await app.inject({
       method: "POST",
       url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/explicate",
       payload: {
-        user_id: "learner",
         selected_text: "A for loop binds each list item to a name.",
         lesson_id: "loop-basics",
       },
@@ -308,7 +318,7 @@ describe("course connector API", () => {
     const selectedFollowUp = await app.inject({
       method: "POST",
       url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
-      payload: { user_id: "learner", follow_up_index: 1 },
+      payload: { follow_up_index: 1 },
     });
     expect(selectedFollowUp.statusCode).toBe(201);
     expect(selectedFollowUp.json()).toMatchObject({

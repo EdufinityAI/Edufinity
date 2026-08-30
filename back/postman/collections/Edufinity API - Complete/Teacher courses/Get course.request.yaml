@@ -1,9 +1,9 @@
 $kind: http-request
 description: Gets the structured course document stored in Neon.
-url: "{{base_url}}/v1/courses/{{course_id}}?user_id={{user_id}}"
+url: "{{base_url}}/v1/courses/{{course_id}}"
 method: GET
-queryParams:
-  user_id: "{{user_id}}"
+headers:
+  Authorization: "Bearer {{clerk_session_token}}"
 scripts:
   - type: afterResponse
     code: |-

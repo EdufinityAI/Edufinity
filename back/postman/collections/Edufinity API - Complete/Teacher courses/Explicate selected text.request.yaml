@@ -4,11 +4,11 @@ url: "{{base_url}}/v1/courses/{{course_id}}/explicate"
 method: POST
 headers:
   Content-Type: application/json
+  Authorization: "Bearer {{clerk_session_token}}"
 body:
   type: json
   content: |-
     {
-      "user_id": "{{user_id}}",
       "selected_text": "A for loop binds each list item to a name and runs the indented block.",
       "lesson_id": "loop-basics"
     }

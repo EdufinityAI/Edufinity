@@ -4,11 +4,11 @@ url: "{{base_url}}/v1/discussions/{{discussion_id}}/reply"
 method: POST
 headers:
   Content-Type: application/json
+  Authorization: "Bearer {{clerk_session_token}}"
 body:
   type: json
   content: |-
     {
-      "user_id": "{{user_id}}",
       "message": "I am a beginner and can study thirty minutes per day"
     }
 scripts:

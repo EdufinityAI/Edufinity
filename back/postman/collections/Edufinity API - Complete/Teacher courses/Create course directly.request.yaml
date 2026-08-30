@@ -4,11 +4,11 @@ url: "{{base_url}}/v1/courses"
 method: POST
 headers:
   Content-Type: application/json
+  Authorization: "Bearer {{clerk_session_token}}"
 body:
   type: json
   content: |-
     {
-      "user_id": "{{user_id}}",
       "learning_request": "Teach me Python loops for automating repetitive tasks",
       "source_type": "learning_path",
       "audience_level": "beginner",

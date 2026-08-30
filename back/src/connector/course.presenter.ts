@@ -25,6 +25,6 @@ export function toCourseFileResponse(course: Course) {
   return {
     name: course.fileName,
     mime_type: "text/html",
-    url: `/v1/courses/${course.id}/file?user_id=${encodeURIComponent(course.userId)}`,
+    url: `/v1/courses/${course.id}/file`,
   };
 }
