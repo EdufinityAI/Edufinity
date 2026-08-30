@@ -17,4 +17,12 @@ See [`back/README.md`](back/README.md) for configuration, API routes, and usage.
 
 ## Frontend
 
-The `front/` directory is reserved for the React application. Its framework and tooling can be initialized there without mixing frontend dependencies with the API.
+The React, TypeScript, and Untitled UI frontend lives in `front/`:
+
+```bash
+cd front
+npm install
+npm run dev
+```
+
+During development, Vite proxies frontend `/api` requests to the backend on port `3000`. See [`front/README.md`](front/README.md) for architecture and environment configuration.
