@@ -19,7 +19,7 @@ VITE_BACKEND_URL=http://localhost:3000
 VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
 ```
 
-Clerk provides the `/sign-in` and `/sign-up` views directly from the React frontend. It manages the browser session, refresh, and expiration without requiring Edufinity authentication endpoints. Only the publishable key is used by browser code; never expose a Clerk secret key through a `VITE_*` variable. Future protected backend endpoints must still verify Clerk session tokens server-side.
+Clerk provides the `/sign-in` and `/sign-up` views directly from the React frontend. It manages the browser session, refresh, and expiration without requiring Edufinity authentication endpoints. The API client calls Clerk's `getToken()` for each request and sends that current session JWT as a Bearer token; it does not copy tokens into web storage. Only the publishable key is used by browser code; never expose a Clerk secret key through a `VITE_*` variable. Protected backend endpoints verify Clerk session tokens server-side.
 
 ## Architecture
 
