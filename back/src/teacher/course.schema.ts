@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { preferredLearningStyleSchema } from "./preferred-learning-style.js";
+import { safeExternalUrlSchema } from "../security/url.schema.js";
 
 export const activityTypeSchema = z.enum([
   "quiz",
@@ -58,7 +59,7 @@ export const coursePlanSchema = z.object({
   })).length(3),
   resources: z.array(z.object({
     title: z.string().min(1).max(160),
-    url: z.url(),
+    url: safeExternalUrlSchema,
   })).max(8).default([]),
 });
 

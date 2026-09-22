@@ -51,7 +51,9 @@ export class ApiClient {
 
       if (!response.ok) {
         const errorPayload = toErrorPayload(payload);
-        if (response.status === 401) this.tokenProvider.clearSession();
+        // A tokenless request can briefly occur while Clerk restores the client
+        // session. Only a token that the API explicitly rejects is invalid.
+        if (response.status === 401 && token) this.tokenProvider.clearSession();
 
         throw new ApiError(
           errorPayload.message || messageForStatus(response.status),

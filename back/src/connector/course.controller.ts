@@ -1,15 +1,20 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import type { AppConfig } from "../config.js";
 import type { ExplicatorService } from "../explicator/explicator.service.js";
+import { expensiveRateLimit } from "../security/security.plugin.js";
 import type { CourseRepository } from "../teacher/course.repository.js";
-import { toCourseFileResponse, toCourseResponse } from "./course.presenter.js";
+import { toCourseFileResponse, toCourseResponse, toCourseSummaryResponse } from "./course.presenter.js";
 import {
+  completeLessonRequestSchema,
   courseParamsSchema,
   courseQuerySchema,
   createCourseRequestSchema,
   explicateSelectionRequestSchema,
+  lessonProgressParamsSchema,
   nextLessonRequestSchema,
 } from "./course.schema.js";
+import { toFollowUpOption } from "./follow-up-suggestion.js";
 import type { LearningConnector } from "./learning.connector.js";
 
 export function registerCourseController(
@@ -17,8 +22,11 @@ export function registerCourseController(
   connector: LearningConnector,
   courses: CourseRepository,
   explicator: ExplicatorService,
+  config: AppConfig,
 ) {
-  app.post("/v1/courses", async (request, reply) => {
+  app.post("/v1/courses", {
+    config: { rateLimit: expensiveRateLimit(config) },
+  }, async (request, reply) => {
     const input = createCourseRequestSchema.safeParse(request.body);
     if (!input.success) {
       return reply.code(400).send({ error: "invalid_request", details: z.flattenError(input.error) });
@@ -29,6 +37,16 @@ export function registerCourseController(
       course: toCourseResponse(course),
       file: toCourseFileResponse(course),
     });
+  });
+
+  app.get("/v1/courses", async (request, reply) => {
+    const query = courseQuerySchema.safeParse(request.query);
+    if (!query.success) {
+      return reply.code(400).send({ error: "invalid_request" });
+    }
+
+    const userCourses = await courses.listCourses(query.data.user_id);
+    return { courses: userCourses.map(toCourseSummaryResponse) };
   });
 
   app.get("/v1/courses/:courseId", async (request, reply) => {
@@ -43,7 +61,33 @@ export function registerCourseController(
     return { course: toCourseResponse(course) };
   });
 
-  app.post("/v1/courses/:courseId/next-lesson", async (request, reply) => {
+  app.post("/v1/courses/:courseId/lessons/:lessonId/complete", async (request, reply) => {
+    const params = lessonProgressParamsSchema.safeParse(request.params);
+    const input = completeLessonRequestSchema.safeParse(request.body);
+    if (!params.success || !input.success) {
+      return reply.code(400).send({ error: "invalid_request" });
+    }
+
+    const course = await courses.getCourse(params.data.courseId, input.data.user_id);
+    if (!course) return reply.code(404).send({ error: "course_not_found" });
+
+    const activityAvailable = course.document.activities.some(
+      ({ lesson_id }) => lesson_id === params.data.lessonId,
+    );
+    if (!activityAvailable) return reply.code(400).send({ error: "lesson_not_available" });
+
+    const updatedCourse = await courses.completeLesson(
+      course.id,
+      course.userId,
+      params.data.lessonId,
+    );
+    if (!updatedCourse) return reply.code(404).send({ error: "course_not_found" });
+    return { course: toCourseResponse(updatedCourse) };
+  });
+
+  app.post("/v1/courses/:courseId/next-lesson", {
+    config: { rateLimit: expensiveRateLimit(config) },
+  }, async (request, reply) => {
     const params = courseParamsSchema.safeParse(request.params);
     const input = nextLessonRequestSchema.safeParse(request.body);
     if (!params.success || !input.success) {
@@ -55,24 +99,21 @@ export function registerCourseController(
 
     const updatedCourse = await connector.generateNextLesson(course);
     if (!updatedCourse) {
-      const followUpOptions = course.document.plan.follow_up_courses.map((option, index) => ({
-        index: index + 1,
-        ...option,
-      }));
+      const followUpOptions = course.document.plan.follow_up_courses.map(toFollowUpOption);
 
-      if (input.data.follow_up_index === undefined) {
+      if (input.data.suggestion_id === undefined) {
         return {
           action: "follow_up_selection_required",
-          message: "The course is complete. Choose a follow-up by sending follow_up_index from 1 to 3.",
+          message: "The course is complete. Choose a follow-up by sending its suggestion_id.",
           follow_up_options: followUpOptions,
         };
       }
 
-      const selectedFollowUp = followUpOptions[input.data.follow_up_index - 1];
-      const followUpCourse = await connector.createFollowUpCourse(course, input.data.follow_up_index);
-      if (!selectedFollowUp || !followUpCourse) {
+      const selectedFollowUp = followUpOptions.find(({ id }) => id === input.data.suggestion_id);
+      if (!selectedFollowUp) {
         return reply.code(400).send({ error: "invalid_follow_up_selection" });
       }
+      const followUpCourse = await connector.createFollowUpCourse(course, selectedFollowUp);
 
       return reply.code(201).send({
         action: "follow_up_course_created",
@@ -94,7 +135,9 @@ export function registerCourseController(
     };
   });
 
-  app.post("/v1/courses/:courseId/explicate", async (request, reply) => {
+  app.post("/v1/courses/:courseId/explicate", {
+    config: { rateLimit: expensiveRateLimit(config) },
+  }, async (request, reply) => {
     const params = courseParamsSchema.safeParse(request.params);
     const input = explicateSelectionRequestSchema.safeParse(request.body);
     if (!params.success || !input.success) {
@@ -133,7 +176,7 @@ export function registerCourseController(
 
     const course = await courses.getCourse(params.data.courseId, query.data.user_id);
     if (!course) return reply.code(404).send({ error: "course_not_found" });
-    const htmlContent = await connector.renderCourseFile(course);
+    const htmlContent = await connector.renderCourseFile(course, reply.cspNonce.script);
 
     return reply
       .type("text/html; charset=utf-8")

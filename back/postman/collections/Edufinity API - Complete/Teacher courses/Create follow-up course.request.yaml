@@ -10,7 +10,7 @@ body:
   type: json
   content: |-
     {
-      "follow_up_index": 1
+      "suggestion_id": "{{follow_up_suggestion_id}}"
     }
 scripts:
   - type: afterResponse
@@ -20,7 +20,7 @@ scripts:
       if (pm.response.code === 201 && body.course && body.file) {
         pm.test('selected recommendation was used', () => {
           pm.expect(body.action).to.eql('follow_up_course_created');
-          pm.expect(body.selected_follow_up.index).to.eql(1);
+          pm.expect(body.selected_follow_up.id).to.eql(pm.collectionVariables.get('follow_up_suggestion_id'));
         });
         pm.collectionVariables.set('follow_up_course_id', body.course.id);
         pm.collectionVariables.set('follow_up_course_file_url', body.file.url);

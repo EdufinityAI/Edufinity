@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { Pool } from "pg";
 import { createPostgresPool } from "../db/connection.js";
@@ -47,6 +47,13 @@ export class CourseRepository {
     return rows[0] ? mapCourse(rows[0]) : null;
   }
 
+  async listCourses(userId: string): Promise<Course[]> {
+    const rows = await this.db.select().from(courses)
+      .where(eq(courses.userId, userId))
+      .orderBy(desc(courses.updatedAt));
+    return rows.map(mapCourse);
+  }
+
   async updateCourseDocument(
     id: string,
     userId: string,
@@ -55,6 +62,24 @@ export class CourseRepository {
   ): Promise<Course | null> {
     const [row] = await this.db.update(courses)
       .set({ document, htmlContent, updatedAt: new Date() })
+      .where(and(eq(courses.id, id), eq(courses.userId, userId)))
+      .returning();
+    return row ? mapCourse(row) : null;
+  }
+
+  async completeLesson(id: string, userId: string, lessonId: string): Promise<Course | null> {
+    const course = await this.getCourse(id, userId);
+    if (!course) return null;
+
+    const completedLessonIds = course.document.completedLessonIds ?? [];
+    if (completedLessonIds.includes(lessonId)) return course;
+
+    const document: CourseDocument = {
+      ...course.document,
+      completedLessonIds: [...completedLessonIds, lessonId],
+    };
+    const [row] = await this.db.update(courses)
+      .set({ document, updatedAt: new Date() })
       .where(and(eq(courses.id, id), eq(courses.userId, userId)))
       .returning();
     return row ? mapCourse(row) : null;
@@ -106,7 +131,10 @@ function mapCourse(row: CourseRow): Course {
     learningRequest: row.learningRequest,
     title: row.title,
     status: row.status,
-    document: row.document,
+    document: {
+      ...row.document,
+      completedLessonIds: row.document.completedLessonIds ?? [],
+    },
     htmlContent: row.htmlContent,
     fileName: row.fileName,
     createdAt: row.createdAt.toISOString(),

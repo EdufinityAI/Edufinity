@@ -1,6 +1,6 @@
 export { createLlmClient } from "./client.js";
 export { compactHistory, formatConversationTranscript } from "./conversation-history.js";
-export { LlmRateLimitError, normalizeLlmError } from "./error.js";
+export { LlmRateLimitError, LlmTimeoutError, normalizeLlmError } from "./error.js";
 export { createGenieClient } from "./genie-client.js";
 export { GENIE_SYSTEM_PROMPT, OUT_OF_SCOPE_RESPONSE } from "./genie-prompt.js";
 export { createLanguageModel } from "./model.js";

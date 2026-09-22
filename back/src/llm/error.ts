@@ -5,9 +5,36 @@ export class LlmRateLimitError extends Error {
   }
 }
 
+export class LlmTimeoutError extends Error {
+  constructor(cause: unknown) {
+    super("The configured AI provider request timed out", { cause });
+    this.name = "LlmTimeoutError";
+  }
+}
+
 export function normalizeLlmError(error: unknown): Error {
   if (findStatusCode(error) === 429) return new LlmRateLimitError(error);
+  if (findErrorName(error, new Set()) === "TimeoutError") return new LlmTimeoutError(error);
   return error instanceof Error ? error : new Error("The AI provider request failed", { cause: error });
+}
+
+function findErrorName(error: unknown, seen: Set<unknown>): string | undefined {
+  if (!error || typeof error !== "object" || seen.has(error)) return undefined;
+  seen.add(error);
+  const candidate = error as { name?: unknown; cause?: unknown; aggregateErrors?: unknown; errors?: unknown };
+  if (typeof candidate.name === "string" && candidate.name === "TimeoutError") return candidate.name;
+  for (const nested of [candidate.cause, candidate.aggregateErrors, candidate.errors]) {
+    if (Array.isArray(nested)) {
+      for (const item of nested) {
+        const name = findErrorName(item, seen);
+        if (name) return name;
+      }
+    } else {
+      const name = findErrorName(nested, seen);
+      if (name) return name;
+    }
+  }
+  return undefined;
 }
 
 function findStatusCode(error: unknown, seen = new Set<unknown>()): number | undefined {

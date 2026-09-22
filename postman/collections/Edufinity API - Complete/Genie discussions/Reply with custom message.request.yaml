@@ -1,0 +1,22 @@
+$kind: http-request
+description: Replies with custom learner text. After GENIE_MAX_QUESTIONS, this request automatically returns a generated course.
+url: "{{base_url}}/v1/discussions/{{discussion_id}}/reply"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{clerk_session_token}}
+body:
+  type: json
+  content: |-
+    {
+      "message": "I am a beginner and can study thirty minutes per day"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      if (body.course?.id) pm.collectionVariables.set('course_id', body.course.id);
+      if (body.file?.url) pm.collectionVariables.set('course_file_url', body.file.url);
+    language: text/javascript
+order: 2000

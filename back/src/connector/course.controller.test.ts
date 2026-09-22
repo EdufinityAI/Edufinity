@@ -194,9 +194,25 @@ describe("course connector API", () => {
         };
         return storedCourse;
       }),
+      listCourses: vi.fn(async (userId: string) => storedCourse?.userId === userId ? [storedCourse] : []),
       getCourse: vi.fn(async (_id: string, userId: string) => storedCourse?.userId === userId ? storedCourse : null),
       updateCourseDocument: vi.fn(async (_id: string, _userId: string, document: unknown, htmlContent: string) => {
         storedCourse = { ...storedCourse, document, htmlContent, updatedAt: "2026-01-01T00:01:00.000Z" };
+        return storedCourse;
+      }),
+      completeLesson: vi.fn(async (_id: string, _userId: string, lessonId: string) => {
+        const currentDocument = storedCourse?.document as { completedLessonIds?: string[] };
+        const completedLessonIds = currentDocument.completedLessonIds ?? [];
+        storedCourse = {
+          ...storedCourse,
+          document: {
+            ...currentDocument,
+            completedLessonIds: completedLessonIds.includes(lessonId)
+              ? completedLessonIds
+              : [...completedLessonIds, lessonId],
+          },
+          updatedAt: "2026-01-01T00:02:00.000Z",
+        };
         return storedCourse;
       }),
     };
@@ -230,6 +246,7 @@ describe("course connector API", () => {
         },
         progress: {
           generated_lessons: 2,
+          completed_lessons: 0,
           total_lessons: 2,
           next_lesson_available: false,
           follow_up_available: true,
@@ -238,24 +255,74 @@ describe("course connector API", () => {
       file: { name: "python-loops-in-practice.html", mime_type: "text/html" },
     });
 
+    const listed = await app.inject({ method: "GET", url: "/v1/courses" });
+    expect(listed.statusCode).toBe(200);
+    expect(listed.json()).toEqual({
+      courses: [expect.objectContaining({
+        id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+        title: "Python Loops in Practice",
+        audience_level: "beginner",
+        estimated_minutes: 15,
+        progress: {
+          generated_lessons: 2,
+          completed_lessons: 0,
+          total_lessons: 2,
+          next_lesson_available: false,
+          follow_up_available: true,
+        },
+      })],
+    });
+    expect(courseRepository.listCourses).toHaveBeenCalledWith("learner");
+
+    const unavailableLesson = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/lessons/not-a-lesson/complete",
+      payload: {},
+    });
+    expect(unavailableLesson.statusCode).toBe(400);
+    expect(unavailableLesson.json()).toEqual({ error: "lesson_not_available" });
+
+    const completedLesson = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/lessons/loop-basics/complete",
+      payload: {},
+    });
+    expect(completedLesson.statusCode).toBe(200);
+    expect(completedLesson.json()).toMatchObject({
+      course: {
+        document: { completedLessonIds: ["loop-basics"] },
+        progress: { completed_lessons: 1, total_lessons: 2 },
+      },
+    });
+
+    const completedAgain = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/lessons/loop-basics/complete",
+      payload: {},
+    });
+    expect(completedAgain.json().course.progress.completed_lessons).toBe(1);
+
     const followUpChoices = await app.inject({
       method: "POST",
       url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
       payload: {},
     });
     expect(followUpChoices.statusCode).toBe(200);
-    expect(followUpChoices.json()).toMatchObject({
+    const followUpChoicesBody = followUpChoices.json();
+    expect(followUpChoicesBody).toMatchObject({
       action: "follow_up_selection_required",
       follow_up_options: [
         {
-          index: 1,
+          id: expect.stringMatching(/^suggestion_[a-f0-9]{16}$/),
           title: "Python While Loops",
           learning_request: "Teach me Python while loops with safe stopping conditions.",
         },
-        { index: 2, title: "Python List Comprehensions" },
-        { index: 3, title: "File Automation with Python" },
+        { id: expect.stringMatching(/^suggestion_[a-f0-9]{16}$/), title: "Python List Comprehensions" },
+        { id: expect.stringMatching(/^suggestion_[a-f0-9]{16}$/), title: "File Automation with Python" },
       ],
     });
+    const suggestionIds = followUpChoicesBody.follow_up_options.map(({ id }: { id: string }) => id);
+    expect(new Set(suggestionIds).size).toBe(3);
 
     const downloaded = await app.inject({
       method: "GET",
@@ -264,6 +331,8 @@ describe("course connector API", () => {
     expect(downloaded.statusCode).toBe(200);
     expect(downloaded.headers["content-type"]).toContain("text/html");
     expect(downloaded.headers["content-disposition"]).toContain("inline");
+    expect(downloaded.headers["content-security-policy"]).toContain("script-src 'self' 'nonce-");
+    expect(downloaded.headers["x-content-type-options"]).toBe("nosniff");
     expect(downloaded.body).toContain("Python Loops in Practice");
     expect(downloaded.body).toContain("Recall Loop Syntax");
     expect(downloaded.body).toContain("Practice Loop Control");
@@ -275,7 +344,7 @@ describe("course connector API", () => {
     expect(downloaded.body).toContain("Explicator");
     expect(downloaded.body).toContain("/explicate");
     expect(downloaded.body).not.toContain("activityDocuments");
-    const outerScript = downloaded.body.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)?.[1];
+    const outerScript = downloaded.body.match(/<script nonce="[A-Za-z0-9_-]+">([\s\S]*?)<\/script>\s*<\/body>/)?.[1];
     expect(outerScript).toBeDefined();
     expect(() => Function(outerScript!)).not.toThrow();
 
@@ -315,16 +384,32 @@ describe("course connector API", () => {
       },
     });
 
-    const selectedFollowUp = await app.inject({
+    const legacyIndexFollowUp = await app.inject({
       method: "POST",
       url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
       payload: { follow_up_index: 1 },
+    });
+    expect(legacyIndexFollowUp.statusCode).toBe(400);
+    expect(legacyIndexFollowUp.json()).toMatchObject({ error: "invalid_request" });
+
+    const invalidFollowUp = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
+      payload: { suggestion_id: "suggestion_0000000000000000" },
+    });
+    expect(invalidFollowUp.statusCode).toBe(400);
+    expect(invalidFollowUp.json()).toEqual({ error: "invalid_follow_up_selection" });
+
+    const selectedFollowUp = await app.inject({
+      method: "POST",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/next-lesson",
+      payload: { suggestion_id: suggestionIds[0] },
     });
     expect(selectedFollowUp.statusCode).toBe(201);
     expect(selectedFollowUp.json()).toMatchObject({
       action: "follow_up_course_created",
       selected_follow_up: {
-        index: 1,
+        id: suggestionIds[0],
         title: "Python While Loops",
         learning_request: "Teach me Python while loops with safe stopping conditions.",
       },

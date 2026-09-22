@@ -8,6 +8,13 @@ export function registerListDiscussionsController(
   { repository }: DiscussionControllerDependencies,
 ) {
   app.get("/v1/discussions", async (request, reply) => {
+    if (!request.auth) {
+      return reply.code(401).send({
+        error: "unauthorized",
+        message: "A valid, unexpired Clerk user token is required.",
+      });
+    }
+
     const input = listDiscussionsSchema.safeParse(request.query);
     if (!input.success) {
       return reply.code(400).send({
@@ -17,7 +24,7 @@ export function registerListDiscussionsController(
     }
 
     const discussions = await repository.listDiscussions(
-      input.data.user_id,
+      request.auth.session.userId,
       input.data.limit,
       input.data.cursor,
     );

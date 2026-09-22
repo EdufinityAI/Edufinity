@@ -1,4 +1,4 @@
-import { createClerkClient, type ClerkClient, type User } from "@clerk/backend";
+import { createClerkClient, verifyToken, type ClerkClient, type User } from "@clerk/backend";
 import type { FastifyRequest } from "fastify";
 import type { AppConfig } from "../config.js";
 import type { AuthenticatedSession, IdentityProfile, IdentityProvider } from "./auth.types.js";
@@ -6,7 +6,11 @@ import type { AuthenticatedSession, IdentityProfile, IdentityProvider } from "./
 export class ClerkIdentityProvider implements IdentityProvider {
   private readonly client: ClerkClient;
 
-  constructor(private readonly config: AppConfig, client?: ClerkClient) {
+  constructor(
+    private readonly config: AppConfig,
+    client?: ClerkClient,
+    private readonly verifyClerkToken: typeof verifyToken = verifyToken,
+  ) {
     this.client = client ?? createClerkClient({
       secretKey: config.CLERK_SECRET_KEY,
       publishableKey: config.CLERK_PUBLISHABLE_KEY,
@@ -24,18 +28,65 @@ export class ClerkIdentityProvider implements IdentityProvider {
       publishableKey: this.config.CLERK_PUBLISHABLE_KEY,
     });
 
-    if (!state.isAuthenticated) return null;
+    if (!state.isAuthenticated) {
+      if (
+        state.reason !== "token-type-mismatch"
+        || this.config.CLERK_ALLOW_JWT_TEMPLATES !== "true"
+      ) return null;
+      return this.authenticateJwtTemplate(request);
+    }
 
     const auth = state.toAuth();
     const claims = auth.sessionClaims;
-    if (!auth.userId || !auth.sessionId || !claims) return null;
+    if (
+      !auth.userId
+      || !claims
+      || !Number.isFinite(claims.iat)
+      || !Number.isFinite(claims.exp)
+      || claims.exp <= claims.iat
+    ) return null;
 
     return {
       userId: auth.userId,
-      sessionId: auth.sessionId,
+      sessionId: auth.sessionId ?? null,
       issuedAt: new Date(claims.iat * 1_000),
       expiresAt: new Date(claims.exp * 1_000),
     };
+  }
+
+  private async authenticateJwtTemplate(request: FastifyRequest): Promise<AuthenticatedSession | null> {
+    const token = getBearerToken(request);
+    if (!token) return null;
+
+    try {
+      const claims = await this.verifyClerkToken(token, {
+        authorizedParties: this.config.CLERK_AUTHORIZED_PARTIES,
+        clockSkewInMs: this.config.CLERK_CLOCK_SKEW_MS,
+        jwtKey: normalizeJwtKey(this.config.CLERK_JWT_KEY),
+        secretKey: this.config.CLERK_SECRET_KEY,
+      });
+
+      if (
+        typeof claims.sub !== "string"
+        || !claims.sub.startsWith("user_")
+        || typeof claims.iat !== "number"
+        || typeof claims.exp !== "number"
+        || !Number.isFinite(claims.iat)
+        || !Number.isFinite(claims.exp)
+        || claims.exp <= claims.iat
+      ) {
+        return null;
+      }
+
+      return {
+        userId: claims.sub,
+        sessionId: null,
+        issuedAt: new Date(claims.iat * 1_000),
+        expiresAt: new Date(claims.exp * 1_000),
+      };
+    } catch {
+      return null;
+    }
   }
 
   async getUser(userId: string): Promise<IdentityProfile> {
@@ -76,4 +127,10 @@ function toIdentityProfile(user: User): IdentityProfile {
 
 function normalizeJwtKey(jwtKey: string | undefined): string | undefined {
   return jwtKey?.replace(/\\n/g, "\n");
+}
+
+function getBearerToken(request: FastifyRequest): string | null {
+  const authorization = request.headers.authorization;
+  const match = authorization?.match(/^Bearer\s+(.+)$/i);
+  return match?.[1]?.trim() || null;
 }

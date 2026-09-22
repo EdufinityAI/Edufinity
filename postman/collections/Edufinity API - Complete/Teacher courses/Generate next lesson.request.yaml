@@ -1,0 +1,28 @@
+$kind: http-request
+description: Generates the next planned lesson. If the course is complete, returns three follow-up course options; send a returned suggestion ID to create the selected course.
+url: "{{base_url}}/v1/courses/{{course_id}}/next-lesson"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{clerk_session_token}}
+body:
+  type: json
+  content: "{}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns a next step', () => pm.expect([200, 201]).to.include(pm.response.code));
+      const body = pm.response.json();
+      if (body.lesson) {
+        pm.test('next lesson was generated', () => pm.expect(body.lesson.index).to.be.above(1));
+        pm.collectionVariables.set('course_file_url', body.file.url);
+      } else {
+        pm.test('follow-up choices were returned', () => {
+          pm.expect(body.action).to.eql('follow_up_selection_required');
+          pm.expect(body.follow_up_options).to.have.length(3);
+          body.follow_up_options.forEach((option) => pm.expect(option.id).to.be.a('string').and.not.empty);
+        });
+        pm.collectionVariables.set('follow_up_suggestion_id', body.follow_up_options[0].id);
+      }
+    language: text/javascript
+order: 2000

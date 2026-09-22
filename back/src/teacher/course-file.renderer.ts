@@ -1,4 +1,5 @@
 import type { CoursePlan } from "./course.schema.js";
+import { createCspNonce, requireValidCspNonce } from "../security/csp-nonce.js";
 
 export type RenderedActivity = {
   lessonId: string;
@@ -6,7 +7,8 @@ export type RenderedActivity = {
 };
 
 export class CourseFileRenderer {
-  render(plan: CoursePlan, activities: RenderedActivity[]): string {
+  render(plan: CoursePlan, activities: RenderedActivity[], scriptNonce = createCspNonce()): string {
+    const nonce = requireValidCspNonce(scriptNonce);
     const documents = new Map(activities.map((activity) => [activity.lessonId, activity.document]));
     const youngLearner = plan.young_learner_profile;
     const isYoungLearner = youngLearner?.is_child === true;
@@ -37,8 +39,12 @@ export class CourseFileRenderer {
     }).join("\n");
 
     const roadmap = `<nav class="roadmap" aria-label="Course roadmap"><h2>Course roadmap</h2><ol>${plan.lessons.map((lesson, index) => `<li><a href="#${escapeHtml(lesson.id)}"><span>${index + 1}</span>${escapeHtml(lesson.title)}</a></li>`).join("")}</ol></nav>`;
-    const resources = plan.resources.length > 0
-      ? `<section class="resources"><p class="eyebrow">Go deeper</p><h2>Trusted resources</h2><div class="resource-grid">${plan.resources.map((resource) => `<a class="resource-card" href="${escapeHtml(resource.url)}" target="_blank" rel="noreferrer"><strong>${escapeHtml(resource.title)}</strong><span>${escapeHtml(resourceHost(resource.url))}</span></a>`).join("")}</div></section>`
+    const safeResources = plan.resources.flatMap((resource) => {
+      const url = safeResourceUrl(resource.url);
+      return url ? [{ ...resource, url }] : [];
+    });
+    const resources = safeResources.length > 0
+      ? `<section class="resources"><p class="eyebrow">Go deeper</p><h2>Trusted resources</h2><div class="resource-grid">${safeResources.map((resource) => `<a class="resource-card" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(resource.title)}</strong><span>${escapeHtml(resourceHost(resource.url))}</span></a>`).join("")}</div></section>`
       : "";
     const followUpCourses = plan.follow_up_courses?.length === 3
       ? plan.follow_up_courses
@@ -50,6 +56,8 @@ export class CourseFileRenderer {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-src 'self'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <title>${escapeHtml(plan.title)}</title>
   <style>
     :root{--ink:#172033;--muted:#596579;--paper:#fff;--wash:#f1f5f9;--accent:#4f46e5;--line:#dbe3ec;font:16px/1.65 Inter,ui-sans-serif,system-ui,sans-serif}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--wash);color:var(--ink)}main{width:min(900px,calc(100% - 32px));margin:40px auto}.hero,.lesson,section,.roadmap{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,5vw,48px);margin:20px 0;box-shadow:0 12px 30px #1720330d}h1,h2,h3{line-height:1.18}h1{font-size:clamp(2rem,6vw,4rem);margin:.2em 0}.eyebrow{color:var(--accent);font-weight:750;text-transform:uppercase;letter-spacing:.08em}.mission,.objective{font-size:1.08rem}.example{border-left:4px solid var(--accent);background:#eef2ff;padding:12px 18px;margin:24px 0}iframe{display:block;width:100%;min-height:680px;border:0;border-radius:14px;background:var(--wash);margin-top:16px}.result{color:var(--muted);font-weight:650}a{color:var(--accent)}.roadmap ol{display:grid;gap:10px;padding:0;list-style:none}.roadmap a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700}.roadmap a span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#eef2ff;color:var(--accent)}.resource-grid,.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.resource-card,.course-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:18px;background:#f8fafc}.resource-card{text-decoration:none;color:var(--ink)}.resource-card:hover{border-color:var(--accent)}.resource-card span,.course-card small{color:var(--muted)}.course-card h3,.course-card p{margin:0}.course-card .level{align-self:flex-start;border-radius:999px;padding:3px 9px;background:#eef2ff;color:var(--accent);font-size:.78rem;font-weight:800;text-transform:uppercase}.course-card code{display:block;white-space:normal;background:#172033;color:#f8fafc;padding:10px;border-radius:9px;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}@media(max-width:600px){main{width:min(100% - 16px,900px);margin:8px auto}.hero,.lesson,section,.roadmap{padding:20px;border-radius:12px}iframe{min-height:760px}}
@@ -91,7 +99,7 @@ export class CourseFileRenderer {
       <div id="explicator-question-wrap" hidden><p class="explicator-label">Check your understanding</p><p id="explicator-question"></p></div>
     </div>
   </aside>
-  <script>
+  <script nonce="${nonce}">
     window.addEventListener('message', event => {
       const payload = event.data && event.data.payload;
       if (!payload || !payload.component || !payload.score) return;
@@ -189,6 +197,16 @@ function nextLevel(level: CoursePlan["audience_level"]): CoursePlan["audience_le
 
 function resourceHost(url: string): string {
   return new URL(url).hostname.replace(/^www\./, "");
+}
+
+function safeResourceUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
 }
 
 function escapeHtml(value: string): string {

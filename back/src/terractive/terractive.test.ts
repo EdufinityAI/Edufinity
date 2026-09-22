@@ -141,9 +141,27 @@ describe("Terractive contracts", () => {
   });
 
   it.each(activities)("injects a validated $type config into its frozen engine", async (activity) => {
-    const html = await new TerractiveTemplateRenderer().render(activity);
+    const html = await new TerractiveTemplateRenderer().render(activity, "secureNonce_1234567890");
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain(activity.config.title);
+    expect(html).toContain("script-src 'nonce-secureNonce_1234567890'");
+    expect(html).toContain('<script nonce="secureNonce_1234567890">');
+    expect(html).not.toContain("<script>");
+  });
+
+  it("keeps model text inert inside the generated activity document", async () => {
+    const hostile = {
+      ...activities[0],
+      config: {
+        ...activities[0].config,
+        title: '</script><script>globalThis.compromised = true</script>',
+      },
+    } as typeof activities[0];
+
+    const html = await new TerractiveTemplateRenderer().render(hostile, "secureNonce_1234567890");
+
+    expect(html).not.toContain("</script><script>globalThis.compromised");
+    expect(html).toContain("\\u003c/script>\\u003cscript>globalThis.compromised");
   });
 
   it("rejects category items that point to an unknown category", () => {

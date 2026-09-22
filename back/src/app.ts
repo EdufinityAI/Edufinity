@@ -11,7 +11,8 @@ import { ExplicatorService } from "./explicator/explicator.service.js";
 import { DiscussionRepository } from "./genie/genie.repository.js";
 import { registerGenieControllers } from "./genie/index.js";
 import { registerHealthController } from "./health.controller.js";
-import { LlmRateLimitError, type LlmClient, type StructuredLlmClient } from "./llm/index.js";
+import { LlmRateLimitError, LlmTimeoutError, type LlmClient, type StructuredLlmClient } from "./llm/index.js";
+import { registerSecurity } from "./security/security.plugin.js";
 import { CourseFileRenderer } from "./teacher/course-file.renderer.js";
 import { CourseRepository } from "./teacher/course.repository.js";
 import { TeacherService } from "./teacher/teacher.service.js";
@@ -27,7 +28,28 @@ export function createApp(
   authDependencies?: AuthDependencies,
 ) {
   if (!llm) throw new Error("An LLM client is required");
-  const app = Fastify({ logger: true, bodyLimit: 16_384 });
+  const app = Fastify({
+    logger: {
+      redact: {
+        paths: [
+          "req.headers.authorization",
+          "req.headers.cookie",
+          "request.headers.authorization",
+          "request.headers.cookie",
+          "headers.authorization",
+          "headers.cookie",
+          "*.password",
+          "*.secret",
+          "*.token",
+          "*.apiKey",
+        ],
+        censor: "[REDACTED]",
+      },
+    },
+    bodyLimit: 16_384,
+    requestTimeout: config.REQUEST_TIMEOUT_MS ?? 130_000,
+    trustProxy: config.TRUSTED_PROXIES?.length ? config.TRUSTED_PROXIES : false,
+  });
   const authentication = authDependencies ?? {
     identityProvider: new ClerkIdentityProvider(config),
     users: new UserRepository(config.DATABASE_URL),
@@ -53,27 +75,40 @@ export function createApp(
   const courseCreator = courseBridge ?? new GenieTeacherBridge(courseConnector);
 
   registerAuthentication(app, config, authentication);
-  registerHealthController(
-    app,
-    repository,
-    config.DATABASE_ENABLE_WARMUP === "true",
-    config.DATABASE_WARMUP_TIMEOUT_MS,
-  );
-  registerGenieControllers(app, { config, repository, llm, courseCreator });
-  registerCourseController(
-    app,
-    courseConnector,
-    courseRepository,
-    new ExplicatorService(structuredLlm),
-  );
+  registerSecurity(app, config);
+  // @fastify/rate-limit attaches its hooks as routes are registered. Waiting
+  // for the security plugins to boot ensures every route receives those hooks.
+  app.after((error) => {
+    if (error) throw error;
+    registerHealthController(
+      app,
+      repository,
+      config.DATABASE_ENABLE_WARMUP === "true",
+      config.DATABASE_WARMUP_TIMEOUT_MS,
+    );
+    registerGenieControllers(app, { config, repository, llm, courseCreator });
+    registerCourseController(
+      app,
+      courseConnector,
+      courseRepository,
+      new ExplicatorService(structuredLlm),
+      config,
+    );
+  });
 
   app.setErrorHandler((error, _request, reply) => {
-    app.log.error(error);
+    app.log.error({ errorName: error instanceof Error ? error.name : "UnknownError" }, "Request failed");
     if (error instanceof z.ZodError) return reply.code(400).send({ error: "invalid_request", details: z.flattenError(error) });
     if (error instanceof LlmRateLimitError) {
       return reply.code(429).send({
         error: "llm_rate_limited",
         message: "The AI provider quota is exhausted. Retry later or configure another provider.",
+      });
+    }
+    if (error instanceof LlmTimeoutError) {
+      return reply.code(504).send({
+        error: "llm_timeout",
+        message: "The AI provider took too long to respond. Please try again.",
       });
     }
     return reply.code(500).send({ error: "internal_error" });

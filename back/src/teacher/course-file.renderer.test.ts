@@ -33,6 +33,22 @@ describe("CourseFileRenderer", () => {
     expect(html).not.toContain('<div class="young-ambient" aria-hidden="true">');
     expect(html).not.toContain('<div class="young-welcome">');
   });
+
+  it("drops unsafe persisted resource URLs and nonces its executable script", () => {
+    const html = new CourseFileRenderer().render({
+      ...basePlan,
+      resources: [
+        { title: "Unsafe", url: "javascript:alert(1)" },
+        { title: "Safe", url: "https://docs.example.com/guide" },
+      ],
+    }, renderedActivities, "secureNonce_1234567890");
+
+    expect(html).not.toContain("javascript:");
+    expect(html).not.toContain("Unsafe");
+    expect(html).toContain("https://docs.example.com/guide");
+    expect(html).toContain('<script nonce="secureNonce_1234567890">');
+    expect(html).toContain("script-src 'nonce-secureNonce_1234567890'");
+  });
 });
 
 const basePlan: CoursePlan = {

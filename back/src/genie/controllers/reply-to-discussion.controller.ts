@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { expensiveRateLimit } from "../../security/security.plugin.js";
 import { createCourseHandoff } from "../services/course-handoff.service.js";
 import {
   detectLearningMode,
@@ -22,7 +23,9 @@ export function registerReplyToDiscussionController(
   app: FastifyInstance,
   { config, repository, llm, courseCreator }: DiscussionControllerDependencies,
 ) {
-  app.post("/v1/discussions/:discussionId/reply", async (request, reply) => {
+  app.post("/v1/discussions/:discussionId/reply", {
+    config: { rateLimit: expensiveRateLimit(config) },
+  }, async (request, reply) => {
     const params = discussionParamsSchema.safeParse(request.params);
     const input = replyToDiscussionSchema.safeParse(request.body);
 

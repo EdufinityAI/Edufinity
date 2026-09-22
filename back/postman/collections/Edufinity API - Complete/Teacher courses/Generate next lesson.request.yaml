@@ -1,5 +1,5 @@
 $kind: http-request
-description: Generates the next planned lesson. If the course is complete, returns three follow-up course options; send follow_up_index to create the selected course.
+description: Generates the next planned lesson. If the course is complete, returns three follow-up course options; send a returned suggestion ID to create the selected course.
 url: "{{base_url}}/v1/courses/{{course_id}}/next-lesson"
 method: POST
 headers:
@@ -21,7 +21,9 @@ scripts:
         pm.test('follow-up choices were returned', () => {
           pm.expect(body.action).to.eql('follow_up_selection_required');
           pm.expect(body.follow_up_options).to.have.length(3);
+          body.follow_up_options.forEach((option) => pm.expect(option.id).to.be.a('string').and.not.empty);
         });
+        pm.collectionVariables.set('follow_up_suggestion_id', body.follow_up_options[0].id);
       }
     language: text/javascript
 order: 2000

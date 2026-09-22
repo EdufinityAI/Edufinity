@@ -1,0 +1,17 @@
+$kind: collection
+description: Complete Edufinity API collection. Set a Clerk session token, then run requests from top to bottom. Generated user, session, discussion, and course identifiers are saved automatically.
+variables:
+  base_url: http://localhost:3000
+  clerk_session_token: ""
+  invalid_or_expired_clerk_token: invalid-token
+  clerk_secret_key: ""
+  clerk_user_id: ""
+  clerk_session_id: ""
+  app_user_id: ""
+  app_primary_email: ""
+  discussion_id: ""
+  course_id: ""
+  course_file_url: ""
+  follow_up_suggestion_id: ""
+  follow_up_course_id: ""
+  follow_up_course_file_url: ""

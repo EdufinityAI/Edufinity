@@ -21,6 +21,21 @@ VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
 
 Clerk provides the `/sign-in` and `/sign-up` views directly from the React frontend. It manages the browser session, refresh, and expiration without requiring Edufinity authentication endpoints. The API client calls Clerk's `getToken()` for each request and sends that current session JWT as a Bearer token; it does not copy tokens into web storage. Only the publishable key is used by browser code; never expose a Clerk secret key through a `VITE_*` variable. Protected backend endpoints verify Clerk session tokens server-side.
 
+## Production security headers
+
+`public/_headers` is copied into the production build for hosts that support the
+Cloudflare Pages/Netlify headers format. It applies CSP, clickjacking protection,
+content-type sniffing protection, a referrer policy, a permissions policy, and
+HSTS. If your host does not consume `_headers`, configure the same values in its
+response-header settings; a file in the bundle cannot set HTTP response headers
+by itself.
+
+The checked-in CSP covers Clerk's standard Frontend API and bot-protection
+domains and assumes `VITE_API_BASE_URL=/api`. If Clerk uses a custom Frontend API
+domain, or the API is hosted on a separate HTTPS origin, add only those exact
+origins to `script-src`/`connect-src` before deployment. Keep the production app
+and API on HTTPS.
+
 ## Architecture
 
 - `src/app/` contains application and service composition.

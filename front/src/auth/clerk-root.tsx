@@ -15,6 +15,10 @@ export function ClerkRoot() {
       publishableKey={environment.clerkPublishableKey}
       routerPush={(to) => void navigate(to)}
       routerReplace={(to) => void navigate(to, { replace: true })}
+      signInUrl="/sign-in"
+      signUpUrl="/sign-up"
+      signInFallbackRedirectUrl="/"
+      signUpFallbackRedirectUrl="/"
     >
       <ClerkSessionBridge>
         <App />

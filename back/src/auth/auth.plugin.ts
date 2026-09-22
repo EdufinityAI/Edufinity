@@ -29,7 +29,7 @@ export function registerAuthentication(
     try {
       session = await dependencies.identityProvider.authenticate(request);
     } catch (error) {
-      request.log.error({ error }, "Clerk token verification failed unexpectedly");
+      request.log.error({ errorName: errorName(error) }, "Clerk token verification failed unexpectedly");
       return reply.code(503).send({
         error: "authentication_unavailable",
         message: "Authentication is temporarily unavailable.",
@@ -39,7 +39,7 @@ export function registerAuthentication(
     if (!session) {
       return reply.code(401).send({
         error: "unauthorized",
-        message: "A valid, unexpired Clerk session token is required.",
+        message: "A valid, unexpired Clerk user token is required.",
       });
     }
 
@@ -53,13 +53,13 @@ export function registerAuthentication(
         user = await dependencies.users.upsert(profile);
       } catch (error) {
         if (!user) {
-          request.log.error({ error, clerkUserId: session.userId }, "Initial Clerk user synchronization failed");
+          request.log.error({ errorName: errorName(error), clerkUserId: session.userId }, "Initial Clerk user synchronization failed");
           return reply.code(503).send({
             error: "identity_sync_failed",
             message: "The authenticated user could not be synchronized.",
           });
         }
-        request.log.warn({ error, clerkUserId: session.userId }, "Using stale application user after Clerk sync failed");
+        request.log.warn({ errorName: errorName(error), clerkUserId: session.userId }, "Using stale application user after Clerk sync failed");
       }
     }
 
@@ -129,4 +129,8 @@ function applyVerifiedUserId(request: FastifyRequest, userId: string): void {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function errorName(error: unknown): string {
+  return error instanceof Error ? error.name : "UnknownError";
 }

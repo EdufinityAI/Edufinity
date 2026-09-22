@@ -2,7 +2,7 @@ import type { FastifyRequest } from "fastify";
 
 export type AuthenticatedSession = {
   userId: string;
-  sessionId: string;
+  sessionId: string | null;
   issuedAt: Date;
   expiresAt: Date;
 };

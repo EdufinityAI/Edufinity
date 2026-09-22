@@ -32,6 +32,18 @@ describe("ApiClient", () => {
     expect(clearSession).toHaveBeenCalledOnce();
   });
 
+  it("does not sign out when a request races ahead of Clerk token restoration", async () => {
+    const { provider: tokenProvider, clearSession } = createTokenProvider(null);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ error: "unauthorized" }, 401)));
+    const api = new ApiClient("/api", tokenProvider, 1_000);
+
+    await expect(api.request("/v1/discussions", {
+      parser: (payload) => payload,
+    })).rejects.toMatchObject({ status: 401 });
+
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+
   it("reports invalid backend payloads separately from network errors", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ unexpected: true })));
     const { provider: tokenProvider } = createTokenProvider(null);

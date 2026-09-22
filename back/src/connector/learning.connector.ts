@@ -4,7 +4,9 @@ import { TeacherService } from "../teacher/teacher.service.js";
 import { fixedLessonCountForLearningStyle } from "../teacher/preferred-learning-style.js";
 import { TerractiveService } from "../terractive/terractive.service.js";
 import { TerractiveTemplateRenderer } from "../terractive/template.renderer.js";
+import { createCspNonce, requireValidCspNonce } from "../security/csp-nonce.js";
 import type { CourseDocument, CreateCourseRequest } from "./course.schema.js";
+import type { FollowUpSuggestion } from "./follow-up-suggestion.js";
 
 export class LearningConnector {
   constructor(
@@ -29,7 +31,7 @@ export class LearningConnector {
     });
     const activities = await this.terractive.createActivities(plan.lessons);
     const htmlContent = await this.renderDocument(this.planForGeneratedLessons(plan, activities), activities);
-    const document: CourseDocument = { schemaVersion: 1, plan, activities };
+    const document: CourseDocument = { schemaVersion: 1, plan, activities, completedLessonIds: [] };
 
     return this.courses.createCourse({
       userId: input.user_id,
@@ -42,10 +44,11 @@ export class LearningConnector {
     });
   }
 
-  async renderCourseFile(course: Course): Promise<string> {
+  async renderCourseFile(course: Course, scriptNonce?: string): Promise<string> {
     return this.renderDocument(
       this.planForGeneratedLessons(course.document.plan, course.document.activities),
       course.document.activities,
+      scriptNonce,
     );
   }
 
@@ -62,10 +65,7 @@ export class LearningConnector {
     return this.courses.updateCourseDocument(course.id, course.userId, document, htmlContent);
   }
 
-  async createFollowUpCourse(course: Course, followUpIndex: number): Promise<Course | null> {
-    const recommendation = course.document.plan.follow_up_courses?.[followUpIndex - 1];
-    if (!recommendation) return null;
-
+  async createFollowUpCourse(course: Course, recommendation: FollowUpSuggestion): Promise<Course> {
     return this.createCourse({
       user_id: course.userId,
       learning_request: recommendation.learning_request,
@@ -79,12 +79,14 @@ export class LearningConnector {
   private async renderDocument(
     plan: CourseDocument["plan"],
     activities: CourseDocument["activities"],
+    scriptNonce = createCspNonce(),
   ): Promise<string> {
+    const nonce = requireValidCspNonce(scriptNonce);
     const renderedActivities = await Promise.all(activities.map(async (activity) => ({
       lessonId: activity.lesson_id,
-      document: await this.activityRenderer.render(activity),
+      document: await this.activityRenderer.render(activity, nonce),
     })));
-    return this.courseRenderer.render(plan, renderedActivities);
+    return this.courseRenderer.render(plan, renderedActivities, nonce);
   }
 
   private planForGeneratedLessons(

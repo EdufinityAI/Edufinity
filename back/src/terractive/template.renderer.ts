@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { TerractiveActivity } from "./terractive.schema.js";
+import { createCspNonce, requireValidCspNonce } from "../security/csp-nonce.js";
 
 const templates = {
   quiz: { directory: "quiz", file: "quiz.html", variable: "QUIZ_CONFIG" },
@@ -16,7 +17,8 @@ export class TerractiveTemplateRenderer {
     private readonly templateRoot = fileURLToPath(new URL("./mini-games", import.meta.url)),
   ) {}
 
-  async render(activity: TerractiveActivity): Promise<string> {
+  async render(activity: TerractiveActivity, scriptNonce = createCspNonce()): Promise<string> {
+    const nonce = requireValidCspNonce(scriptNonce);
     const definition = templates[activity.type];
     const templatePath = path.join(this.templateRoot, definition.directory, definition.file);
     const template = await readFile(templatePath, "utf8");
@@ -31,9 +33,11 @@ export class TerractiveTemplateRenderer {
       .replaceAll("\u2028", "\\u2028")
       .replaceAll("\u2029", "\\u2029");
 
-    return template.replace(
+    return template.replace("<head>", `<head>\n  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">`)
+      .replace("<script>", `<script nonce="${nonce}">`)
+      .replace(
       assignment,
       () => `const ${definition.variable} = ${safeConfig};`,
-    );
+      );
   }
 }

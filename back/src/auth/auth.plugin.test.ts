@@ -34,7 +34,7 @@ const profile: IdentityProfile = {
 };
 
 describe("Clerk authentication plugin", () => {
-  it("rejects missing, invalid, or expired session tokens", async () => {
+  it("rejects missing, invalid, or expired Clerk user tokens", async () => {
     const auth = createDependencies();
     auth.identityProvider.authenticate = vi.fn(async () => null);
     const app = createProbeApp(auth);
@@ -44,7 +44,7 @@ describe("Clerk authentication plugin", () => {
     expect(response.statusCode).toBe(401);
     expect(response.json()).toEqual({
       error: "unauthorized",
-      message: "A valid, unexpired Clerk session token is required.",
+      message: "A valid, unexpired Clerk user token is required.",
     });
     expect(auth.identityProvider.getUser).not.toHaveBeenCalled();
     await app.close();
@@ -74,6 +74,27 @@ describe("Clerk authentication plugin", () => {
     });
     expect(auth.identityProvider.getUser).toHaveBeenCalledWith("user_clerk_123");
     expect(auth.users.upsert).toHaveBeenCalledWith(profile);
+    await app.close();
+  });
+
+  it("returns a null session ID for a valid JWT template token", async () => {
+    const auth = createDependencies();
+    auth.identityProvider.authenticate = vi.fn(async () => ({
+      userId: "user_clerk_123",
+      sessionId: null,
+      issuedAt: new Date("2026-08-28T09:00:00.000Z"),
+      expiresAt: new Date("2026-08-28T10:00:00.000Z"),
+    }));
+    const app = createProbeApp(auth);
+
+    const response = await app.inject({ method: "GET", url: "/v1/auth/me" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      user: { clerk_user_id: "user_clerk_123" },
+      session: { id: null },
+      token: { expires_in_seconds: 3600 },
+    });
     await app.close();
   });
 

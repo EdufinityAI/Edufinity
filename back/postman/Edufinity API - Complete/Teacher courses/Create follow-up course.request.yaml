@@ -1,0 +1,28 @@
+$kind: http-request
+description: Creates a new course from one of the completed course's three follow-up recommendations.
+url: "{{base_url}}/v1/courses/{{course_id}}/next-lesson"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{clerk_session_token}}
+body:
+  type: json
+  content: |-
+    {
+      "suggestion_id": "{{follow_up_suggestion_id}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('creates the follow-up course', () => pm.response.to.have.status(201));
+      const body = pm.response.json();
+      if (pm.response.code === 201 && body.course && body.file) {
+        pm.test('selected recommendation was used', () => {
+          pm.expect(body.action).to.eql('follow_up_course_created');
+          pm.expect(body.selected_follow_up.id).to.eql(pm.collectionVariables.get('follow_up_suggestion_id'));
+        });
+        pm.collectionVariables.set('follow_up_course_id', body.course.id);
+        pm.collectionVariables.set('follow_up_course_file_url', body.file.url);
+      }
+    language: text/javascript
+order: 3000

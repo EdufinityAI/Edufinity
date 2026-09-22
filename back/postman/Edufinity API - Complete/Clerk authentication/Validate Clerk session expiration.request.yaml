@@ -1,0 +1,17 @@
+$kind: http-request
+description: Reads the longer-lived Clerk session from the Backend API and validates its owner, status, and expiration separately from the short-lived JWT. Keep clerk_secret_key local and unexported.
+url: https://api.clerk.com/v1/sessions/{{clerk_session_id}}
+method: GET
+headers:
+  Authorization: Bearer {{clerk_secret_key}}
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Clerk returns the session', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('session belongs to the verified user', () => pm.expect(body.user_id).to.eql(pm.collectionVariables.get('clerk_user_id')));
+      pm.test('session is active', () => pm.expect(body.status).to.eql('active'));
+      pm.test('session has not expired', () => pm.expect(body.expire_at).to.be.above(Date.now()));
+    language: text/javascript
+order: 5000

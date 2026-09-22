@@ -54,6 +54,59 @@ describe("ClerkIdentityProvider", () => {
     }));
   });
 
+  it("accepts a verified Clerk JWT template token without a session ID claim", async () => {
+    const verifyClerkToken = vi.fn(async () => ({
+      sub: "user_123",
+      iat: 1_787_908_800,
+      exp: 1_787_912_400,
+    }));
+    const provider = new ClerkIdentityProvider({ ...config, CLERK_ALLOW_JWT_TEMPLATES: "true" }, {
+      authenticateRequest: vi.fn(async () => ({
+        isAuthenticated: false,
+        reason: "token-type-mismatch",
+      })),
+      users: { getUser: vi.fn() },
+    } as never, verifyClerkToken as never);
+
+    const identity = await provider.authenticate({
+      headers: { host: "localhost:3000", authorization: "Bearer template-token" },
+      protocol: "http",
+      raw: { url: "/v1/auth/me" },
+      url: "/v1/auth/me",
+      method: "GET",
+    } as never);
+
+    expect(identity).toEqual({
+      userId: "user_123",
+      sessionId: null,
+      issuedAt: new Date(1_787_908_800_000),
+      expiresAt: new Date(1_787_912_400_000),
+    });
+    expect(verifyClerkToken).toHaveBeenCalledWith("template-token", expect.objectContaining({
+      authorizedParties: ["http://localhost:5173"],
+      clockSkewInMs: 5000,
+      secretKey: "sk_test_dummy",
+    }));
+  });
+
+  it("rejects a JWT template token that fails Clerk verification", async () => {
+    const provider = new ClerkIdentityProvider({ ...config, CLERK_ALLOW_JWT_TEMPLATES: "true" }, {
+      authenticateRequest: vi.fn(async () => ({
+        isAuthenticated: false,
+        reason: "token-type-mismatch",
+      })),
+      users: { getUser: vi.fn() },
+    } as never, vi.fn(async () => { throw new Error("invalid signature"); }) as never);
+
+    await expect(provider.authenticate({
+      headers: { host: "localhost:3000", authorization: "Bearer invalid-template-token" },
+      protocol: "http",
+      raw: { url: "/v1/auth/me" },
+      url: "/v1/auth/me",
+      method: "GET",
+    } as never)).resolves.toBeNull();
+  });
+
   it("treats an unauthenticated Clerk request state as unauthorized", async () => {
     const provider = new ClerkIdentityProvider(config, {
       authenticateRequest: vi.fn(async () => ({ isAuthenticated: false })),
@@ -67,5 +120,25 @@ describe("ClerkIdentityProvider", () => {
       url: "/v1/auth/me",
       method: "GET",
     } as never)).resolves.toBeNull();
+  });
+
+  it("rejects non-session Clerk token types by default", async () => {
+    const verifyClerkToken = vi.fn();
+    const provider = new ClerkIdentityProvider(config, {
+      authenticateRequest: vi.fn(async () => ({
+        isAuthenticated: false,
+        reason: "token-type-mismatch",
+      })),
+      users: { getUser: vi.fn() },
+    } as never, verifyClerkToken as never);
+
+    await expect(provider.authenticate({
+      headers: { host: "localhost:3000", authorization: "Bearer template-token" },
+      protocol: "http",
+      raw: { url: "/v1/auth/me" },
+      url: "/v1/auth/me",
+      method: "GET",
+    } as never)).resolves.toBeNull();
+    expect(verifyClerkToken).not.toHaveBeenCalled();
   });
 });

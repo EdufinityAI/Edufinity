@@ -5,6 +5,11 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const baselineSecurityHeaders = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+};
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, projectRoot, "");
@@ -18,6 +23,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 5173,
+      headers: baselineSecurityHeaders,
       proxy: {
         "/api": {
           target: env.VITE_BACKEND_URL || "http://localhost:3000",
@@ -25,6 +31,9 @@ export default defineConfig(({ mode }) => {
           rewrite: (requestPath) => requestPath.replace(/^\/api/, ""),
         },
       },
+    },
+    preview: {
+      headers: baselineSecurityHeaders,
     },
     test: {
       environment: "jsdom",

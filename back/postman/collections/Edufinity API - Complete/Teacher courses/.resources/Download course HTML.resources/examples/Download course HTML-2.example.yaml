@@ -1,0 +1,1781 @@
+$kind: http-example
+name: Download course HTML
+request:
+  url: "{{base_url}}{{course_file_url}}"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    content-type: text/html; charset=utf-8
+    content-disposition: inline; filename="professional-ai-prompting-for-technical-work.html"
+    content-length: "107399"
+    date: Mon, 24 Aug 2026 10:40:12 GMT
+    connection: keep-alive
+    keep-alive: timeout=72
+  body:
+    type: html
+    content: |-
+      <!doctype html>
+      <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Professional AI Prompting for Technical Work</title>
+        <style>
+          :root{--ink:#172033;--muted:#596579;--paper:#fff;--wash:#f1f5f9;--accent:#4f46e5;--line:#dbe3ec;font:16px/1.65 Inter,ui-sans-serif,system-ui,sans-serif}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--wash);color:var(--ink)}main{width:min(900px,calc(100% - 32px));margin:40px auto}.hero,.lesson,section,.roadmap{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,5vw,48px);margin:20px 0;box-shadow:0 12px 30px #1720330d}h1,h2,h3{line-height:1.18}h1{font-size:clamp(2rem,6vw,4rem);margin:.2em 0}.eyebrow{color:var(--accent);font-weight:750;text-transform:uppercase;letter-spacing:.08em}.mission,.objective{font-size:1.08rem}.example{border-left:4px solid var(--accent);background:#eef2ff;padding:12px 18px;margin:24px 0}iframe{display:block;width:100%;min-height:680px;border:0;border-radius:14px;background:var(--wash);margin-top:16px}.result{color:var(--muted);font-weight:650}a{color:var(--accent)}.roadmap ol{display:grid;gap:10px;padding:0;list-style:none}.roadmap a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700}.roadmap a span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#eef2ff;color:var(--accent)}.resource-grid,.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.resource-card,.course-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:18px;background:#f8fafc}.resource-card{text-decoration:none;color:var(--ink)}.resource-card:hover{border-color:var(--accent)}.resource-card span,.course-card small{color:var(--muted)}.course-card h3,.course-card p{margin:0}.course-card .level{align-self:flex-start;border-radius:999px;padding:3px 9px;background:#eef2ff;color:var(--accent);font-size:.78rem;font-weight:800;text-transform:uppercase}.course-card code{display:block;white-space:normal;background:#172033;color:#f8fafc;padding:10px;border-radius:9px;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}@media(max-width:600px){main{width:min(100% - 16px,900px);margin:8px auto}.hero,.lesson,section,.roadmap{padding:20px;border-radius:12px}iframe{min-height:760px}}
+          .young-welcome{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:20px}.quest-badge,.interest-chip{display:inline-flex;align-items:center;border-radius:999px;font-weight:800}.quest-badge{padding:8px 14px;background:#fff;color:#6d28d9;box-shadow:0 4px 14px #6d28d926}.interest-chip{padding:5px 11px;background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;font-size:.85rem}.young-ambient{display:none}.young-learner{--accent:#7c3aed;--wash:#fff7ed;min-height:100vh;overflow-x:hidden;background:linear-gradient(145deg,#fff7ed 0%,#f5f3ff 45%,#ecfeff 100%)}.young-learner main{position:relative;z-index:1}.young-learner .young-ambient{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}.ambient-orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.38;animation:ambient-float 10s ease-in-out infinite}.orb-one{width:320px;height:320px;left:-110px;top:4%;background:#f9a8d4}.orb-two{width:390px;height:390px;right:-150px;top:34%;background:#67e8f9;animation-delay:-3s}.orb-three{width:280px;height:280px;left:18%;bottom:-130px;background:#fde047;animation-delay:-6s}.ambient-spark{position:absolute;color:#7c3aed;font-size:2rem;opacity:.28;animation:ambient-twinkle 4s ease-in-out infinite}.spark-one{right:8%;top:12%}.spark-two{left:8%;top:55%;color:#db2777;animation-delay:-2s}.young-learner .hero,.young-learner .lesson,.young-learner section,.young-learner .roadmap{border:2px solid #ffffffbf;box-shadow:0 18px 45px #7c3aed1c}.young-learner .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#fef3c7 0%,#fce7f3 48%,#ddd6fe 100%);border-color:#f9a8d4}.young-learner .hero:after{content:"";position:absolute;width:180px;height:180px;right:-55px;bottom:-70px;border-radius:50%;background:#67e8f980}.young-learner .hero>*{position:relative;z-index:1}.young-learner .lesson{--lesson-color:#8b5cf6;border-top:7px solid var(--lesson-color);background:#fffffff2}.young-learner .lesson:nth-of-type(3n+2){--lesson-color:#06b6d4}.young-learner .lesson:nth-of-type(3n){--lesson-color:#f59e0b}.young-learner .lesson .eyebrow{color:var(--lesson-color)}.young-learner .objective{padding:13px 16px;border-radius:14px;background:#f5f3ff}.young-learner .example{border:0;border-left:6px solid var(--lesson-color);border-radius:14px;background:#fffbeb}.young-learner .roadmap a{background:#fff;border-width:2px;transition:transform .18s ease,box-shadow .18s ease}.young-learner .roadmap a:hover,.young-learner .roadmap a:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px #7c3aed1c}.young-learner .roadmap a span{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}.young-learner .course-card,.young-learner .resource-card{background:linear-gradient(145deg,#fff,#f5f3ff);border-width:2px}.young-learner .course-card:nth-child(2){background:linear-gradient(145deg,#fff,#ecfeff)}.young-learner .course-card:nth-child(3){background:linear-gradient(145deg,#fff,#fffbeb)}.young-learner .result{color:#6d28d9}.young-learner .explicator-trigger{background:linear-gradient(135deg,#7c3aed,#db2777)}@keyframes ambient-float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(18px,-22px,0) scale(1.06)}}@keyframes ambient-twinkle{0%,100%{transform:scale(.85) rotate(-8deg);opacity:.2}50%{transform:scale(1.15) rotate(8deg);opacity:.48}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ambient-orb,.ambient-spark{animation:none}.young-learner .roadmap a{transition:none}}@media(max-width:600px){.young-welcome{margin-bottom:14px}.quest-badge{width:100%;justify-content:center}.ambient-orb{opacity:.24}}
+          [hidden]{display:none!important}.explicator-trigger{position:fixed;z-index:20;border:0;border-radius:999px;padding:10px 15px;background:var(--accent);color:#fff;font:inherit;font-weight:800;box-shadow:0 8px 24px #1720333d;cursor:pointer}.explicator-panel{position:fixed;z-index:30;right:20px;bottom:20px;width:min(430px,calc(100% - 40px));max-height:min(680px,calc(100vh - 40px));overflow:auto;border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:22px;box-shadow:0 22px 60px #17203340}.explicator-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.explicator-head h2{margin:0}.explicator-close{border:0;background:#eef2ff;color:var(--accent);border-radius:50%;width:36px;height:36px;font-size:1.25rem;cursor:pointer}.explicator-selection{border-left:3px solid var(--accent);padding-left:12px;color:var(--muted);font-style:italic}.explicator-label{margin:18px 0 4px;color:var(--accent);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.explicator-panel p{white-space:pre-wrap}.explicator-status{color:var(--muted)}@media(max-width:600px){.explicator-panel{right:8px;bottom:8px;width:calc(100% - 16px);max-height:70vh}}
+        </style>
+      </head>
+      <body>
+        
+        <main>
+          <header class="hero">
+            
+            <p class="eyebrow">Edufinity interactive course</p>
+            <h1>Professional AI Prompting for Technical Work</h1>
+            <p class="mission">Master prompt engineering as a professional skill to extract maximum value from AI tools in technical contexts, improving output quality, iteration speed, and work efficiency.</p>
+            <p>A structured course on advanced prompting techniques tailored for technical professionals. Learn to design, test, and refine prompts that deliver reliable, precise results for coding, analysis, debugging, and problem-solving tasks. Build a personal prompting framework and apply it to real technical workflows.</p>
+            <p><strong>intermediate</strong> · approximately 90 minutes</p>
+          </header>
+          <section><h2>Learning objectives</h2><ul><li>Understand prompt anatomy and how AI models interpret instructions to predict output quality</li><li>Apply structured prompting patterns (chain-of-thought, few-shot, role-based) to technical problems</li><li>Evaluate and iterate on prompts using feedback loops and systematic testing</li><li>Design context-aware prompts that handle edge cases and produce reproducible results in technical work</li></ul></section>
+          <nav class="roadmap" aria-label="Course roadmap"><h2>Course roadmap</h2><ol><li><a href="#prompt_fundamentals"><span>1</span>Prompt Anatomy &amp; Model Behavior</a></li><li><a href="#structured_patterns"><span>2</span>Prompting Patterns for Technical Contexts</a></li><li><a href="#evaluation_iteration"><span>3</span>Testing, Feedback, and Iterative Refinement</a></li><li><a href="#framework_application"><span>4</span>Building Your Technical Prompting Framework</a></li></ol></nav>
+          
+            <article class="lesson" id="prompt_fundamentals">
+              <p class="eyebrow">Lesson 1</p>
+              <h2>Prompt Anatomy &amp; Model Behavior</h2>
+              <p class="objective"><strong>Your win:</strong> Understand how AI models process prompts, why specificity matters, and how to predict output quality based on instruction design.</p>
+              <p>AI models don&#039;t understand intent the way humans do—they process patterns and tokens statistically, generating text one piece at a time based on what they&#039;ve learned. Every word, structure, and constraint in your prompt influences the probability distribution of the next token, shaping the entire response. Specificity matters because vague instructions leave many possible paths equally likely, leading to inconsistent or generic outputs. Well-designed prompts narrow the probability space by clarifying context, constraints, and expected format, making high-quality outputs more probable. Understanding this token-level behavior helps you predict why a prompt succeeds or fails and design instructions that consistently produce reliable technical work.</p>
+              <ul><li>Prompts are probability guides: each word shifts what tokens the model considers next. Specificity narrows the space of likely outputs, making desired results more probable.</li><li>Context window matters: models have limits (typically 4K–128K tokens). Structure prompts to front-load critical information and avoid burying instructions late.</li><li>Instruction clarity and format explicitness reduce ambiguity. Explicit output format (JSON, code blocks, numbered lists) increases consistency and parsing reliability.</li><li>Model behavior is deterministic but not predictable without testing. Temperature and sampling settings affect variance; consistency requires knowing your model&#039;s baseline.</li><li>Technical prompts need role definition and task constraints. Assigning expertise level and operational boundaries prevents hallucination and scope creep in output.</li></ul>
+              <div class="example"><strong>Example</strong><p>You&#039;re asking an AI to debug a Python function. Vague: &#039;Fix this code.&#039; Better: &#039;You are a Python 3.9 backend engineer. Debug this function for correctness and performance. Identify the root cause, explain the bug in one sentence, provide corrected code in a Python code block, and list two test cases that would have caught it.&#039; The second version assigns a role, clarifies the output structure (explanation, code block, test cases), and constrains scope—making the model&#039;s output far more predictable and actionable.</p></div>
+              <h3>Practice</h3>
+              <p>You&#039;ll review four technical prompting scenarios. For each, match the prompt component (left column: &#039;Missing context,&#039; &#039;Unclear format,&#039; &#039;No constraints,&#039; &#039;Ambiguous instruction&#039;) to its impact on model behavior (right column: &#039;Output may include unrelated suggestions,&#039; &#039;Model cannot parse or validate result reliably,&#039; &#039;Hard to reproduce or compare outputs,&#039; &#039;Output lacks focus and may hallucinate beyond scope&#039;). After matching, explain one consequence of that mismatch in your own technical context (e.g., if you prompt an AI to write code, how would a missing constraint cause problems?).</p>
+              <iframe data-activity-index="0" title="Recognize how prompt components (context, instruction, format, constraints) directly influence model behavior and output consistency in technical scenarios." sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;
+      &lt;html lang=&quot;en&quot;&gt;
+      &lt;head&gt;
+      &lt;meta charset=&quot;UTF-8&quot;&gt;
+      &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+      &lt;title&gt;Arrow Matching&lt;/title&gt;
+      &lt;style&gt;
+        :root {
+          --bg:#EEF0F4; --surface:#FFFFFF; --ink:#171826; --muted:#6B7080;
+          --line:#E2E5EC; --accent:#3D3BD4; --correct:#10876B; --incorrect:#C6413B;
+          --radius:14px;
+          --font:-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif;
+          --mono:&quot;SF Mono&quot;,ui-monospace,&quot;Cascadia Mono&quot;,Menlo,Consolas,monospace;
+        }
+        * { box-sizing:border-box; }
+        body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font);
+               line-height:1.5; -webkit-font-smoothing:antialiased; display:flex;
+               justify-content:center; padding:32px 16px; }
+        .card { width:100%; max-width:640px; background:var(--surface);
+                border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+        .head { padding:28px 32px 20px; border-bottom:1px solid var(--line); }
+        .head h1 { font-size:1.35rem; margin:0 0 4px; letter-spacing:-.01em; }
+        .head p { margin:0; color:var(--muted); font-size:.92rem; }
+        .body { padding:28px 32px; }
+        .instruction { font-size:.82rem; font-family:var(--mono); letter-spacing:.06em;
+                       text-transform:uppercase; color:var(--muted); margin-bottom:18px; }
+        .board { position:relative; display:flex; justify-content:space-between; gap:64px; }
+        .board svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+        .col { position:relative; z-index:2; display:flex; flex-direction:column; gap:12px; flex:1; }
+        .node { padding:13px 15px; border:1.5px solid var(--line); border-radius:10px;
+                background:var(--surface); font-size:.95rem; cursor:pointer; user-select:none;
+                transition:border-color .15s, background .15s; }
+        .node:hover { border-color:#C3C8D4; }
+        .node.armed { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 7%,transparent); }
+        .node.linked { border-color:var(--accent); }
+        .node.right-ok { border-color:var(--correct); background:color-mix(in srgb,var(--correct) 8%,transparent); }
+        .node.right-no { border-color:var(--incorrect); background:color-mix(in srgb,var(--incorrect) 8%,transparent); }
+        .node.locked { cursor:default; }
+        .foot { display:flex; justify-content:space-between; align-items:center;
+                padding:20px 32px; border-top:1px solid var(--line); }
+        .status { font-size:.9rem; color:var(--muted); }
+        .status.pass { color:var(--correct); font-weight:600; }
+        .status.fail { color:var(--incorrect); font-weight:600; }
+        button.btn { font-family:inherit; font-size:.92rem; font-weight:600; padding:11px 22px;
+                     border-radius:9px; border:none; cursor:pointer; background:var(--accent);
+                     color:#fff; transition:opacity .15s; }
+        button.btn:hover { opacity:.9; }
+        button.btn:disabled { opacity:.4; cursor:not-allowed; }
+        @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+      &lt;/style&gt;
+      &lt;/head&gt;
+      &lt;body&gt;
+      &lt;div class=&quot;card&quot; id=&quot;app&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+
+      &lt;script&gt;
+      /* ================================================================
+         INPUT CONTRACT - the only thing an agent produces. Validated by
+         arrow_matching.schema.json. See USE_ARROW_MATCHING.md.
+         ================================================================ */
+      const MATCHING_CONFIG = {
+        &quot;left&quot;: [
+          {
+            &quot;id&quot;: &quot;missing_context&quot;,
+            &quot;text&quot;: &quot;Missing context&quot;
+          },
+          {
+            &quot;id&quot;: &quot;unclear_format&quot;,
+            &quot;text&quot;: &quot;Unclear format&quot;
+          },
+          {
+            &quot;id&quot;: &quot;no_constraints&quot;,
+            &quot;text&quot;: &quot;No constraints&quot;
+          },
+          {
+            &quot;id&quot;: &quot;ambiguous_instruction&quot;,
+            &quot;text&quot;: &quot;Ambiguous instruction&quot;
+          }
+        ],
+        &quot;pairs&quot;: [
+          {
+            &quot;left&quot;: &quot;missing_context&quot;,
+            &quot;right&quot;: &quot;unrelated_suggestions&quot;
+          },
+          {
+            &quot;left&quot;: &quot;unclear_format&quot;,
+            &quot;right&quot;: &quot;parse_failure&quot;
+          },
+          {
+            &quot;left&quot;: &quot;no_constraints&quot;,
+            &quot;right&quot;: &quot;hallucinate_scope&quot;
+          },
+          {
+            &quot;left&quot;: &quot;ambiguous_instruction&quot;,
+            &quot;right&quot;: &quot;reproduce_fail&quot;
+          }
+        ],
+        &quot;right&quot;: [
+          {
+            &quot;id&quot;: &quot;hallucinate_scope&quot;,
+            &quot;text&quot;: &quot;Output lacks focus, may hallucinate beyond scope&quot;
+          },
+          {
+            &quot;id&quot;: &quot;parse_failure&quot;,
+            &quot;text&quot;: &quot;Model cannot parse or validate result reliably&quot;
+          },
+          {
+            &quot;id&quot;: &quot;reproduce_fail&quot;,
+            &quot;text&quot;: &quot;Hard to reproduce or compare outputs&quot;
+          },
+          {
+            &quot;id&quot;: &quot;unrelated_suggestions&quot;,
+            &quot;text&quot;: &quot;Output may include unrelated suggestions&quot;
+          }
+        ],
+        &quot;title&quot;: &quot;Prompt Anatomy &amp; Model Behavior&quot;,
+        &quot;settings&quot;: {
+          &quot;allowRetry&quot;: true,
+          &quot;passingScore&quot;: 0.75,
+          &quot;shuffleRight&quot;: true
+        },
+        &quot;subtitle&quot;: &quot;Match prompt weaknesses to their behavioral impacts&quot;,
+        &quot;instruction&quot;: &quot;Match each prompt component issue (left) to how it affects model output (right). All four pairs must be correct.&quot;
+      };
+
+      /* ================================================================
+         ENGINE - frozen. Reused by every skill; never edited per use.
+         ================================================================ */
+      (function () {
+        const cfg = normalize(MATCHING_CONFIG);
+        const app = document.getElementById(&quot;app&quot;);
+        let armed = null;                 // id of an armed left node
+        let conns = new Map();            // leftId -&gt; rightId
+        let graded = false;
+
+        applyTheme(cfg.theme);
+        render();
+        window.addEventListener(&quot;resize&quot;, drawLines);
+
+        function normalize(c) {
+          const s = Object.assign({ passingScore: 1.0, allowRetry: true, shuffleRight: true }, c.settings || {});
+          let right = c.right.map(r =&gt; ({ ...r }));
+          if (s.shuffleRight) right = shuffle(right);
+          return { title: c.title || &quot;Match&quot;, subtitle: c.subtitle || &quot;&quot;,
+                   instruction: c.instruction || &quot;Tap an item, then tap its match.&quot;,
+                   theme: c.theme || {}, settings: s,
+                   left: c.left.map(l =&gt; ({ ...l })), right,
+                   pairs: c.pairs.map(p =&gt; ({ ...p })) };
+        }
+        function shuffle(a) { for (let i = a.length - 1; i &gt; 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        function applyTheme(t) { for (const k in t) document.documentElement.style.setProperty(&quot;--&quot; + k, t[k]); }
+        function correctRightFor(leftId) { const p = cfg.pairs.find(p =&gt; p.left === leftId); return p ? p.right : null; }
+
+        function clickLeft(id) {
+          if (graded) return;
+          if (conns.has(id)) { conns.delete(id); armed = null; return update(); }   // unlink
+          armed = (armed === id) ? null : id;
+          update();
+        }
+        function clickRight(id) {
+          if (graded) return;
+          if (armed != null) {
+            for (const [l, r] of conns) if (r === id) conns.delete(l);             // right taken -&gt; free it
+            conns.set(armed, id);
+            armed = null;
+          } else {
+            for (const [l, r] of conns) if (r === id) { conns.delete(l); break; }  // tap linked right to unlink
+          }
+          update();
+        }
+
+        function grade() {
+          let earned = 0;
+          for (const [l, r] of conns) if (correctRightFor(l) === r) earned++;
+          const possible = cfg.pairs.length;
+          const fraction = possible ? earned / possible : 0;
+          return { earned, possible, fraction, passed: fraction &gt;= cfg.settings.passingScore };
+        }
+        function emitResult(score) {
+          const connections = [...conns].map(([l, r]) =&gt; ({ left: l, right: r, correct: correctRightFor(l) === r }));
+          const payload = { component: &quot;arrow_matching&quot;, completed: true, score, connections };
+          try { window.parent.postMessage({ type: &quot;arrow_matching:result&quot;, payload }, &quot;*&quot;); } catch (e) {}
+          if (typeof window.onResult === &quot;function&quot;) window.onResult(payload);
+        }
+
+        function render() {
+          const score = graded ? grade() : null;
+          const linkedRights = new Set([...conns.values()]);
+          app.innerHTML = `
+            &lt;div class=&quot;head&quot;&gt;
+              &lt;h1&gt;${esc(cfg.title)}&lt;/h1&gt;
+              ${cfg.subtitle ? `&lt;p&gt;${esc(cfg.subtitle)}&lt;/p&gt;` : &quot;&quot;}
+            &lt;/div&gt;
+            &lt;div class=&quot;body&quot;&gt;
+              &lt;div class=&quot;instruction&quot;&gt;${esc(cfg.instruction)}&lt;/div&gt;
+              &lt;div class=&quot;board&quot; id=&quot;board&quot;&gt;
+                &lt;svg id=&quot;wires&quot; preserveAspectRatio=&quot;none&quot;&gt;&lt;/svg&gt;
+                &lt;div class=&quot;col&quot; id=&quot;colL&quot;&gt;
+                  ${cfg.left.map(l =&gt; {
+                    let cls = conns.has(l.id) ? &quot;linked&quot; : &quot;&quot;;
+                    if (l.id === armed) cls = &quot;armed&quot;;
+                    if (graded &amp;&amp; conns.has(l.id)) cls = correctRightFor(l.id) === conns.get(l.id) ? &quot;right-ok&quot; : &quot;right-no&quot;;
+                    if (graded) cls += &quot; locked&quot;;
+                    return `&lt;div class=&quot;node ${cls}&quot; data-side=&quot;L&quot; data-id=&quot;${l.id}&quot; role=&quot;button&quot; tabindex=&quot;0&quot;&gt;${esc(l.text)}&lt;/div&gt;`;
+                  }).join(&quot;&quot;)}
+                &lt;/div&gt;
+                &lt;div class=&quot;col&quot; id=&quot;colR&quot;&gt;
+                  ${cfg.right.map(r =&gt; {
+                    let cls = linkedRights.has(r.id) ? &quot;linked&quot; : &quot;&quot;;
+                    if (graded) cls += &quot; locked&quot;;
+                    return `&lt;div class=&quot;node ${cls}&quot; data-side=&quot;R&quot; data-id=&quot;${r.id}&quot; role=&quot;button&quot; tabindex=&quot;0&quot;&gt;${esc(r.text)}&lt;/div&gt;`;
+                  }).join(&quot;&quot;)}
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;foot&quot;&gt;
+              &lt;span class=&quot;status ${score ? (score.passed ? &quot;pass&quot; : &quot;fail&quot;) : &quot;&quot;}&quot;&gt;
+                ${score ? `${score.earned} of ${score.possible} matched - ${score.passed ? &quot;All correct&quot; : &quot;Not yet&quot;}` : &quot;&quot;}
+              &lt;/span&gt;
+              ${graded
+                ? (cfg.settings.allowRetry ? `&lt;button class=&quot;btn&quot; data-act=&quot;retry&quot;&gt;Try again&lt;/button&gt;` : `&lt;span&gt;&lt;/span&gt;`)
+                : `&lt;button class=&quot;btn&quot; data-act=&quot;check&quot; ${conns.size ? &quot;&quot; : &quot;disabled&quot;}&gt;Check matches&lt;/button&gt;`}
+            &lt;/div&gt;`;
+
+          app.querySelectorAll(&quot;[data-side]&quot;).forEach(n =&gt; {
+            const handler = () =&gt; (n.dataset.side === &quot;L&quot; ? clickLeft : clickRight)(n.dataset.id);
+            n.addEventListener(&quot;click&quot;, handler);
+            n.addEventListener(&quot;keydown&quot;, e =&gt; { if (e.key === &quot;Enter&quot; || e.key === &quot; &quot;) { e.preventDefault(); handler(); } });
+          });
+          const check = app.querySelector(&#039;[data-act=&quot;check&quot;]&#039;);
+          if (check) check.addEventListener(&quot;click&quot;, () =&gt; { graded = true; emitResult(grade()); render(); });
+          const retry = app.querySelector(&#039;[data-act=&quot;retry&quot;]&#039;);
+          if (retry) retry.addEventListener(&quot;click&quot;, () =&gt; { graded = false; armed = null; conns = new Map(); render(); });
+
+          requestAnimationFrame(drawLines);
+        }
+
+        // re-draw connection lines without a full re-render (used on interaction + resize)
+        function update() {
+          const linkedRights = new Set([...conns.values()]);
+          app.querySelectorAll(&#039;#colL [data-id]&#039;).forEach(n =&gt;
+            n.className = &quot;node&quot; + (n.dataset.id === armed ? &quot; armed&quot; : (conns.has(n.dataset.id) ? &quot; linked&quot; : &quot;&quot;)));
+          app.querySelectorAll(&#039;#colR [data-id]&#039;).forEach(n =&gt;
+            n.className = &quot;node&quot; + (linkedRights.has(n.dataset.id) ? &quot; linked&quot; : &quot;&quot;));
+          const check = app.querySelector(&#039;[data-act=&quot;check&quot;]&#039;);
+          if (check) check.disabled = conns.size === 0;
+          drawLines();
+        }
+
+        function anchor(el, side, boardRect) {
+          const b = el.getBoundingClientRect();
+          return { x: (side === &quot;L&quot; ? b.right : b.left) - boardRect.left, y: b.top + b.height / 2 - boardRect.top };
+        }
+        function drawLines() {
+          const board = document.getElementById(&quot;board&quot;);
+          const svg = document.getElementById(&quot;wires&quot;);
+          if (!board || !svg) return;
+          const rect = board.getBoundingClientRect();
+          svg.setAttribute(&quot;viewBox&quot;, `0 0 ${rect.width} ${rect.height}`);
+          let out = &quot;&quot;;
+          for (const [l, r] of conns) {
+            const le = app.querySelector(`#colL [data-id=&quot;${l}&quot;]`);
+            const re = app.querySelector(`#colR [data-id=&quot;${r}&quot;]`);
+            if (!le || !re) continue;
+            const a = anchor(le, &quot;L&quot;, rect), b = anchor(re, &quot;R&quot;, rect);
+            const mx = (a.x + b.x) / 2;
+            let stroke = &quot;var(--accent)&quot;;
+            if (graded) stroke = correctRightFor(l) === r ? &quot;var(--correct)&quot; : &quot;var(--incorrect)&quot;;
+            out += `&lt;path d=&quot;M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}&quot;
+                      fill=&quot;none&quot; stroke=&quot;${stroke}&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot;/&gt;
+                    &lt;circle cx=&quot;${a.x}&quot; cy=&quot;${a.y}&quot; r=&quot;3.5&quot; fill=&quot;${stroke}&quot;/&gt;
+                    &lt;circle cx=&quot;${b.x}&quot; cy=&quot;${b.y}&quot; r=&quot;3.5&quot; fill=&quot;${stroke}&quot;/&gt;`;
+          }
+          svg.innerHTML = out;
+        }
+
+        function esc(s) { return String(s).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &quot;&amp;&quot;: &quot;&amp;amp;&quot;, &quot;&lt;&quot;: &quot;&amp;lt;&quot;, &quot;&gt;&quot;: &quot;&amp;gt;&quot;, &#039;&quot;&#039;: &quot;&amp;quot;&quot; }[c])); }
+      })();
+      &lt;/script&gt;
+      &lt;/body&gt;
+      &lt;/html&gt;
+      "></iframe>
+              <p class="result" id="result-0" aria-live="polite">Complete the activity to record your result.</p>
+            </article>
+
+            <article class="lesson" id="structured_patterns">
+              <p class="eyebrow">Lesson 2</p>
+              <h2>Prompting Patterns for Technical Contexts</h2>
+              <p class="objective"><strong>Your win:</strong> Master and apply chain-of-thought, few-shot examples, role-based, and constraint-based prompting patterns to improve technical output.</p>
+              <p>AI models respond predictably to structured patterns embedded in prompts. Chain-of-thought prompting breaks complex reasoning into explicit steps, making outputs more traceable and reliable. Few-shot examples anchor the model to your desired format and style by showing 2–3 high-quality samples before the actual request. Role-based prompting (e.g., &quot;Act as a senior backend engineer&quot;) primes the model with domain expertise and context. Constraint-based patterns set guardrails—maximum line counts, forbidden approaches, or required frameworks—that focus output scope. Together, these patterns transform vague requests into precise instructions, directly improving accuracy and reproducibility in technical work.</p>
+              <ul><li>Chain-of-thought explicitly requests step-by-step reasoning, making logic transparent and errors easier to debug in technical outputs.</li><li>Few-shot examples (2–3 worked samples) train the model on your preferred format, tone, and depth without lengthy explanation.</li><li>Role-based prompting assigns domain expertise (e.g., &quot;Assume you are a DevOps engineer&quot;) to align model knowledge with your technical context.</li><li>Constraint-based patterns set explicit bounds (e.g., &quot;max 100 lines&quot;, &quot;use async/await only&quot;) to control output scope and quality.</li><li>Combining patterns—role + few-shot + chain-of-thought—creates compound prompts that handle complex technical requests with high consistency.</li></ul>
+              <div class="example"><strong>Example</strong><p>Technical problem: Generate Python code to parse nested JSON and extract error logs. Vague approach: &quot;Write JSON parsing code.&quot; Better approach using combined patterns: &quot;You are an experienced Python backend engineer. Examine these two examples of JSON parsing with error handling [2 worked examples]. Now, for the JSON structure provided, extract all error logs with timestamps. Show your reasoning step-by-step: (1) validate input structure, (2) identify error fields, (3) extract and sort by timestamp, (4) return as list of dicts. Use try/except blocks and keep code under 40 lines.&quot; The combined prompt specifies role, shows examples, requests reasoning steps, and sets a constraint—dramatically improving output quality and consistency.</p></div>
+              <h3>Practice</h3>
+              <p>Answer three short questions to demonstrate this goal: Match technical prompting patterns to real-world scenarios, and identify which patterns solve specific challenges in technical work.</p>
+              <iframe data-activity-index="1" title="Match technical prompting patterns to real-world scenarios, and identify which patterns solve specific challenges in technical work." sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;
+      &lt;html lang=&quot;en&quot;&gt;
+      &lt;head&gt;
+      &lt;meta charset=&quot;UTF-8&quot;&gt;
+      &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+      &lt;title&gt;Quiz&lt;/title&gt;
+      &lt;style&gt;
+        /* ============================================================
+           THEME TOKENS - every visual decision is a variable.
+           The agent can override any of these via QUIZ_CONFIG.theme
+           without touching engine code.
+           ============================================================ */
+        :root {
+          --bg:        #EEF0F4;
+          --surface:   #FFFFFF;
+          --ink:       #171826;
+          --muted:     #6B7080;
+          --line:      #E2E5EC;
+          --accent:    #3D3BD4;
+          --correct:   #10876B;
+          --incorrect: #C6413B;
+          --radius:    14px;
+          --font:      -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;
+          --mono:      &quot;SF Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, Consolas, monospace;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--ink);
+          font-family: var(--font);
+          line-height: 1.5;
+          -webkit-font-smoothing: antialiased;
+          display: flex;
+          justify-content: center;
+          padding: 32px 16px;
+        }
+        .quiz {
+          width: 100%;
+          max-width: 620px;
+          background: var(--surface);
+          border: 1px solid var(--line);
+          border-radius: var(--radius);
+          overflow: hidden;
+        }
+
+        /* Header */
+        .head { padding: 28px 32px 20px; border-bottom: 1px solid var(--line); }
+        .head h1 { font-size: 1.35rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+        .head p  { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+        /* Progress: a real sequence, so numbering carries meaning */
+        .track { display: flex; gap: 5px; margin-top: 18px; }
+        .tick  { height: 4px; flex: 1; border-radius: 2px; background: var(--line); transition: background .25s; }
+        .tick.done { background: var(--accent); }
+
+        /* Body */
+        .body { padding: 32px; min-height: 220px; }
+        .qmeta { font-family: var(--mono); font-size: 0.75rem; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+        .qprompt { font-size: 1.15rem; font-weight: 600; margin: 8px 0 22px; letter-spacing: -0.01em; }
+
+        .opts { display: flex; flex-direction: column; gap: 10px; }
+        .opt {
+          display: flex; align-items: center; gap: 12px;
+          padding: 14px 16px;
+          border: 1.5px solid var(--line);
+          border-radius: 10px;
+          cursor: pointer;
+          transition: border-color .15s, background .15s;
+          user-select: none;
+        }
+        .opt:hover { border-color: #C3C8D4; }
+        .opt.sel  { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+        .opt .mark {
+          width: 20px; height: 20px; flex: none; border-radius: 50%;
+          border: 2px solid #C3C8D4; display: grid; place-items: center;
+        }
+        .opt.multi .mark { border-radius: 5px; }
+        .opt.sel .mark { border-color: var(--accent); }
+        .opt.sel .mark::after { content: &quot;&quot;; width: 9px; height: 9px; border-radius: inherit; background: var(--accent); }
+        .opt .txt { font-size: 0.98rem; }
+
+        /* Graded states (after-each feedback) */
+        .opt.right { border-color: var(--correct); background: color-mix(in srgb, var(--correct) 8%, transparent); }
+        .opt.wrong { border-color: var(--incorrect); background: color-mix(in srgb, var(--incorrect) 8%, transparent); }
+        .opt.right .mark { border-color: var(--correct); }  .opt.right .mark::after { background: var(--correct); }
+        .opt.wrong .mark { border-color: var(--incorrect); } .opt.wrong .mark::after { background: var(--incorrect); }
+        .opt.locked { cursor: default; }
+        .opt.locked:hover { border-color: var(--line); }
+        .opt.locked.sel:hover { }
+
+        input.text {
+          width: 100%; padding: 14px 16px; font-size: 0.98rem; font-family: inherit;
+          border: 1.5px solid var(--line); border-radius: 10px; color: var(--ink);
+        }
+        input.text:focus { outline: none; border-color: var(--accent); }
+
+        .explain {
+          margin-top: 18px; padding: 14px 16px; border-radius: 10px;
+          background: var(--bg); font-size: 0.9rem; color: var(--ink);
+          border-left: 3px solid var(--accent);
+        }
+        .explain b { display: block; font-size: 0.74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+        /* Footer / nav */
+        .foot { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; border-top: 1px solid var(--line); }
+        button.btn {
+          font-family: inherit; font-size: 0.92rem; font-weight: 600;
+          padding: 11px 22px; border-radius: 9px; border: none; cursor: pointer;
+          background: var(--accent); color: #fff; transition: opacity .15s;
+        }
+        button.btn:hover { opacity: .9; }
+        button.btn:disabled { opacity: .4; cursor: not-allowed; }
+        button.ghost { background: transparent; color: var(--muted); }
+        button.ghost:hover { color: var(--ink); }
+
+        /* Results */
+        .results { padding: 40px 32px; text-align: center; }
+        .ring { width: 132px; height: 132px; margin: 0 auto 20px; }
+        .score-num { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+        .verdict { font-size: 1.05rem; font-weight: 600; margin: 4px 0 2px; }
+        .verdict.pass { color: var(--correct); } .verdict.fail { color: var(--incorrect); }
+        .review { text-align: left; margin: 28px 0 8px; display: flex; flex-direction: column; gap: 12px; }
+        .rev-item { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.92rem; }
+        .rev-item .rq { font-weight: 600; margin-bottom: 4px; }
+        .rev-item .status { font-family: var(--mono); font-size: 0.72rem; letter-spacing: .06em; text-transform: uppercase; }
+        .rev-item .status.ok  { color: var(--correct); }
+        .rev-item .status.no  { color: var(--incorrect); }
+        .rev-item .exp { color: var(--muted); margin-top: 6px; }
+
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+      &lt;/style&gt;
+      &lt;/head&gt;
+      &lt;body&gt;
+      &lt;div class=&quot;quiz&quot; id=&quot;quiz&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+
+      &lt;script&gt;
+      /* ================================================================
+         1. THE CONTRACT  -  this is the ONLY thing an agent produces.
+         ----------------------------------------------------------------
+         Under a skill, the agent&#039;s job is to emit a valid QUIZ_CONFIG
+         object. It writes NO logic, NO rendering, NO grading. The schema
+         below is the interface between &quot;what the skill knows&quot; (content)
+         and &quot;what the component does&quot; (behaviour). Swap this block and
+         you have a different quiz - everything under section 2 is frozen.
+         ================================================================ */
+      const QUIZ_CONFIG = {
+        &quot;title&quot;: &quot;Prompting Patterns for Technical Contexts&quot;,
+        &quot;settings&quot;: {
+          &quot;feedback&quot;: &quot;after-each&quot;,
+          &quot;allowRetry&quot;: true,
+          &quot;passingScore&quot;: 0.7,
+          &quot;showExplanations&quot;: true
+        },
+        &quot;subtitle&quot;: &quot;Master chain-of-thought, few-shot, role-based, and constraint-based patterns&quot;,
+        &quot;questions&quot;: [
+          {
+            &quot;id&quot;: &quot;q1&quot;,
+            &quot;type&quot;: &quot;single&quot;,
+            &quot;points&quot;: 1,
+            &quot;prompt&quot;: &quot;You need a code review to follow consistent style. Which pattern works best?&quot;,
+            &quot;options&quot;: [
+              {
+                &quot;id&quot;: &quot;o1&quot;,
+                &quot;text&quot;: &quot;Chain-of-thought reasoning&quot;,
+                &quot;correct&quot;: false
+              },
+              {
+                &quot;id&quot;: &quot;o2&quot;,
+                &quot;text&quot;: &quot;Few-shot examples (2-3 samples)&quot;,
+                &quot;correct&quot;: true
+              },
+              {
+                &quot;id&quot;: &quot;o3&quot;,
+                &quot;text&quot;: &quot;Role-based assignment&quot;,
+                &quot;correct&quot;: false
+              }
+            ],
+            &quot;explanation&quot;: &quot;Few-shot examples train the model on your exact style and tone by showing 2–3 worked samples. This is faster than lengthy rules.&quot;
+          },
+          {
+            &quot;id&quot;: &quot;q2&quot;,
+            &quot;type&quot;: &quot;single&quot;,
+            &quot;points&quot;: 1,
+            &quot;prompt&quot;: &quot;You want transparent logic for debugging a complex algorithm. What pattern helps?&quot;,
+            &quot;options&quot;: [
+              {
+                &quot;id&quot;: &quot;o1&quot;,
+                &quot;text&quot;: &quot;Chain-of-thought (step-by-step reasoning)&quot;,
+                &quot;correct&quot;: true
+              },
+              {
+                &quot;id&quot;: &quot;o2&quot;,
+                &quot;text&quot;: &quot;Few-shot examples&quot;,
+                &quot;correct&quot;: false
+              },
+              {
+                &quot;id&quot;: &quot;o3&quot;,
+                &quot;text&quot;: &quot;Constraint-based limits&quot;,
+                &quot;correct&quot;: false
+              }
+            ],
+            &quot;explanation&quot;: &quot;Chain-of-thought explicitly requests step-by-step reasoning, making logic transparent and errors easier to spot in technical outputs.&quot;
+          },
+          {
+            &quot;id&quot;: &quot;q3&quot;,
+            &quot;type&quot;: &quot;single&quot;,
+            &quot;points&quot;: 1,
+            &quot;prompt&quot;: &quot;Which pattern assigns domain expertise to align model knowledge with your technical context?&quot;,
+            &quot;options&quot;: [
+              {
+                &quot;id&quot;: &quot;o1&quot;,
+                &quot;text&quot;: &quot;Constraint-based prompting&quot;,
+                &quot;correct&quot;: false
+              },
+              {
+                &quot;id&quot;: &quot;o2&quot;,
+                &quot;text&quot;: &quot;Role-based prompting (e.g., &#039;Assume you are a DevOps engineer&#039;)&quot;,
+                &quot;correct&quot;: true
+              },
+              {
+                &quot;id&quot;: &quot;o3&quot;,
+                &quot;text&quot;: &quot;Few-shot examples&quot;,
+                &quot;correct&quot;: false
+              }
+            ],
+            &quot;explanation&quot;: &quot;Role-based prompting assigns domain expertise so the model applies relevant technical knowledge to your specific context.&quot;
+          }
+        ]
+      };
+
+      /* ================================================================
+         2. THE ENGINE  -  stable, tested once, reused by every skill.
+         ----------------------------------------------------------------
+         Handles: theming, shuffling, rendering per question type,
+         grading, feedback timing, scoring, review, retry, a11y.
+         An agent should never need to edit anything below this line.
+         ================================================================ */
+      (function () {
+        const cfg = normalize(QUIZ_CONFIG);
+        const root = document.getElementById(&quot;quiz&quot;);
+        const state = { i: 0, answers: {}, graded: {}, finished: false };
+
+        // OUTPUT CONTRACT - emitted once the learner reaches the results screen.
+        function emitResult(payload) {
+          const msg = { type: &quot;quiz:result&quot;, payload };
+          try { window.parent.postMessage(msg, &quot;*&quot;); } catch (e) {}
+          if (typeof window.onResult === &quot;function&quot;) window.onResult(payload);
+        }
+
+        applyTheme(cfg.theme);
+        render();
+
+        /* ---------- setup helpers ---------- */
+        function normalize(c) {
+          const s = Object.assign(
+            { feedback: &quot;at-end&quot;, shuffleQuestions: false, shuffleOptions: false,
+              passingScore: 0.7, allowRetry: true, showExplanations: true },
+            c.settings || {}
+          );
+          let qs = c.questions.map(q =&gt; ({ ...q }));
+          if (s.shuffleQuestions) qs = shuffle(qs);
+          if (s.shuffleOptions) qs.forEach(q =&gt; { if (q.options) q.options = shuffle([...q.options]); });
+          return { title: c.title || &quot;Quiz&quot;, subtitle: c.subtitle || &quot;&quot;, theme: c.theme || {}, settings: s, questions: qs };
+        }
+        function shuffle(a) { for (let i = a.length - 1; i &gt; 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        function applyTheme(t) { for (const k in t) document.documentElement.style.setProperty(&quot;--&quot; + k, t[k]); }
+
+        /* ---------- grading (pure functions per type) ---------- */
+        function isCorrect(q, ans) {
+          if (ans == null) return false;
+          switch (q.type) {
+            case &quot;single&quot;:
+            case &quot;boolean&quot;:
+              return ans === (q.options.find(o =&gt; o.correct) || {}).id;
+            case &quot;multiple&quot;: {
+              const want = q.options.filter(o =&gt; o.correct).map(o =&gt; o.id).sort();
+              const got = [...ans].sort();
+              return want.length === got.length &amp;&amp; want.every((v, k) =&gt; v === got[k]);
+            }
+            case &quot;text&quot;: {
+              const norm = s =&gt; String(s).trim().toLowerCase();
+              return (q.accepted || []).map(norm).includes(norm(ans));
+            }
+          }
+          return false;
+        }
+
+        /* ---------- render ---------- */
+        function render() {
+          if (state.finished) return renderResults();
+          const q = cfg.questions[state.i];
+          const total = cfg.questions.length;
+          const graded = state.graded[q.id];
+
+          root.innerHTML = `
+            &lt;div class=&quot;head&quot;&gt;
+              &lt;h1&gt;${esc(cfg.title)}&lt;/h1&gt;
+              ${cfg.subtitle ? `&lt;p&gt;${esc(cfg.subtitle)}&lt;/p&gt;` : &quot;&quot;}
+              &lt;div class=&quot;track&quot;&gt;${cfg.questions.map((_, k) =&gt;
+                `&lt;div class=&quot;tick ${k &lt; state.i || (k === state.i &amp;&amp; graded) ? &quot;done&quot; : &quot;&quot;}&quot;&gt;&lt;/div&gt;`).join(&quot;&quot;)}&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;body&quot;&gt;
+              &lt;div class=&quot;qmeta&quot;&gt;Question ${state.i + 1} / ${total}&lt;/div&gt;
+              &lt;div class=&quot;qprompt&quot;&gt;${esc(q.prompt)}&lt;/div&gt;
+              ${renderInput(q, graded)}
+              ${graded &amp;&amp; cfg.settings.showExplanations &amp;&amp; q.explanation
+                ? `&lt;div class=&quot;explain&quot;&gt;&lt;b&gt;Explanation&lt;/b&gt;${esc(q.explanation)}&lt;/div&gt;` : &quot;&quot;}
+            &lt;/div&gt;
+            &lt;div class=&quot;foot&quot;&gt;
+              &lt;button class=&quot;btn ghost&quot; ${state.i === 0 ? &quot;disabled&quot; : &quot;&quot;} data-act=&quot;back&quot;&gt;Back&lt;/button&gt;
+              ${renderPrimary(q, graded)}
+            &lt;/div&gt;`;
+
+          wire(q, graded);
+        }
+
+        function renderInput(q, graded) {
+          if (q.type === &quot;text&quot;) {
+            const val = state.answers[q.id] || &quot;&quot;;
+            const cls = graded ? (isCorrect(q, val) ? &quot;right&quot; : &quot;wrong&quot;) : &quot;&quot;;
+            return `&lt;input class=&quot;text ${cls}&quot; data-input value=&quot;${esc(val)}&quot; ${graded ? &quot;disabled&quot; : &quot;&quot;}
+                      placeholder=&quot;Type your answer...&quot; autocomplete=&quot;off&quot;&gt;`;
+          }
+          const multi = q.type === &quot;multiple&quot;;
+          const sel = state.answers[q.id] || (multi ? [] : null);
+          return `&lt;div class=&quot;opts&quot;&gt;${q.options.map(o =&gt; {
+            const chosen = multi ? sel.includes(o.id) : sel === o.id;
+            let extra = chosen ? &quot;sel&quot; : &quot;&quot;;
+            if (graded) {
+              extra += &quot; locked&quot;;
+              if (o.correct) extra += &quot; right&quot;;
+              else if (chosen) extra += &quot; wrong&quot;;
+            }
+            return `&lt;div class=&quot;opt ${multi ? &quot;multi&quot; : &quot;&quot;} ${extra}&quot; data-opt=&quot;${o.id}&quot; role=&quot;button&quot; tabindex=&quot;0&quot;&gt;
+                      &lt;span class=&quot;mark&quot;&gt;&lt;/span&gt;&lt;span class=&quot;txt&quot;&gt;${esc(o.text)}&lt;/span&gt;
+                    &lt;/div&gt;`;
+          }).join(&quot;&quot;)}&lt;/div&gt;`;
+        }
+
+        function renderPrimary(q, graded) {
+          const last = state.i === cfg.questions.length - 1;
+          if (cfg.settings.feedback === &quot;after-each&quot; &amp;&amp; !graded) {
+            return `&lt;button class=&quot;btn&quot; data-act=&quot;check&quot; ${hasAnswer(q) ? &quot;&quot; : &quot;disabled&quot;}&gt;Check&lt;/button&gt;`;
+          }
+          return `&lt;button class=&quot;btn&quot; data-act=&quot;next&quot; ${hasAnswer(q) ? &quot;&quot; : &quot;disabled&quot;}&gt;${last ? &quot;See results&quot; : &quot;Next&quot;}&lt;/button&gt;`;
+        }
+
+        function hasAnswer(q) {
+          const a = state.answers[q.id];
+          if (q.type === &quot;multiple&quot;) return Array.isArray(a) &amp;&amp; a.length &gt; 0;
+          if (q.type === &quot;text&quot;) return a &amp;&amp; a.trim().length &gt; 0;
+          return a != null;
+        }
+
+        /* ---------- interaction ---------- */
+        function wire(q, graded) {
+          root.querySelectorAll(&quot;[data-opt]&quot;).forEach(el =&gt; {
+            if (graded) return;
+            const pick = () =&gt; { choose(q, el.dataset.opt); };
+            el.addEventListener(&quot;click&quot;, pick);
+            el.addEventListener(&quot;keydown&quot;, e =&gt; { if (e.key === &quot;Enter&quot; || e.key === &quot; &quot;) { e.preventDefault(); pick(); } });
+          });
+          const input = root.querySelector(&quot;[data-input]&quot;);
+          if (input &amp;&amp; !graded) input.addEventListener(&quot;input&quot;, e =&gt; {
+            state.answers[q.id] = e.target.value;
+            refreshPrimary(q);
+          });
+          root.querySelectorAll(&quot;[data-act]&quot;).forEach(b =&gt;
+            b.addEventListener(&quot;click&quot;, () =&gt; act(b.dataset.act, q)));
+        }
+
+        function refreshPrimary(q) {
+          const foot = root.querySelector(&quot;.foot&quot;);
+          const back = foot.querySelector(&#039;[data-act=&quot;back&quot;]&#039;).outerHTML;
+          foot.innerHTML = back + renderPrimary(q, state.graded[q.id]);
+          foot.querySelectorAll(&quot;[data-act]&quot;).forEach(b =&gt; b.addEventListener(&quot;click&quot;, () =&gt; act(b.dataset.act, q)));
+        }
+
+        function choose(q, id) {
+          if (q.type === &quot;multiple&quot;) {
+            const set = new Set(state.answers[q.id] || []);
+            set.has(id) ? set.delete(id) : set.add(id);
+            state.answers[q.id] = [...set];
+          } else {
+            state.answers[q.id] = id;
+          }
+          render();
+        }
+
+        function act(a, q) {
+          if (a === &quot;back&quot;) { state.i = Math.max(0, state.i - 1); render(); }
+          else if (a === &quot;check&quot;) { state.graded[q.id] = true; render(); }
+          else if (a === &quot;next&quot;) {
+            if (cfg.settings.feedback === &quot;at-end&quot;) state.graded[q.id] = true;
+            if (state.i === cfg.questions.length - 1) { state.finished = true; render(); }
+            else { state.i++; render(); }
+          }
+        }
+
+        /* ---------- results ---------- */
+        function renderResults() {
+          let earned = 0, possible = 0;
+          const rows = cfg.questions.map(q =&gt; {
+            const pts = q.points || 1; possible += pts;
+            const ok = isCorrect(q, state.answers[q.id]);
+            if (ok) earned += pts;
+            return { q, ok };
+          });
+          const frac = possible ? earned / possible : 0;
+          const pct = Math.round(frac * 100);
+          const pass = frac &gt;= cfg.settings.passingScore;
+          const circ = 2 * Math.PI * 58;
+
+          emitResult({
+            component: &quot;quiz&quot;,
+            completed: true,
+            score: { earned, possible, fraction: frac, passed: pass },
+            answers: rows.map(r =&gt; ({ id: r.q.id, correct: r.ok }))
+          });
+
+          root.innerHTML = `
+            &lt;div class=&quot;head&quot;&gt;&lt;h1&gt;${esc(cfg.title)}&lt;/h1&gt;&lt;p&gt;Results&lt;/p&gt;&lt;/div&gt;
+            &lt;div class=&quot;results&quot;&gt;
+              &lt;svg class=&quot;ring&quot; viewBox=&quot;0 0 132 132&quot;&gt;
+                &lt;circle cx=&quot;66&quot; cy=&quot;66&quot; r=&quot;58&quot; fill=&quot;none&quot; stroke=&quot;var(--line)&quot; stroke-width=&quot;10&quot;/&gt;
+                &lt;circle cx=&quot;66&quot; cy=&quot;66&quot; r=&quot;58&quot; fill=&quot;none&quot; stroke=&quot;${pass ? &quot;var(--correct)&quot; : &quot;var(--incorrect)&quot;}&quot;
+                  stroke-width=&quot;10&quot; stroke-linecap=&quot;round&quot; stroke-dasharray=&quot;${circ}&quot;
+                  stroke-dashoffset=&quot;${circ * (1 - frac)}&quot; transform=&quot;rotate(-90 66 66)&quot;/&gt;
+                &lt;text x=&quot;66&quot; y=&quot;72&quot; text-anchor=&quot;middle&quot; class=&quot;score-num&quot; fill=&quot;var(--ink)&quot;&gt;${pct}%&lt;/text&gt;
+              &lt;/svg&gt;
+              &lt;div class=&quot;verdict ${pass ? &quot;pass&quot; : &quot;fail&quot;}&quot;&gt;${pass ? &quot;Passed&quot; : &quot;Not yet&quot;}&lt;/div&gt;
+              &lt;div style=&quot;color:var(--muted);font-size:.9rem&quot;&gt;${earned} of ${possible} points&lt;/div&gt;
+              &lt;div class=&quot;review&quot;&gt;${rows.map((r, k) =&gt; `
+                &lt;div class=&quot;rev-item&quot;&gt;
+                  &lt;div class=&quot;rq&quot;&gt;${k + 1}. ${esc(r.q.prompt)}&lt;/div&gt;
+                  &lt;span class=&quot;status ${r.ok ? &quot;ok&quot; : &quot;no&quot;}&quot;&gt;${r.ok ? &quot;Correct&quot; : &quot;Incorrect&quot;}&lt;/span&gt;
+                  ${cfg.settings.showExplanations &amp;&amp; r.q.explanation ? `&lt;div class=&quot;exp&quot;&gt;${esc(r.q.explanation)}&lt;/div&gt;` : &quot;&quot;}
+                &lt;/div&gt;`).join(&quot;&quot;)}&lt;/div&gt;
+              ${cfg.settings.allowRetry ? `&lt;button class=&quot;btn&quot; data-act=&quot;retry&quot; style=&quot;margin-top:8px&quot;&gt;Try again&lt;/button&gt;` : &quot;&quot;}
+            &lt;/div&gt;`;
+
+          const retry = root.querySelector(&#039;[data-act=&quot;retry&quot;]&#039;);
+          if (retry) retry.addEventListener(&quot;click&quot;, () =&gt; {
+            state.i = 0; state.answers = {}; state.graded = {}; state.finished = false; render();
+          });
+        }
+
+        function esc(s) { return String(s).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &quot;&amp;&quot;: &quot;&amp;amp;&quot;, &quot;&lt;&quot;: &quot;&amp;lt;&quot;, &quot;&gt;&quot;: &quot;&amp;gt;&quot;, &#039;&quot;&#039;: &quot;&amp;quot;&quot; }[c])); }
+      })();
+      &lt;/script&gt;
+      &lt;/body&gt;
+      &lt;/html&gt;
+      "></iframe>
+              <p class="result" id="result-1" aria-live="polite">Complete the activity to record your result.</p>
+            </article>
+
+            <article class="lesson" id="evaluation_iteration">
+              <p class="eyebrow">Lesson 3</p>
+              <h2>Testing, Feedback, and Iterative Refinement</h2>
+              <p class="objective"><strong>Your win:</strong> Develop a systematic approach to evaluate prompt performance, gather feedback, and refine prompts for consistency and reliability.</p>
+              <p>Prompts are not write-once artifacts—they require testing, measurement, and refinement just like any other technical work. In technical contexts, you need systematic criteria to judge whether a prompt is working: Does it produce consistent output? Does it handle edge cases? Does it meet the precision your work demands? This lesson teaches you how to establish evaluation criteria, run controlled tests, interpret feedback signals, and iterate methodically rather than guessing. By treating prompting as an empirical practice, you transform trial-and-error into a reproducible discipline.</p>
+              <ul><li>Define evaluation criteria before testing: accuracy, consistency, latency, safety. Measure what matters for your technical task.</li><li>Use controlled test sets (3–10 examples) covering normal cases, edge cases, and failure modes to expose weaknesses.</li><li>Compare outputs across prompt variations side-by-side using a rubric; rate each on clarity, correctness, and actionability.</li><li>Gather feedback from actual users or downstream systems to catch issues human review might miss.</li><li>Document changes and results after each iteration to build institutional knowledge and avoid repeating past failures.</li></ul>
+              <div class="example"><strong>Example</strong><p>Suppose you have a prompt for generating SQL queries from English requirements. You test it on 8 queries: 4 straightforward, 2 with complex joins, and 2 with ambiguous specs. You define success as: query runs without error, matches expected schema, and completes in &lt;2 seconds. You score each variant (original, role-based, constraint-added) on a 1–5 rubric for each criterion. Results show the original scores 3.2/5 overall; the role-based variant scores 4.1/5 but fails on ambiguous cases; adding explicit constraints bumps it to 4.5/5. You document this, then refine the constraint strategy for the remaining gaps.</p></div>
+              <h3>Practice</h3>
+              <p>You have 12 statements describing test results, user feedback, and prompt performance observations. Sort each into one of four categories: (1) &#039;Consistency Issue&#039; (output varies unpredictably), (2) &#039;Precision Problem&#039; (output is incorrect or incomplete), (3) &#039;Edge Case Failure&#039; (prompt breaks on unusual inputs), (4) &#039;Communication Gap&#039; (output is technically correct but unclear to users). For each category, identify at least one refinement action (e.g., add constraints, provide examples, rewrite instructions, define edge case handling). Use your own technical context if helpful.</p>
+              <iframe data-activity-index="2" title="Classify feedback signals and evaluation approaches to match them to specific refinement actions." sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;
+      &lt;html lang=&quot;en&quot;&gt;
+      &lt;head&gt;
+      &lt;meta charset=&quot;UTF-8&quot;&gt;
+      &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+      &lt;title&gt;Category Sort&lt;/title&gt;
+      &lt;style&gt;
+        :root {
+          --bg:#EEF0F4; --surface:#FFFFFF; --ink:#171826; --muted:#6B7080;
+          --line:#E2E5EC; --accent:#3D3BD4; --correct:#10876B; --incorrect:#C6413B;
+          --radius:14px;
+          --font:-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif;
+          --mono:&quot;SF Mono&quot;,ui-monospace,&quot;Cascadia Mono&quot;,Menlo,Consolas,monospace;
+        }
+        * { box-sizing:border-box; }
+        body {
+          margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+          font-family:var(--font); line-height:1.5; -webkit-font-smoothing:antialiased;
+          display:flex; justify-content:center; padding:32px 16px;
+        }
+        .card {
+          width:100%; max-width:880px; background:var(--surface);
+          border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+        }
+        .head { padding:28px 32px 20px; border-bottom:1px solid var(--line); }
+        .head h1 { font-size:1.35rem; margin:0 0 4px; letter-spacing:0; }
+        .head p { margin:0; color:var(--muted); font-size:.92rem; }
+        .body { padding:28px 32px 30px; }
+        .topline {
+          display:flex; justify-content:space-between; align-items:center; gap:16px;
+          margin-bottom:16px;
+        }
+        .instruction {
+          font-size:.8rem; font-family:var(--mono); letter-spacing:.06em;
+          text-transform:uppercase; color:var(--muted);
+        }
+        .meter { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:.88rem; white-space:nowrap; }
+        .bar { width:120px; height:7px; background:var(--line); border-radius:99px; overflow:hidden; }
+        .bar span { display:block; height:100%; width:0%; background:var(--accent); transition:width .18s ease; }
+        .workspace { display:grid; grid-template-columns:minmax(220px,.85fr) minmax(0,1.6fr); gap:16px; align-items:start; }
+        .tray, .zone {
+          border:1.5px solid var(--line); border-radius:12px; background:var(--bg);
+          min-height:156px; transition:border-color .15s ease, background .15s ease, box-shadow .15s ease;
+        }
+        .tray.drag-over, .zone.drag-over {
+          border-color:var(--accent); background:color-mix(in srgb,var(--accent) 6%,var(--bg));
+          box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 11%,transparent);
+        }
+        .tray-head, .zone-head {
+          display:flex; justify-content:space-between; align-items:center; gap:12px;
+          min-height:48px; padding:12px 14px; background:var(--surface);
+          border-bottom:1px solid var(--line);
+        }
+        .tray-title, .zone-title { font-size:.9rem; font-weight:750; }
+        .count { font-family:var(--mono); font-size:.72rem; color:var(--muted); }
+        .drop-area { min-height:106px; padding:12px; display:flex; flex-wrap:wrap; gap:9px; align-content:flex-start; }
+        .zones { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+        .token {
+          appearance:none; border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+          border-radius:10px; padding:10px 12px; font:inherit; font-weight:620; text-align:left;
+          cursor:grab; box-shadow:0 1px 0 rgba(23,24,38,.04);
+          transition:transform .12s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease, opacity .15s ease;
+          touch-action:none; user-select:none; max-width:100%; overflow-wrap:anywhere;
+        }
+        .token:hover { border-color:#C3C8D4; transform:translateY(-1px); box-shadow:0 6px 16px rgba(23,24,38,.08); }
+        .token:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 26%,transparent); outline-offset:2px; }
+        .token.dragging { opacity:.42; cursor:grabbing; transform:scale(.98); }
+        .token.armed { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 7%,transparent); }
+        .token.right { border-color:var(--correct); background:color-mix(in srgb,var(--correct) 9%,transparent); }
+        .token.wrong { border-color:var(--incorrect); background:color-mix(in srgb,var(--incorrect) 9%,transparent); }
+        .token[disabled] { cursor:default; }
+        .empty {
+          width:100%; min-height:64px; display:grid; place-items:center;
+          border:1px dashed color-mix(in srgb,var(--muted) 36%,transparent);
+          border-radius:10px; color:var(--muted); font-size:.9rem; text-align:center; padding:12px;
+        }
+        .foot {
+          display:flex; justify-content:space-between; align-items:center;
+          padding:20px 32px; border-top:1px solid var(--line); gap:12px;
+        }
+        .status { font-size:.9rem; color:var(--muted); }
+        .status.pass { color:var(--correct); font-weight:650; }
+        .status.fail { color:var(--incorrect); font-weight:650; }
+        .actions { display:flex; gap:10px; align-items:center; }
+        button.btn {
+          font-family:inherit; font-size:.92rem; font-weight:650; padding:11px 20px;
+          border-radius:9px; border:none; cursor:pointer; background:var(--accent);
+          color:#fff; transition:opacity .15s ease, transform .12s ease;
+        }
+        button.btn:hover { opacity:.92; transform:translateY(-1px); }
+        button.btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+        button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+        button.ghost:hover { color:var(--ink); border-color:#C3C8D4; }
+        @media (max-width:720px) {
+          body { padding:18px 12px; }
+          .head,.body,.foot { padding-left:20px; padding-right:20px; }
+          .workspace { grid-template-columns:1fr; }
+          .topline, .foot { align-items:flex-start; flex-direction:column; }
+          .meter { width:100%; justify-content:space-between; }
+          .bar { flex:1; width:auto; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+      &lt;/style&gt;
+      &lt;/head&gt;
+      &lt;body&gt;
+      &lt;div class=&quot;card&quot; id=&quot;app&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+
+      &lt;script&gt;
+      /* ================================================================
+         INPUT CONTRACT - the only thing an agent produces. Validated by
+         category_sort.schema.json. See USE_CATEGORY_SORT.md.
+         ================================================================ */
+      const CATEGORY_SORT_CONFIG = {
+        &quot;items&quot;: [
+          {
+            &quot;id&quot;: &quot;item1&quot;,
+            &quot;text&quot;: &quot;Same prompt generates different JSON formats on repeated runs&quot;,
+            &quot;category&quot;: &quot;consistency&quot;
+          },
+          {
+            &quot;id&quot;: &quot;item2&quot;,
+            &quot;text&quot;: &quot;Output correctly identifies cats but misses dogs in images&quot;,
+            &quot;category&quot;: &quot;precision&quot;
+          },
+          {
+            &quot;id&quot;: &quot;item3&quot;,
+            &quot;text&quot;: &quot;Prompt works fine for normal queries but crashes on empty inputs&quot;,
+            &quot;category&quot;: &quot;edge_case&quot;
+          },
+          {
+            &quot;id&quot;: &quot;item4&quot;,
+            &quot;text&quot;: &quot;Results accurate but use jargon users don&#039;t understand&quot;,
+            &quot;category&quot;: &quot;consistency&quot;
+          },
+          {
+            &quot;id&quot;: &quot;item5&quot;,
+            &quot;text&quot;: &quot;Model sometimes hallucinates facts in historical summaries&quot;,
+            &quot;category&quot;: &quot;consistency&quot;
+          },
+          {
+            &quot;id&quot;: &quot;item6&quot;,
+            &quot;text&quot;: &quot;Prompt ignores numbers in lists over 100 items&quot;,
+            &quot;category&quot;: &quot;edge_case&quot;
+          },
+          {
+            &quot;id&quot;: &quot;item7&quot;,
+            &quot;text&quot;: &quot;SQL queries generated are syntactically valid but return wrong rows&quot;,
+            &quot;category&quot;: &quot;precision&quot;
+          },
+          {
+            &quot;id&quot;: &quot;item8&quot;,
+            &quot;text&quot;: &quot;Temperature parameter causes wildly varying tone across runs&quot;,
+            &quot;category&quot;: &quot;consistency&quot;
+          },
+          {
+            &quot;id&quot;: &quot;item9&quot;,
+            &quot;text&quot;: &quot;Prompt fails silently when given special Unicode characters&quot;,
+            &quot;category&quot;: &quot;edge_case&quot;
+          },
+          {
+            &quot;id&quot;: &quot;item10&quot;,
+            &quot;text&quot;: &quot;Instructions clear but output lacks required structure&quot;,
+            &quot;category&quot;: &quot;precision&quot;
+          }
+        ],
+        &quot;title&quot;: &quot;Testing, Feedback, and Iterative Refinement&quot;,
+        &quot;settings&quot;: {
+          &quot;allowRetry&quot;: true,
+          &quot;passingScore&quot;: 0.8,
+          &quot;shuffleItems&quot;: true
+        },
+        &quot;subtitle&quot;: &quot;Classify feedback signals and match them to refinement actions&quot;,
+        &quot;categories&quot;: [
+          {
+            &quot;id&quot;: &quot;consistency&quot;,
+            &quot;text&quot;: &quot;Consistency Issue&quot;
+          },
+          {
+            &quot;id&quot;: &quot;precision&quot;,
+            &quot;text&quot;: &quot;Precision Problem&quot;
+          },
+          {
+            &quot;id&quot;: &quot;edge_case&quot;,
+            &quot;text&quot;: &quot;Edge Case Failure&quot;
+          }
+        ],
+        &quot;instruction&quot;: &quot;Sort 10 statements into 3 categories: Consistency Issue, Precision Problem, or Edge Case Failure.&quot;
+      };
+
+      /* ================================================================
+         ENGINE - frozen. Reused by every skill; never edited per use.
+         ================================================================ */
+      (function () {
+        const cfg = normalize(CATEGORY_SORT_CONFIG);
+        const app = document.getElementById(&quot;app&quot;);
+        let selected = null;
+        let dragging = null;
+        let placed = new Map();
+        let graded = false;
+        let itemOrder = cfg.items.map(i =&gt; i.id);
+        if (cfg.settings.shuffleItems) itemOrder = shuffle(itemOrder);
+
+        applyTheme(cfg.theme);
+        render();
+
+        function normalize(c) {
+          const s = Object.assign({ passingScore: 1.0, allowRetry: true, shuffleItems: true }, c.settings || {});
+          return { title:c.title || &quot;Category Sort&quot;, subtitle:c.subtitle || &quot;&quot;,
+            instruction:c.instruction || &quot;Drag each item into the correct category.&quot;,
+            theme:c.theme || {}, settings:s,
+            categories:c.categories.map(x =&gt; ({ ...x })), items:c.items.map(x =&gt; ({ ...x })) };
+        }
+        function byId(id) { return cfg.items.find(i =&gt; i.id === id); }
+        function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i &gt; 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        function applyTheme(t) { for (const k in t) document.documentElement.style.setProperty(&quot;--&quot; + k, t[k]); }
+
+        function grade() {
+          let earned = 0;
+          cfg.items.forEach(it =&gt; { if (placed.get(it.id) === it.category) earned++; });
+          const possible = cfg.items.length;
+          const fraction = possible ? earned / possible : 0;
+          return { earned, possible, fraction, passed: fraction &gt;= cfg.settings.passingScore };
+        }
+        function emitResult(score) {
+          const placements = cfg.items.map(it =&gt; ({
+            id: it.id, category: placed.get(it.id) || null, correct: placed.get(it.id) === it.category
+          }));
+          const payload = { component: &quot;category_sort&quot;, completed: true, score, placements };
+          try { window.parent.postMessage({ type: &quot;category_sort:result&quot;, payload }, &quot;*&quot;); } catch (e) {}
+          if (typeof window.onResult === &quot;function&quot;) window.onResult(payload);
+        }
+        function assign(id, category) {
+          if (graded) return;
+          if (category === &quot;tray&quot;) placed.delete(id);
+          else placed.set(id, category);
+          selected = null;
+          render();
+        }
+        function chooseItem(id) {
+          if (graded) return;
+          selected = selected === id ? null : id;
+          render();
+        }
+        function chooseDrop(target) {
+          if (!selected || graded) return;
+          assign(selected, target);
+        }
+        function reset() {
+          selected = null;
+          dragging = null;
+          placed = new Map();
+          graded = false;
+          itemOrder = cfg.settings.shuffleItems ? shuffle(cfg.items.map(i =&gt; i.id)) : cfg.items.map(i =&gt; i.id);
+          render();
+        }
+        function itemClass(it) {
+          let out = &quot;&quot;;
+          if (!graded &amp;&amp; selected === it.id) out += &quot; armed&quot;;
+          if (!graded &amp;&amp; dragging === it.id) out += &quot; dragging&quot;;
+          if (graded) out += placed.get(it.id) === it.category ? &quot; right&quot; : &quot; wrong&quot;;
+          return out;
+        }
+        function renderToken(it) {
+          return `&lt;button class=&quot;token${itemClass(it)}&quot; draggable=&quot;${graded ? &quot;false&quot; : &quot;true&quot;}&quot;
+            data-item=&quot;${it.id}&quot; aria-pressed=&quot;${selected === it.id ? &quot;true&quot; : &quot;false&quot;}&quot; ${graded ? &quot;disabled&quot; : &quot;&quot;}&gt;
+            ${esc(it.text)}
+          &lt;/button&gt;`;
+        }
+        function render() {
+          const score = graded ? grade() : null;
+          const sortedCount = placed.size;
+          const total = cfg.items.length;
+          const pct = total ? Math.round((sortedCount / total) * 100) : 0;
+          const unplaced = itemOrder.map(byId).filter(it =&gt; !placed.has(it.id));
+          app.innerHTML = `
+            &lt;div class=&quot;head&quot;&gt;
+              &lt;h1&gt;${esc(cfg.title)}&lt;/h1&gt;
+              ${cfg.subtitle ? `&lt;p&gt;${esc(cfg.subtitle)}&lt;/p&gt;` : &quot;&quot;}
+            &lt;/div&gt;
+            &lt;div class=&quot;body&quot;&gt;
+              &lt;div class=&quot;topline&quot;&gt;
+                &lt;div class=&quot;instruction&quot;&gt;${esc(cfg.instruction)}&lt;/div&gt;
+                &lt;div class=&quot;meter&quot;&gt;&lt;span&gt;${sortedCount} / ${total} placed&lt;/span&gt;&lt;div class=&quot;bar&quot;&gt;&lt;span style=&quot;width:${pct}%&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;workspace&quot;&gt;
+                &lt;section class=&quot;tray&quot; data-drop=&quot;tray&quot; aria-label=&quot;Unsorted items&quot;&gt;
+                  &lt;div class=&quot;tray-head&quot;&gt;
+                    &lt;span class=&quot;tray-title&quot;&gt;Unsorted&lt;/span&gt;
+                    &lt;span class=&quot;count&quot;&gt;${unplaced.length} left&lt;/span&gt;
+                  &lt;/div&gt;
+                  &lt;div class=&quot;drop-area&quot;&gt;
+                    ${unplaced.length ? unplaced.map(renderToken).join(&quot;&quot;) : `&lt;div class=&quot;empty&quot;&gt;All items are placed.&lt;/div&gt;`}
+                  &lt;/div&gt;
+                &lt;/section&gt;
+                &lt;div class=&quot;zones&quot;&gt;
+                  ${cfg.categories.map(cat =&gt; {
+                    const inside = itemOrder.map(byId).filter(it =&gt; placed.get(it.id) === cat.id);
+                    return `&lt;section class=&quot;zone&quot; data-drop=&quot;${cat.id}&quot; aria-label=&quot;${esc(cat.text)} category&quot;&gt;
+                      &lt;div class=&quot;zone-head&quot;&gt;
+                        &lt;span class=&quot;zone-title&quot;&gt;${esc(cat.text)}&lt;/span&gt;
+                        &lt;span class=&quot;count&quot;&gt;${inside.length}&lt;/span&gt;
+                      &lt;/div&gt;
+                      &lt;div class=&quot;drop-area&quot;&gt;
+                        ${inside.length ? inside.map(renderToken).join(&quot;&quot;) : `&lt;div class=&quot;empty&quot;&gt;Drop here&lt;/div&gt;`}
+                      &lt;/div&gt;
+                    &lt;/section&gt;`;
+                  }).join(&quot;&quot;)}
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;foot&quot;&gt;
+              &lt;span class=&quot;status ${score ? (score.passed ? &quot;pass&quot; : &quot;fail&quot;) : &quot;&quot;}&quot;&gt;
+                ${score ? `${score.earned} of ${score.possible} sorted - ${score.passed ? &quot;All correct&quot; : &quot;Not yet&quot;}` : (selected ? &quot;Choose a category for the selected item.&quot; : &quot;Drag items into categories, or select an item then a category.&quot;)}
+              &lt;/span&gt;
+              &lt;div class=&quot;actions&quot;&gt;
+                ${!graded &amp;&amp; placed.size ? `&lt;button class=&quot;btn ghost&quot; data-act=&quot;clear&quot;&gt;Clear&lt;/button&gt;` : &quot;&quot;}
+                ${graded
+                  ? (cfg.settings.allowRetry ? `&lt;button class=&quot;btn&quot; data-act=&quot;retry&quot;&gt;Try again&lt;/button&gt;` : &quot;&quot;)
+                  : `&lt;button class=&quot;btn&quot; data-act=&quot;check&quot; ${placed.size === cfg.items.length ? &quot;&quot; : &quot;disabled&quot;}&gt;Check sort&lt;/button&gt;`}
+              &lt;/div&gt;
+            &lt;/div&gt;`;
+
+          wire();
+        }
+
+        function wire() {
+          app.querySelectorAll(&quot;[data-item]&quot;).forEach(el =&gt; {
+            el.addEventListener(&quot;click&quot;, () =&gt; chooseItem(el.dataset.item));
+            el.addEventListener(&quot;keydown&quot;, e =&gt; {
+              if (e.key === &quot;Enter&quot; || e.key === &quot; &quot;) { e.preventDefault(); chooseItem(el.dataset.item); }
+              if (e.key === &quot;Backspace&quot; || e.key === &quot;Delete&quot;) assign(el.dataset.item, &quot;tray&quot;);
+            });
+            el.addEventListener(&quot;dragstart&quot;, e =&gt; {
+              if (graded) return e.preventDefault();
+              dragging = el.dataset.item;
+              selected = dragging;
+              e.dataTransfer.effectAllowed = &quot;move&quot;;
+              e.dataTransfer.setData(&quot;text/plain&quot;, dragging);
+              requestAnimationFrame(() =&gt; el.classList.add(&quot;dragging&quot;));
+            });
+            el.addEventListener(&quot;dragend&quot;, () =&gt; {
+              dragging = null;
+              app.querySelectorAll(&quot;.drag-over&quot;).forEach(x =&gt; x.classList.remove(&quot;drag-over&quot;));
+              render();
+            });
+          });
+          app.querySelectorAll(&quot;[data-drop]&quot;).forEach(zone =&gt; {
+            zone.addEventListener(&quot;click&quot;, e =&gt; {
+              if (e.target.closest(&quot;[data-item]&quot;)) return;
+              chooseDrop(zone.dataset.drop);
+            });
+            zone.addEventListener(&quot;dragover&quot;, e =&gt; {
+              if (graded) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = &quot;move&quot;;
+              zone.classList.add(&quot;drag-over&quot;);
+            });
+            zone.addEventListener(&quot;dragleave&quot;, e =&gt; {
+              if (!zone.contains(e.relatedTarget)) zone.classList.remove(&quot;drag-over&quot;);
+            });
+            zone.addEventListener(&quot;drop&quot;, e =&gt; {
+              e.preventDefault();
+              const id = e.dataTransfer.getData(&quot;text/plain&quot;) || dragging;
+              zone.classList.remove(&quot;drag-over&quot;);
+              if (id) assign(id, zone.dataset.drop);
+            });
+          });
+          const check = app.querySelector(&#039;[data-act=&quot;check&quot;]&#039;);
+          if (check) check.addEventListener(&quot;click&quot;, () =&gt; { graded = true; const score = grade(); emitResult(score); render(); });
+          const retry = app.querySelector(&#039;[data-act=&quot;retry&quot;]&#039;);
+          if (retry) retry.addEventListener(&quot;click&quot;, reset);
+          const clear = app.querySelector(&#039;[data-act=&quot;clear&quot;]&#039;);
+          if (clear) clear.addEventListener(&quot;click&quot;, () =&gt; { selected = null; placed = new Map(); render(); });
+        }
+
+        function esc(s) { return String(s).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &quot;&amp;&quot;:&quot;&amp;amp;&quot;, &quot;&lt;&quot;:&quot;&amp;lt;&quot;, &quot;&gt;&quot;:&quot;&amp;gt;&quot;, &#039;&quot;&#039;:&quot;&amp;quot;&quot; }[c])); }
+      })();
+      &lt;/script&gt;
+      &lt;/body&gt;
+      &lt;/html&gt;
+      "></iframe>
+              <p class="result" id="result-2" aria-live="polite">Complete the activity to record your result.</p>
+            </article>
+
+            <article class="lesson" id="framework_application">
+              <p class="eyebrow">Lesson 4</p>
+              <h2>Building Your Technical Prompting Framework</h2>
+              <p class="objective"><strong>Your win:</strong> Design a reusable prompting framework for your technical workflows, apply it to a real problem, and document results for reproducibility.</p>
+              <p>A prompting framework is a documented system that standardizes how you approach AI interactions for recurring technical tasks. Rather than crafting prompts ad-hoc, a framework captures your decision logic: when to use chain-of-thought, how to structure examples, what constraints matter, and how to measure success. By building and testing your own framework on a real problem, you create a repeatable asset that scales across projects, reduces iteration time, and ensures consistency even when delegating prompting work. This lesson guides you through designing, validating, and documenting a framework tailored to your technical context, then immediately applying it to a meaningful challenge.</p>
+              <ul><li>A framework documents your prompting decisions: task decomposition, pattern selection, constraint rules, and success criteria for consistent reuse.</li><li>Start by mapping your most common technical prompting tasks, then identify shared instruction structures, input/output formats, and feedback loops.</li><li>Validate your framework by testing it on 3–5 representative problems, measuring output quality, iteration count, and time saved versus unstructured prompting.</li><li>Document your framework as a decision tree or template library: when to use role-based prompting, when chain-of-thought helps, what safety checks apply.</li><li>Publish your framework (internal or external) with examples, edge cases, and lessons learned to enable others to adopt and refine it.</li></ul>
+              <div class="example"><strong>Example</strong><p>A software engineer working on API documentation notices she repeatedly asks Claude to explain REST endpoints, validate design patterns, and generate examples. Instead of rewriting prompts each time, she creates a &#039;API Doc Framework&#039;: (1) Role prompt: &#039;You are an API documentation expert.&#039; (2) Task decomposition: &#039;First, clarify the endpoint purpose. Second, list parameters and types. Third, provide a curl example.&#039; (3) Constraints: &#039;Output must be valid JSON-schema compatible; avoid proprietary jargon.&#039; (4) Feedback rule: &#039;If the example doesn&#039;t compile, request inline comments.&#039; She tests this on 5 endpoints, cuts iteration time from 4 rounds to 1–2, and shares it with her team as a reusable template. Six months later, the team has refined it to cover 12 common API patterns.</p></div>
+              <h3>Practice</h3>
+              <p>Answer three short questions to demonstrate this goal: Design and validate a reusable prompting framework for a real technical task from your work, then document and test it to demonstrate reproducibility and time savings.</p>
+              <iframe data-activity-index="3" title="Design and validate a reusable prompting framework for a real technical task from your work, then document and test it to demonstrate reproducibility and time savings." sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;
+      &lt;html lang=&quot;en&quot;&gt;
+      &lt;head&gt;
+      &lt;meta charset=&quot;UTF-8&quot;&gt;
+      &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+      &lt;title&gt;Quiz&lt;/title&gt;
+      &lt;style&gt;
+        /* ============================================================
+           THEME TOKENS - every visual decision is a variable.
+           The agent can override any of these via QUIZ_CONFIG.theme
+           without touching engine code.
+           ============================================================ */
+        :root {
+          --bg:        #EEF0F4;
+          --surface:   #FFFFFF;
+          --ink:       #171826;
+          --muted:     #6B7080;
+          --line:      #E2E5EC;
+          --accent:    #3D3BD4;
+          --correct:   #10876B;
+          --incorrect: #C6413B;
+          --radius:    14px;
+          --font:      -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;
+          --mono:      &quot;SF Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, Consolas, monospace;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--ink);
+          font-family: var(--font);
+          line-height: 1.5;
+          -webkit-font-smoothing: antialiased;
+          display: flex;
+          justify-content: center;
+          padding: 32px 16px;
+        }
+        .quiz {
+          width: 100%;
+          max-width: 620px;
+          background: var(--surface);
+          border: 1px solid var(--line);
+          border-radius: var(--radius);
+          overflow: hidden;
+        }
+
+        /* Header */
+        .head { padding: 28px 32px 20px; border-bottom: 1px solid var(--line); }
+        .head h1 { font-size: 1.35rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+        .head p  { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+        /* Progress: a real sequence, so numbering carries meaning */
+        .track { display: flex; gap: 5px; margin-top: 18px; }
+        .tick  { height: 4px; flex: 1; border-radius: 2px; background: var(--line); transition: background .25s; }
+        .tick.done { background: var(--accent); }
+
+        /* Body */
+        .body { padding: 32px; min-height: 220px; }
+        .qmeta { font-family: var(--mono); font-size: 0.75rem; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+        .qprompt { font-size: 1.15rem; font-weight: 600; margin: 8px 0 22px; letter-spacing: -0.01em; }
+
+        .opts { display: flex; flex-direction: column; gap: 10px; }
+        .opt {
+          display: flex; align-items: center; gap: 12px;
+          padding: 14px 16px;
+          border: 1.5px solid var(--line);
+          border-radius: 10px;
+          cursor: pointer;
+          transition: border-color .15s, background .15s;
+          user-select: none;
+        }
+        .opt:hover { border-color: #C3C8D4; }
+        .opt.sel  { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+        .opt .mark {
+          width: 20px; height: 20px; flex: none; border-radius: 50%;
+          border: 2px solid #C3C8D4; display: grid; place-items: center;
+        }
+        .opt.multi .mark { border-radius: 5px; }
+        .opt.sel .mark { border-color: var(--accent); }
+        .opt.sel .mark::after { content: &quot;&quot;; width: 9px; height: 9px; border-radius: inherit; background: var(--accent); }
+        .opt .txt { font-size: 0.98rem; }
+
+        /* Graded states (after-each feedback) */
+        .opt.right { border-color: var(--correct); background: color-mix(in srgb, var(--correct) 8%, transparent); }
+        .opt.wrong { border-color: var(--incorrect); background: color-mix(in srgb, var(--incorrect) 8%, transparent); }
+        .opt.right .mark { border-color: var(--correct); }  .opt.right .mark::after { background: var(--correct); }
+        .opt.wrong .mark { border-color: var(--incorrect); } .opt.wrong .mark::after { background: var(--incorrect); }
+        .opt.locked { cursor: default; }
+        .opt.locked:hover { border-color: var(--line); }
+        .opt.locked.sel:hover { }
+
+        input.text {
+          width: 100%; padding: 14px 16px; font-size: 0.98rem; font-family: inherit;
+          border: 1.5px solid var(--line); border-radius: 10px; color: var(--ink);
+        }
+        input.text:focus { outline: none; border-color: var(--accent); }
+
+        .explain {
+          margin-top: 18px; padding: 14px 16px; border-radius: 10px;
+          background: var(--bg); font-size: 0.9rem; color: var(--ink);
+          border-left: 3px solid var(--accent);
+        }
+        .explain b { display: block; font-size: 0.74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+        /* Footer / nav */
+        .foot { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; border-top: 1px solid var(--line); }
+        button.btn {
+          font-family: inherit; font-size: 0.92rem; font-weight: 600;
+          padding: 11px 22px; border-radius: 9px; border: none; cursor: pointer;
+          background: var(--accent); color: #fff; transition: opacity .15s;
+        }
+        button.btn:hover { opacity: .9; }
+        button.btn:disabled { opacity: .4; cursor: not-allowed; }
+        button.ghost { background: transparent; color: var(--muted); }
+        button.ghost:hover { color: var(--ink); }
+
+        /* Results */
+        .results { padding: 40px 32px; text-align: center; }
+        .ring { width: 132px; height: 132px; margin: 0 auto 20px; }
+        .score-num { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+        .verdict { font-size: 1.05rem; font-weight: 600; margin: 4px 0 2px; }
+        .verdict.pass { color: var(--correct); } .verdict.fail { color: var(--incorrect); }
+        .review { text-align: left; margin: 28px 0 8px; display: flex; flex-direction: column; gap: 12px; }
+        .rev-item { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.92rem; }
+        .rev-item .rq { font-weight: 600; margin-bottom: 4px; }
+        .rev-item .status { font-family: var(--mono); font-size: 0.72rem; letter-spacing: .06em; text-transform: uppercase; }
+        .rev-item .status.ok  { color: var(--correct); }
+        .rev-item .status.no  { color: var(--incorrect); }
+        .rev-item .exp { color: var(--muted); margin-top: 6px; }
+
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+      &lt;/style&gt;
+      &lt;/head&gt;
+      &lt;body&gt;
+      &lt;div class=&quot;quiz&quot; id=&quot;quiz&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+
+      &lt;script&gt;
+      /* ================================================================
+         1. THE CONTRACT  -  this is the ONLY thing an agent produces.
+         ----------------------------------------------------------------
+         Under a skill, the agent&#039;s job is to emit a valid QUIZ_CONFIG
+         object. It writes NO logic, NO rendering, NO grading. The schema
+         below is the interface between &quot;what the skill knows&quot; (content)
+         and &quot;what the component does&quot; (behaviour). Swap this block and
+         you have a different quiz - everything under section 2 is frozen.
+         ================================================================ */
+      const QUIZ_CONFIG = {
+        &quot;title&quot;: &quot;Building Your Technical Prompting Framework&quot;,
+        &quot;settings&quot;: {
+          &quot;feedback&quot;: &quot;after-each&quot;,
+          &quot;allowRetry&quot;: true,
+          &quot;passingScore&quot;: 0.7,
+          &quot;showExplanations&quot;: true
+        },
+        &quot;subtitle&quot;: &quot;Design, validate, and document a reusable prompting framework for consistent technical workflows.&quot;,
+        &quot;questions&quot;: [
+          {
+            &quot;id&quot;: &quot;q1&quot;,
+            &quot;type&quot;: &quot;single&quot;,
+            &quot;points&quot;: 1,
+            &quot;prompt&quot;: &quot;What is the first step when building a reusable prompting framework?&quot;,
+            &quot;options&quot;: [
+              {
+                &quot;id&quot;: &quot;opt1&quot;,
+                &quot;text&quot;: &quot;Map your most common technical prompting tasks and identify shared instruction structures.&quot;,
+                &quot;correct&quot;: true
+              },
+              {
+                &quot;id&quot;: &quot;opt2&quot;,
+                &quot;text&quot;: &quot;Immediately test the framework on 10 different problems to ensure robustness.&quot;,
+                &quot;correct&quot;: false
+              },
+              {
+                &quot;id&quot;: &quot;opt3&quot;,
+                &quot;text&quot;: &quot;Deploy the framework to your team without validation.&quot;,
+                &quot;correct&quot;: false
+              },
+              {
+                &quot;id&quot;: &quot;opt4&quot;,
+                &quot;text&quot;: &quot;Focus only on output formats and skip task decomposition.&quot;,
+                &quot;correct&quot;: false
+              }
+            ],
+            &quot;explanation&quot;: &quot;Mapping common tasks and identifying shared structures ensures your framework is based on real workflows, not assumptions. This foundation makes the framework reusable and consistent.&quot;
+          },
+          {
+            &quot;id&quot;: &quot;q2&quot;,
+            &quot;type&quot;: &quot;multiple&quot;,
+            &quot;points&quot;: 1,
+            &quot;prompt&quot;: &quot;Select all components that must be documented in your framework:&quot;,
+            &quot;options&quot;: [
+              {
+                &quot;id&quot;: &quot;opt1&quot;,
+                &quot;text&quot;: &quot;Role and task decomposition&quot;,
+                &quot;correct&quot;: true
+              },
+              {
+                &quot;id&quot;: &quot;opt2&quot;,
+                &quot;text&quot;: &quot;At least 2 constraint rules&quot;,
+                &quot;correct&quot;: true
+              },
+              {
+                &quot;id&quot;: &quot;opt3&quot;,
+                &quot;text&quot;: &quot;Feedback loop or success criteria&quot;,
+                &quot;correct&quot;: true
+              },
+              {
+                &quot;id&quot;: &quot;opt4&quot;,
+                &quot;text&quot;: &quot;Personal opinions about AI capabilities&quot;,
+                &quot;correct&quot;: false
+              }
+            ],
+            &quot;explanation&quot;: &quot;A complete framework includes role clarity, decomposed tasks, explicit constraints for consistency, and feedback rules to measure quality. Personal opinions don&#039;t belong in documentation.&quot;
+          },
+          {
+            &quot;id&quot;: &quot;q3&quot;,
+            &quot;type&quot;: &quot;single&quot;,
+            &quot;points&quot;: 1,
+            &quot;prompt&quot;: &quot;How should you validate your framework before sharing it?&quot;,
+            &quot;options&quot;: [
+              {
+                &quot;id&quot;: &quot;opt1&quot;,
+                &quot;text&quot;: &quot;Test it on 3–5 representative problems and measure iteration count and quality consistency.&quot;,
+                &quot;correct&quot;: true
+              },
+              {
+                &quot;id&quot;: &quot;opt2&quot;,
+                &quot;text&quot;: &quot;Ask someone to guess if the framework works without reading it.&quot;,
+                &quot;correct&quot;: false
+              },
+              {
+                &quot;id&quot;: &quot;opt3&quot;,
+                &quot;text&quot;: &quot;Share it immediately and collect feedback from peers later.&quot;,
+                &quot;correct&quot;: false
+              },
+              {
+                &quot;id&quot;: &quot;opt4&quot;,
+                &quot;text&quot;: &quot;Skip testing and assume it works for all technical tasks.&quot;,
+                &quot;correct&quot;: false
+              }
+            ],
+            &quot;explanation&quot;: &quot;Testing on representative problems generates quantified evidence: iteration counts, quality ratings, and consistency metrics. This proves reproducibility and identifies edge cases before sharing.&quot;
+          }
+        ]
+      };
+
+      /* ================================================================
+         2. THE ENGINE  -  stable, tested once, reused by every skill.
+         ----------------------------------------------------------------
+         Handles: theming, shuffling, rendering per question type,
+         grading, feedback timing, scoring, review, retry, a11y.
+         An agent should never need to edit anything below this line.
+         ================================================================ */
+      (function () {
+        const cfg = normalize(QUIZ_CONFIG);
+        const root = document.getElementById(&quot;quiz&quot;);
+        const state = { i: 0, answers: {}, graded: {}, finished: false };
+
+        // OUTPUT CONTRACT - emitted once the learner reaches the results screen.
+        function emitResult(payload) {
+          const msg = { type: &quot;quiz:result&quot;, payload };
+          try { window.parent.postMessage(msg, &quot;*&quot;); } catch (e) {}
+          if (typeof window.onResult === &quot;function&quot;) window.onResult(payload);
+        }
+
+        applyTheme(cfg.theme);
+        render();
+
+        /* ---------- setup helpers ---------- */
+        function normalize(c) {
+          const s = Object.assign(
+            { feedback: &quot;at-end&quot;, shuffleQuestions: false, shuffleOptions: false,
+              passingScore: 0.7, allowRetry: true, showExplanations: true },
+            c.settings || {}
+          );
+          let qs = c.questions.map(q =&gt; ({ ...q }));
+          if (s.shuffleQuestions) qs = shuffle(qs);
+          if (s.shuffleOptions) qs.forEach(q =&gt; { if (q.options) q.options = shuffle([...q.options]); });
+          return { title: c.title || &quot;Quiz&quot;, subtitle: c.subtitle || &quot;&quot;, theme: c.theme || {}, settings: s, questions: qs };
+        }
+        function shuffle(a) { for (let i = a.length - 1; i &gt; 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        function applyTheme(t) { for (const k in t) document.documentElement.style.setProperty(&quot;--&quot; + k, t[k]); }
+
+        /* ---------- grading (pure functions per type) ---------- */
+        function isCorrect(q, ans) {
+          if (ans == null) return false;
+          switch (q.type) {
+            case &quot;single&quot;:
+            case &quot;boolean&quot;:
+              return ans === (q.options.find(o =&gt; o.correct) || {}).id;
+            case &quot;multiple&quot;: {
+              const want = q.options.filter(o =&gt; o.correct).map(o =&gt; o.id).sort();
+              const got = [...ans].sort();
+              return want.length === got.length &amp;&amp; want.every((v, k) =&gt; v === got[k]);
+            }
+            case &quot;text&quot;: {
+              const norm = s =&gt; String(s).trim().toLowerCase();
+              return (q.accepted || []).map(norm).includes(norm(ans));
+            }
+          }
+          return false;
+        }
+
+        /* ---------- render ---------- */
+        function render() {
+          if (state.finished) return renderResults();
+          const q = cfg.questions[state.i];
+          const total = cfg.questions.length;
+          const graded = state.graded[q.id];
+
+          root.innerHTML = `
+            &lt;div class=&quot;head&quot;&gt;
+              &lt;h1&gt;${esc(cfg.title)}&lt;/h1&gt;
+              ${cfg.subtitle ? `&lt;p&gt;${esc(cfg.subtitle)}&lt;/p&gt;` : &quot;&quot;}
+              &lt;div class=&quot;track&quot;&gt;${cfg.questions.map((_, k) =&gt;
+                `&lt;div class=&quot;tick ${k &lt; state.i || (k === state.i &amp;&amp; graded) ? &quot;done&quot; : &quot;&quot;}&quot;&gt;&lt;/div&gt;`).join(&quot;&quot;)}&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;body&quot;&gt;
+              &lt;div class=&quot;qmeta&quot;&gt;Question ${state.i + 1} / ${total}&lt;/div&gt;
+              &lt;div class=&quot;qprompt&quot;&gt;${esc(q.prompt)}&lt;/div&gt;
+              ${renderInput(q, graded)}
+              ${graded &amp;&amp; cfg.settings.showExplanations &amp;&amp; q.explanation
+                ? `&lt;div class=&quot;explain&quot;&gt;&lt;b&gt;Explanation&lt;/b&gt;${esc(q.explanation)}&lt;/div&gt;` : &quot;&quot;}
+            &lt;/div&gt;
+            &lt;div class=&quot;foot&quot;&gt;
+              &lt;button class=&quot;btn ghost&quot; ${state.i === 0 ? &quot;disabled&quot; : &quot;&quot;} data-act=&quot;back&quot;&gt;Back&lt;/button&gt;
+              ${renderPrimary(q, graded)}
+            &lt;/div&gt;`;
+
+          wire(q, graded);
+        }
+
+        function renderInput(q, graded) {
+          if (q.type === &quot;text&quot;) {
+            const val = state.answers[q.id] || &quot;&quot;;
+            const cls = graded ? (isCorrect(q, val) ? &quot;right&quot; : &quot;wrong&quot;) : &quot;&quot;;
+            return `&lt;input class=&quot;text ${cls}&quot; data-input value=&quot;${esc(val)}&quot; ${graded ? &quot;disabled&quot; : &quot;&quot;}
+                      placeholder=&quot;Type your answer...&quot; autocomplete=&quot;off&quot;&gt;`;
+          }
+          const multi = q.type === &quot;multiple&quot;;
+          const sel = state.answers[q.id] || (multi ? [] : null);
+          return `&lt;div class=&quot;opts&quot;&gt;${q.options.map(o =&gt; {
+            const chosen = multi ? sel.includes(o.id) : sel === o.id;
+            let extra = chosen ? &quot;sel&quot; : &quot;&quot;;
+            if (graded) {
+              extra += &quot; locked&quot;;
+              if (o.correct) extra += &quot; right&quot;;
+              else if (chosen) extra += &quot; wrong&quot;;
+            }
+            return `&lt;div class=&quot;opt ${multi ? &quot;multi&quot; : &quot;&quot;} ${extra}&quot; data-opt=&quot;${o.id}&quot; role=&quot;button&quot; tabindex=&quot;0&quot;&gt;
+                      &lt;span class=&quot;mark&quot;&gt;&lt;/span&gt;&lt;span class=&quot;txt&quot;&gt;${esc(o.text)}&lt;/span&gt;
+                    &lt;/div&gt;`;
+          }).join(&quot;&quot;)}&lt;/div&gt;`;
+        }
+
+        function renderPrimary(q, graded) {
+          const last = state.i === cfg.questions.length - 1;
+          if (cfg.settings.feedback === &quot;after-each&quot; &amp;&amp; !graded) {
+            return `&lt;button class=&quot;btn&quot; data-act=&quot;check&quot; ${hasAnswer(q) ? &quot;&quot; : &quot;disabled&quot;}&gt;Check&lt;/button&gt;`;
+          }
+          return `&lt;button class=&quot;btn&quot; data-act=&quot;next&quot; ${hasAnswer(q) ? &quot;&quot; : &quot;disabled&quot;}&gt;${last ? &quot;See results&quot; : &quot;Next&quot;}&lt;/button&gt;`;
+        }
+
+        function hasAnswer(q) {
+          const a = state.answers[q.id];
+          if (q.type === &quot;multiple&quot;) return Array.isArray(a) &amp;&amp; a.length &gt; 0;
+          if (q.type === &quot;text&quot;) return a &amp;&amp; a.trim().length &gt; 0;
+          return a != null;
+        }
+
+        /* ---------- interaction ---------- */
+        function wire(q, graded) {
+          root.querySelectorAll(&quot;[data-opt]&quot;).forEach(el =&gt; {
+            if (graded) return;
+            const pick = () =&gt; { choose(q, el.dataset.opt); };
+            el.addEventListener(&quot;click&quot;, pick);
+            el.addEventListener(&quot;keydown&quot;, e =&gt; { if (e.key === &quot;Enter&quot; || e.key === &quot; &quot;) { e.preventDefault(); pick(); } });
+          });
+          const input = root.querySelector(&quot;[data-input]&quot;);
+          if (input &amp;&amp; !graded) input.addEventListener(&quot;input&quot;, e =&gt; {
+            state.answers[q.id] = e.target.value;
+            refreshPrimary(q);
+          });
+          root.querySelectorAll(&quot;[data-act]&quot;).forEach(b =&gt;
+            b.addEventListener(&quot;click&quot;, () =&gt; act(b.dataset.act, q)));
+        }
+
+        function refreshPrimary(q) {
+          const foot = root.querySelector(&quot;.foot&quot;);
+          const back = foot.querySelector(&#039;[data-act=&quot;back&quot;]&#039;).outerHTML;
+          foot.innerHTML = back + renderPrimary(q, state.graded[q.id]);
+          foot.querySelectorAll(&quot;[data-act]&quot;).forEach(b =&gt; b.addEventListener(&quot;click&quot;, () =&gt; act(b.dataset.act, q)));
+        }
+
+        function choose(q, id) {
+          if (q.type === &quot;multiple&quot;) {
+            const set = new Set(state.answers[q.id] || []);
+            set.has(id) ? set.delete(id) : set.add(id);
+            state.answers[q.id] = [...set];
+          } else {
+            state.answers[q.id] = id;
+          }
+          render();
+        }
+
+        function act(a, q) {
+          if (a === &quot;back&quot;) { state.i = Math.max(0, state.i - 1); render(); }
+          else if (a === &quot;check&quot;) { state.graded[q.id] = true; render(); }
+          else if (a === &quot;next&quot;) {
+            if (cfg.settings.feedback === &quot;at-end&quot;) state.graded[q.id] = true;
+            if (state.i === cfg.questions.length - 1) { state.finished = true; render(); }
+            else { state.i++; render(); }
+          }
+        }
+
+        /* ---------- results ---------- */
+        function renderResults() {
+          let earned = 0, possible = 0;
+          const rows = cfg.questions.map(q =&gt; {
+            const pts = q.points || 1; possible += pts;
+            const ok = isCorrect(q, state.answers[q.id]);
+            if (ok) earned += pts;
+            return { q, ok };
+          });
+          const frac = possible ? earned / possible : 0;
+          const pct = Math.round(frac * 100);
+          const pass = frac &gt;= cfg.settings.passingScore;
+          const circ = 2 * Math.PI * 58;
+
+          emitResult({
+            component: &quot;quiz&quot;,
+            completed: true,
+            score: { earned, possible, fraction: frac, passed: pass },
+            answers: rows.map(r =&gt; ({ id: r.q.id, correct: r.ok }))
+          });
+
+          root.innerHTML = `
+            &lt;div class=&quot;head&quot;&gt;&lt;h1&gt;${esc(cfg.title)}&lt;/h1&gt;&lt;p&gt;Results&lt;/p&gt;&lt;/div&gt;
+            &lt;div class=&quot;results&quot;&gt;
+              &lt;svg class=&quot;ring&quot; viewBox=&quot;0 0 132 132&quot;&gt;
+                &lt;circle cx=&quot;66&quot; cy=&quot;66&quot; r=&quot;58&quot; fill=&quot;none&quot; stroke=&quot;var(--line)&quot; stroke-width=&quot;10&quot;/&gt;
+                &lt;circle cx=&quot;66&quot; cy=&quot;66&quot; r=&quot;58&quot; fill=&quot;none&quot; stroke=&quot;${pass ? &quot;var(--correct)&quot; : &quot;var(--incorrect)&quot;}&quot;
+                  stroke-width=&quot;10&quot; stroke-linecap=&quot;round&quot; stroke-dasharray=&quot;${circ}&quot;
+                  stroke-dashoffset=&quot;${circ * (1 - frac)}&quot; transform=&quot;rotate(-90 66 66)&quot;/&gt;
+                &lt;text x=&quot;66&quot; y=&quot;72&quot; text-anchor=&quot;middle&quot; class=&quot;score-num&quot; fill=&quot;var(--ink)&quot;&gt;${pct}%&lt;/text&gt;
+              &lt;/svg&gt;
+              &lt;div class=&quot;verdict ${pass ? &quot;pass&quot; : &quot;fail&quot;}&quot;&gt;${pass ? &quot;Passed&quot; : &quot;Not yet&quot;}&lt;/div&gt;
+              &lt;div style=&quot;color:var(--muted);font-size:.9rem&quot;&gt;${earned} of ${possible} points&lt;/div&gt;
+              &lt;div class=&quot;review&quot;&gt;${rows.map((r, k) =&gt; `
+                &lt;div class=&quot;rev-item&quot;&gt;
+                  &lt;div class=&quot;rq&quot;&gt;${k + 1}. ${esc(r.q.prompt)}&lt;/div&gt;
+                  &lt;span class=&quot;status ${r.ok ? &quot;ok&quot; : &quot;no&quot;}&quot;&gt;${r.ok ? &quot;Correct&quot; : &quot;Incorrect&quot;}&lt;/span&gt;
+                  ${cfg.settings.showExplanations &amp;&amp; r.q.explanation ? `&lt;div class=&quot;exp&quot;&gt;${esc(r.q.explanation)}&lt;/div&gt;` : &quot;&quot;}
+                &lt;/div&gt;`).join(&quot;&quot;)}&lt;/div&gt;
+              ${cfg.settings.allowRetry ? `&lt;button class=&quot;btn&quot; data-act=&quot;retry&quot; style=&quot;margin-top:8px&quot;&gt;Try again&lt;/button&gt;` : &quot;&quot;}
+            &lt;/div&gt;`;
+
+          const retry = root.querySelector(&#039;[data-act=&quot;retry&quot;]&#039;);
+          if (retry) retry.addEventListener(&quot;click&quot;, () =&gt; {
+            state.i = 0; state.answers = {}; state.graded = {}; state.finished = false; render();
+          });
+        }
+
+        function esc(s) { return String(s).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &quot;&amp;&quot;: &quot;&amp;amp;&quot;, &quot;&lt;&quot;: &quot;&amp;lt;&quot;, &quot;&gt;&quot;: &quot;&amp;gt;&quot;, &#039;&quot;&#039;: &quot;&amp;quot;&quot; }[c])); }
+      })();
+      &lt;/script&gt;
+      &lt;/body&gt;
+      &lt;/html&gt;
+      "></iframe>
+              <p class="result" id="result-3" aria-live="polite">Complete the activity to record your result.</p>
+            </article>
+          
+          <section><h2>Need help?</h2><p>Ask your Edufinity Genie a follow-up question whenever something is unclear.</p></section>
+          <section class="next-courses"><p class="eyebrow">Your next step</p><h2>Continue learning</h2><p>Choose a course that builds naturally on what you just learned.</p><div class="course-grid"><article class="course-card"><span class="level">advanced</span><h3>Advanced Prompt Engineering: Orchestration &amp; Automation</h3><p>Build multi-step prompting workflows and automate technical tasks using prompt chains and API integration.</p><small>Suggested request</small><code>After mastering core prompting, learners often need to scale prompts into production systems. This course covers orchestration patterns, prompt versioning, cost optimization, and integration with technical workflows.</code></article><article class="course-card"><span class="level">advanced</span><h3>Specialized Prompting for Code Generation &amp; Debugging</h3><p>Develop expert-level prompts for writing, reviewing, and debugging code across multiple languages and frameworks.</p><small>Suggested request</small><code>Technical professionals frequently use AI for coding tasks but struggle with specificity and error recovery. This course focuses on code-specific prompt patterns, testing strategies, and debugging workflows.</code></article><article class="course-card"><span class="level">advanced</span><h3>Measuring &amp; Optimizing Prompt Performance</h3><p>Define metrics, run experiments, and systematically improve prompt quality and efficiency for your technical use cases.</p><small>Suggested request</small><code>Moving from ad-hoc prompting to data-driven optimization requires evaluation frameworks and benchmarking methods. This course teaches how to measure prompt success and iterate based on evidence.</code></article></div></section>
+        </main>
+        <button type="button" id="explicator-trigger" class="explicator-trigger" hidden>Explain selection</button>
+        <aside id="explicator-panel" class="explicator-panel" aria-live="polite" hidden>
+          <div class="explicator-head">
+            <h2>Explicator</h2>
+            <button type="button" id="explicator-close" class="explicator-close" aria-label="Close Explicator">&times;</button>
+          </div>
+          <p class="explicator-label">Selected text</p>
+          <p id="explicator-selection" class="explicator-selection"></p>
+          <p id="explicator-status" class="explicator-status"></p>
+          <div id="explicator-content" hidden>
+            <p class="explicator-label">In simpler words</p>
+            <p id="explicator-explanation"></p>
+            <div id="explicator-analogy-wrap" hidden><p class="explicator-label">Analogy</p><p id="explicator-analogy"></p></div>
+            <div id="explicator-question-wrap" hidden><p class="explicator-label">Check your understanding</p><p id="explicator-question"></p></div>
+          </div>
+        </aside>
+        <script>
+          window.addEventListener('message', event => {
+            const payload = event.data && event.data.payload;
+            if (!payload || !payload.component || !payload.score) return;
+            const frame = [...document.querySelectorAll('[data-activity-index]')].find(candidate => candidate.contentWindow === event.source);
+            if (!frame) return;
+            const result = document.getElementById('result-' + frame.dataset.activityIndex);
+            const percent = Math.round(payload.score.fraction * 100);
+            result.textContent = payload.score.passed ? 'Passed · ' + percent + '%' : 'Keep practising · ' + percent + '%';
+          });
+
+          const explicatorTrigger = document.getElementById('explicator-trigger');
+          const explicatorPanel = document.getElementById('explicator-panel');
+          const explicatorStatus = document.getElementById('explicator-status');
+          const explicatorContent = document.getElementById('explicator-content');
+          let explicatorSelection = null;
+
+          function captureCourseSelection() {
+            const selection = window.getSelection();
+            const text = selection ? selection.toString().replace(/\s+/g, ' ').trim() : '';
+            const node = selection && selection.anchorNode;
+            const element = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
+            if (!text || !element || !element.closest('main')) {
+              explicatorTrigger.hidden = true;
+              return;
+            }
+
+            const range = selection.getRangeAt(0);
+            const rect = range.getBoundingClientRect();
+            const lesson = element.closest('.lesson');
+            explicatorSelection = { text: text.slice(0, 1000), lessonId: lesson ? lesson.id : undefined };
+            explicatorTrigger.style.left = Math.max(8, Math.min(window.innerWidth - 180, rect.left)) + 'px';
+            explicatorTrigger.style.top = Math.max(8, Math.min(window.innerHeight - 52, rect.bottom + 8)) + 'px';
+            explicatorTrigger.hidden = false;
+          }
+
+          document.addEventListener('pointerup', () => setTimeout(captureCourseSelection, 0));
+          document.addEventListener('keyup', event => {
+            if (event.key.startsWith('Arrow') || event.key === 'Shift') setTimeout(captureCourseSelection, 0);
+          });
+          explicatorTrigger.addEventListener('pointerdown', event => event.preventDefault());
+          document.getElementById('explicator-close').addEventListener('click', () => {
+            explicatorPanel.hidden = true;
+          });
+          explicatorTrigger.addEventListener('click', async () => {
+            if (!explicatorSelection) return;
+            const userId = new URLSearchParams(window.location.search).get('user_id');
+            const endpoint = window.location.pathname.replace(/\/file\/?$/, '/explicate');
+            explicatorTrigger.hidden = true;
+            explicatorPanel.hidden = false;
+            explicatorContent.hidden = true;
+            explicatorStatus.hidden = false;
+            explicatorStatus.textContent = 'Explicator is preparing a clearer explanation...';
+            document.getElementById('explicator-selection').textContent = explicatorSelection.text;
+
+            try {
+              if (!userId || endpoint === window.location.pathname) throw new Error('Open this course from its Edufinity course link to use Explicator.');
+              const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({
+                  user_id: userId,
+                  selected_text: explicatorSelection.text,
+                  lesson_id: explicatorSelection.lessonId,
+                }),
+              });
+              if (!response.ok) throw new Error('Explicator could not explain this selection. Please try again.');
+              const data = (await response.json()).explication;
+              document.getElementById('explicator-explanation').textContent = data.explanation;
+              document.getElementById('explicator-analogy').textContent = data.analogy || '';
+              document.getElementById('explicator-analogy-wrap').hidden = !data.analogy;
+              document.getElementById('explicator-question').textContent = data.check_question || '';
+              document.getElementById('explicator-question-wrap').hidden = !data.check_question;
+              explicatorStatus.hidden = true;
+              explicatorContent.hidden = false;
+            } catch (error) {
+              explicatorStatus.textContent = error instanceof Error ? error.message : 'Explicator is unavailable right now.';
+            }
+          });
+        </script>
+      </body>
+      </html>
+order: 2237251619762507

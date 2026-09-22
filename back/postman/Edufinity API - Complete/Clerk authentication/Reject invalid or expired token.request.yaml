@@ -1,0 +1,14 @@
+$kind: http-request
+description: Confirms that a missing, malformed, or expired Clerk session token cannot access protected Edufinity routes.
+url: "{{base_url}}/v1/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{invalid_or_expired_clerk_token}}
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('rejects the token', () => pm.response.to.have.status(401));
+      pm.test('returns the stable unauthorized error', () => pm.expect(pm.response.json().error).to.eql('unauthorized'));
+    language: text/javascript
+order: 3000

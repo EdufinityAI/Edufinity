@@ -20,6 +20,8 @@ describe("authentication configuration", () => {
     ]);
     expect(config.CLERK_CLOCK_SKEW_MS).toBe(5000);
     expect(config.CLERK_USER_SYNC_INTERVAL_MS).toBe(300000);
+    expect(config.CLERK_ALLOW_JWT_TEMPLATES).toBe("false");
+    expect(config.API_RATE_LIMIT_MAX).toBe(120);
   });
 
   it("rejects authorized parties that include a path", () => {
@@ -27,5 +29,20 @@ describe("authentication configuration", () => {
       ...baseEnv,
       CLERK_AUTHORIZED_PARTIES: "https://app.edufinity.example/sign-in",
     })).toThrow(/invalid origin/i);
+  });
+
+  it("requires HTTPS origins and verified database TLS in production", () => {
+    expect(() => getConfig({ ...baseEnv, NODE_ENV: "production" })).toThrow(/HTTPS/i);
+    expect(() => getConfig({
+      ...baseEnv,
+      NODE_ENV: "production",
+      DATABASE_URL: "postgresql://user:password@example.com/database?sslmode=disable",
+      CLERK_AUTHORIZED_PARTIES: "https://app.edufinity.example",
+    })).toThrow(/verified TLS/i);
+  });
+
+  it("rejects a non-Postgres database URL", () => {
+    expect(() => getConfig({ ...baseEnv, DATABASE_URL: "https://database.example" }))
+      .toThrow(/postgres/i);
   });
 });

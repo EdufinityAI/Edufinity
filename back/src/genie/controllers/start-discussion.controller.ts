@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { expensiveRateLimit } from "../../security/security.plugin.js";
 import { learningModeResponse } from "../learning-mode.js";
 import { respondToLearner, toAiResponse } from "../services/learning-response.service.js";
 import { startDiscussionSchema } from "./discussion.schemas.js";
@@ -9,7 +10,9 @@ export function registerStartDiscussionController(
   app: FastifyInstance,
   { config, repository, llm }: DiscussionControllerDependencies,
 ) {
-  app.post("/v1/discussions/start_discussion", async (request, reply) => {
+  app.post("/v1/discussions/start_discussion", {
+    config: { rateLimit: expensiveRateLimit(config) },
+  }, async (request, reply) => {
     const input = startDiscussionSchema.safeParse(request.body);
     if (!input.success) {
       return reply.code(400).send({

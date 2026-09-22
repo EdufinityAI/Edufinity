@@ -21,19 +21,16 @@ export function registerHealthController(
     try {
       const healthInfo = await database.healthCheck();
       const responseCode = healthInfo.status === "error" ? 503 : 200;
-      const response = {
+      return reply.code(responseCode).send({
         status: healthInfo.status === "ok" ? "ok" : "error",
         database: healthInfo.status,
         responseTimeMs: healthInfo.responseTimeMs,
-        message: healthInfo.message,
-      };
-      return reply.code(responseCode).send(response);
+      });
     } catch (error) {
-      app.log.error(error);
+      app.log.error({ errorName: error instanceof Error ? error.name : "UnknownError" }, "Database health check failed");
       return reply.code(503).send({
         status: "error",
         database: "unavailable",
-        message: error instanceof Error ? error.message : "Unknown database error",
       });
     }
   });
@@ -63,7 +60,7 @@ async function warmupDatabase(
     ]);
     app.log.info("Database warmed up successfully");
   } catch (error) {
-    app.log.warn({ err: error }, "Database warmup failed (non-blocking)");
+    app.log.warn({ errorName: error instanceof Error ? error.name : "UnknownError" }, "Database warmup failed (non-blocking)");
   } finally {
     if (timeout) clearTimeout(timeout);
   }

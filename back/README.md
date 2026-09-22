@@ -28,9 +28,29 @@ Application persistence is defined with Drizzle in `src/db/schema.ts`; repositor
 
 `GENIE_MAX_QUESTIONS` controls the guided discovery length. Genie reserves the final discovery step for the required learning-mode question and creates the interactive course after that selection. It defaults to `4`; set it to `3` for a shorter discovery flow.
 
+## Production security configuration
+
+- Set `NODE_ENV=production`. Startup then requires HTTPS Clerk origins and a
+  TLS-enabled Postgres URL (`sslmode=require` is upgraded to `verify-full`).
+- Set `TRUSTED_PROXIES` only to the exact reverse-proxy IPs or CIDRs in front of
+  the API. Leaving it unset is safer than trusting arbitrary forwarded headers.
+- Tune `API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW_MS`, and
+  `EXPENSIVE_RATE_LIMIT_MAX` for expected traffic. The built-in store is
+  per-process; use a shared `@fastify/rate-limit` store for multi-instance
+  deployments.
+- Terminate TLS at the load balancer or application host and redirect HTTP to
+  HTTPS. HSTS is emitted by the API only in production.
+- Restrict the Neon database role to this application's schema and required DML,
+  and use separate credentials/branches for development, preview, and production.
+
 ## Authentication and user persistence
 
 Clerk is the source of truth for credentials, sign-up, sessions, token issuance, revocation, and expiration. Every `/v1/*` request requires a Clerk session JWT in `Authorization: Bearer <token>`; `/health` remains public. The API validates the signature, `nbf`, `exp`, session-token type, and the `azp` authorized party before accepting the token. `CLERK_JWT_KEY` enables networkless verification; when it is omitted, the Clerk SDK resolves signing keys through Clerk.
+
+Non-session Clerk JWT template tokens are rejected by default. Set
+`CLERK_ALLOW_JWT_TEMPLATES=true` only for a reviewed integration that requires a
+short-lived template token; the normal browser client must continue using Clerk
+session tokens.
 
 The verified JWT `sub` is the only accepted user identity. Caller-supplied `user_id` values are overwritten before controllers run, which keeps older internal contracts compatible without trusting client input. On a user's first authenticated API call, Edufinity reads the Clerk user through the Backend API and upserts a lightweight application user in Neon. That copy is refreshed according to `CLERK_USER_SYNC_INTERVAL_MS`; access tokens and session tokens are never stored in Postgres.
 
@@ -114,7 +134,7 @@ curl -X POST http://localhost:3000/v1/courses/<course_id>/next-lesson \
   -d '{}'
 ```
 
-The response returns `200` with `action: "follow_up_selection_required"` and the three generated `follow_up_options`. Each option includes a 1-based `index` and its standalone `learning_request`.
+The response returns `200` with `action: "follow_up_selection_required"` and the three generated `follow_up_options`. Each option includes a stable `id` and its standalone `learning_request`.
 
 Choose one option to create the next course from that exact follow-up request:
 
@@ -122,7 +142,7 @@ Choose one option to create the next course from that exact follow-up request:
 curl -X POST http://localhost:3000/v1/courses/<course_id>/next-lesson \
   -H "authorization: Bearer $CLERK_SESSION_TOKEN" \
   -H "content-type: application/json" \
-  -d '{"follow_up_index":1}'
+  -d '{"suggestion_id":"suggestion_0123456789abcdef"}'
 ```
 
 The selection response returns `201` with `action: "follow_up_course_created"`, the selected recommendation, the new one-lesson course, and its HTML file URL. The learner's level and preferred learning style carry into the new course.

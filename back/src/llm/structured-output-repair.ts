@@ -19,10 +19,15 @@ const repairSystemPrompt = `Repair a structured JSON response that failed schema
 - Respect all numeric minimums, maximums, references, and uniqueness constraints.
 - Keep the repaired response compact.`;
 
-export function createStructuredOutputRepair(model: LanguageModel, context: RepairContext) {
+export function createStructuredOutputRepair(
+  model: LanguageModel,
+  context: RepairContext,
+  abortSignal?: AbortSignal,
+) {
   return async ({ text, error }: RepairInput): Promise<string | null> => {
     const result = await generateText({
       model,
+      abortSignal,
       reasoning: "none",
       maxRetries: 1,
       maxOutputTokens: Math.max(800, context.maxOutputTokens ?? 1_200),

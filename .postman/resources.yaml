@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: db3b47ee-d630-4a80-83c3-8e5c5c122e5f
+
+localResources:
+  collections:
+    - ../back/postman/Edufinity API - Complete
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Edufinity API - Complete: 410a6135-f069-40d2-b391-108d20b851c5

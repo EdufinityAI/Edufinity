@@ -11,6 +11,7 @@ export function SignUpPage() {
         routing="path"
         signInUrl="/sign-in"
         fallbackRedirectUrl="/"
+        forceRedirectUrl="/"
       />
     </AuthPage>
   );

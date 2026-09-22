@@ -1,0 +1,18 @@
+$kind: http-request
+description: Calls Edufinity again with the same Clerk token and confirms the application-side user keeps the same Neon identity.
+url: "{{base_url}}/v1/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{clerk_session_token}}
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('re-reads the authenticated user', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('keeps the same persisted application user', () => {
+        pm.expect(body.user.id).to.eql(pm.collectionVariables.get('app_user_id'));
+        pm.expect(body.user.clerk_user_id).to.eql(pm.collectionVariables.get('clerk_user_id'));
+      });
+    language: text/javascript
+order: 2000

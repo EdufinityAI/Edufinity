@@ -14,6 +14,7 @@ if (!databaseUrl) {
 } else {
 describe("discussion API with Neon", () => {
   const userId = `api-e2e-${randomUUID()}`;
+  const otherUserId = `api-e2e-other-${randomUUID()}`;
   const config: AppConfig = {
     DATABASE_URL: databaseUrl!,
     CLERK_SECRET_KEY: "sk_test_dummy",
@@ -92,7 +93,10 @@ describe("discussion API with Neon", () => {
     await repository.warmupDatabase();
   });
   afterAll(async () => {
-    await repository.deleteDiscussionsForUser(userId);
+    await Promise.all([
+      repository.deleteDiscussionsForUser(userId),
+      repository.deleteDiscussionsForUser(otherUserId),
+    ]);
     await courseRepository.deleteCoursesForUser(userId);
     await app.close();
   });
@@ -131,6 +135,7 @@ describe("discussion API with Neon", () => {
       selectedOptionId: "continue",
     });
 
+    await repository.createDiscussion(otherUserId, "A different learner's private discussion");
     const listed = await app.inject({ method: "GET", url: "/v1/discussions" });
     expect(listed.statusCode).toBe(200);
     expect(listed.json().discussions).toHaveLength(1);
