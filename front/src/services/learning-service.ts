@@ -1,4 +1,5 @@
 import {
+  activityDocumentResponseSchema,
   courseResponseSchema,
   coursesResponseSchema,
   discussionsResponseSchema,
@@ -28,6 +29,13 @@ export class LearningService {
     return this.api.request(`/v1/courses/${courseId}`, {
       parser: (payload) => courseResponseSchema.parse(payload),
     });
+  }
+
+  getActivityDocument(courseId: string, lessonId: string) {
+    return this.api.request(
+      `/v1/courses/${courseId}/activities/${encodeURIComponent(lessonId)}`,
+      { parser: (payload) => activityDocumentResponseSchema.parse(payload) },
+    );
   }
 
   startDiscussion(message: string) {

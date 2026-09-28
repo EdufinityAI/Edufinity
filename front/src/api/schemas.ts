@@ -119,6 +119,8 @@ export const courseSummarySchema = z.object({
 export const coursesResponseSchema = z.object({ courses: z.array(courseSummarySchema) });
 export const courseResponseSchema = z.object({ course: courseSchema });
 
+export const activityDocumentResponseSchema = z.object({ document: z.string().min(1) });
+
 export const startDiscussionResponseSchema = z.object({
   discussion: discussionSchema,
   ai_response: aiResponseSchema,

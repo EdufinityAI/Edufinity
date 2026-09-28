@@ -85,6 +85,26 @@ export function registerCourseController(
     return { course: toCourseResponse(updatedCourse) };
   });
 
+  app.get("/v1/courses/:courseId/activities/:lessonId", async (request, reply) => {
+    const params = lessonProgressParamsSchema.safeParse(request.params);
+    const query = courseQuerySchema.safeParse(request.query);
+    if (!params.success || !query.success) {
+      return reply.code(400).send({ error: "invalid_request" });
+    }
+
+    const course = await courses.getCourse(params.data.courseId, query.data.user_id);
+    if (!course) return reply.code(404).send({ error: "course_not_found" });
+
+    const activity = course.document.activities.find(
+      ({ lesson_id }) => lesson_id === params.data.lessonId,
+    );
+    if (!activity) return reply.code(404).send({ error: "activity_not_found" });
+
+    return {
+      document: await connector.renderActivityDocument(activity, reply.cspNonce.script),
+    };
+  });
+
   app.post("/v1/courses/:courseId/next-lesson", {
     config: { rateLimit: expensiveRateLimit(config) },
   }, async (request, reply) => {

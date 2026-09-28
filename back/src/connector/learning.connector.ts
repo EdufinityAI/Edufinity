@@ -52,6 +52,16 @@ export class LearningConnector {
     );
   }
 
+  async renderActivityDocument(
+    activity: CourseDocument["activities"][number],
+    scriptNonce?: string,
+  ): Promise<string> {
+    return this.activityRenderer.render(
+      activity,
+      requireValidCspNonce(scriptNonce ?? createCspNonce()),
+    );
+  }
+
   async generateNextLesson(course: Course): Promise<Course | null> {
     if (course.sourceType !== "learning_path") return null;
 

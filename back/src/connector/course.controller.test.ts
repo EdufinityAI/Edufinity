@@ -274,6 +274,22 @@ describe("course connector API", () => {
     });
     expect(courseRepository.listCourses).toHaveBeenCalledWith("learner");
 
+    const renderedActivity = await app.inject({
+      method: "GET",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/activities/loop-basics",
+    });
+    expect(renderedActivity.statusCode).toBe(200);
+    expect(renderedActivity.json().document).toContain("<!DOCTYPE html>");
+    expect(renderedActivity.json().document).toContain("const QUIZ_CONFIG =");
+    expect(renderedActivity.json().document).toContain("Loop Check");
+
+    const unknownActivity = await app.inject({
+      method: "GET",
+      url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/activities/not-a-lesson",
+    });
+    expect(unknownActivity.statusCode).toBe(404);
+    expect(unknownActivity.json()).toEqual({ error: "activity_not_found" });
+
     const unavailableLesson = await app.inject({
       method: "POST",
       url: "/v1/courses/6ba7b810-9dad-11d1-80b4-00c04fd430c8/lessons/not-a-lesson/complete",
